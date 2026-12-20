@@ -37,6 +37,7 @@ export default function WhackABug({ active }) {
   const [bugs, setBugs] = useState([])
   const [score, setScore] = useState(0)
   const [squashed, setSquashed] = useState([])  // [{id, x, y}]
+  const [now, setNow] = useState(() => Date.now())
   const spawnRef = useRef(null)
   const splatsRef = useRef([])
 
@@ -95,17 +96,21 @@ export default function WhackABug({ active }) {
     }
   }, [active])
 
-  // Expire bugs that weren't clicked
+  // Animate crawling bugs smoothly and expire ones that weren't clicked
   useEffect(() => {
     if (!active || bugs.length === 0) return
-    const id = setInterval(() => {
-      const now = Date.now()
+    let raf = 0
+    const step = () => {
+      const t = Date.now()
+      setNow(t)
       setBugs(prev => {
-        const next = prev.filter(b => now - b.born < BUG_LIFETIME)
+        const next = prev.filter(b => t - b.born < BUG_LIFETIME)
         return next.length === prev.length ? prev : next
       })
-    }, 500)
-    return () => clearInterval(id)
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
   }, [active, bugs.length])
 
   if (!active) return null
@@ -119,7 +124,7 @@ export default function WhackABug({ active }) {
 
       {/* Bugs */}
       {bugs.map(bug => {
-        const progress = Math.min(1, (Date.now() - bug.born) / BUG_LIFETIME)
+        const progress = Math.min(1, Math.max(0, (now - bug.born) / BUG_LIFETIME))
         const x = bug.x + (bug.targetX - bug.x) * Math.min(1, progress * 1.6)
         const y = bug.y + (bug.targetY - bug.y) * Math.min(1, progress * 1.6)
         return (

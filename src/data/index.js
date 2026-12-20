@@ -45,11 +45,11 @@ export const PROJECTS = [
   },
   {
     id: '006',
-    name: 'MULTI-CLOUD IAAS PLATFORM FOR LLM INFERENCING',
+    name: 'MULTI-CLOUD COMPUTE PLATFORM & DIGITAL TWIN',
     badge: 'CLOUD INFRA',
     category: 'cloud',
-    desc: 'Built at Oplexa: multi-cloud IaaS platform targeting 30–60% cost savings for 3,000+ Fortune 1000 enterprises with $1.4M+ GPU budgets. Cross-cloud GPU benchmarking across NVIDIA, AWS, and GCP. Distributed control plane with REST API for federated compute orchestration across 10+ cloud providers and on-prem data centers.',
-    tech: ['Kubernetes', 'AWS', 'GCP', 'REST API', 'Docker', 'Linux', 'Terraform', 'NVIDIA GPUs', 'Python', 'PostgreSQL'],
+    desc: 'Co-built at Oplexa (four-person pre-Series A team): Docker-based compute platform running Python jobs, multi-language Jupyter kernels, and remote IDEs via React UI or LLM chat (30–90 s starts on running containers). Multi-cloud job router across AWS, Azure, GCP, RunPod, and Lambda Cloud with Docker checkpoint spot recovery, Kubernetes GPU orchestration on AWS, and a Three.js datacenter digital twin with 200+ design settings.',
+    tech: ['Kubernetes', 'Docker', 'AWS', 'Azure', 'GCP', 'RunPod', 'Lambda Cloud', 'React', 'Three.js', 'Python', 'Bash'],
   },
   {
     id: '007',
@@ -83,49 +83,49 @@ export const SKILL_GROUPS = [
   {
     label: 'LANGUAGES',
     items: [
-      { name: 'PYTHON',          pct: 95 },
-      { name: 'JAVASCRIPT',      pct: 75 },
-      { name: 'SCALA',           pct: 70 },
-      { name: 'SQL / PostgreSQL',pct: 78 },
-      { name: 'C / C++',         pct: 68 },
-      { name: 'HTML / CSS',      pct: 80 },
-      { name: 'R',               pct: 60 },
+      { name: 'PYTHON',            pct: 95 },
+      { name: 'SQL / PostgreSQL',  pct: 80 },
+      { name: 'JAVASCRIPT',        pct: 75 },
+      { name: 'SCALA',             pct: 70 },
+      { name: 'C / C++',           pct: 68 },
+      { name: 'BASH / POWERSHELL', pct: 76 },
+      { name: 'HTML / CSS',        pct: 80 },
     ],
   },
   {
     label: 'ML & AI',
     items: [
-      { name: 'HUGGING FACE / NLP',  pct: 88 },
-      { name: 'RAG / LLM SYSTEMS',   pct: 85 },
-      { name: 'TENSORFLOW / TFLITE', pct: 78 },
-      { name: 'FPGA / HLS4ML',       pct: 65 },
-      { name: 'DISTILBERT / LLAMA3', pct: 80 },
-      { name: 'ML KIT / FACENET',    pct: 82 },
-      { name: 'SCIKIT-LEARN',        pct: 85 },
+      { name: 'HUGGING FACE / NLP',         pct: 88 },
+      { name: 'PYTORCH / TENSORFLOW',       pct: 84 },
+      { name: 'RAG / FAISS / LANGCHAIN',    pct: 85 },
+      { name: 'LLAMA 3 / DISTILBERT',       pct: 82 },
+      { name: 'SCIKIT-LEARN / XGBOOST',     pct: 85 },
+      { name: 'TFLITE / ML KIT / FACENET',  pct: 82 },
+      { name: 'NVIDIA DGX / HLS4ML / FPGA', pct: 75 },
     ],
   },
   {
-    label: 'CLOUD & DEVOPS',
+    label: 'CLOUD & INFRA',
     items: [
-      { name: 'AWS LAMBDA / EC2 / RDS',      pct: 84 },
-      { name: 'AWS BEDROCK / CLOUDWATCH',    pct: 78 },
-      { name: 'KUBERNETES',                  pct: 74 },
-      { name: 'DOCKER',                      pct: 78 },
-      { name: 'GCP / AZURE',                 pct: 65 },
-      { name: 'LINUX / UBUNTU',              pct: 82 },
-      { name: 'NVIDIA DGX / GPU INFRA',      pct: 72 },
+      { name: 'AWS (LAMBDA/EC2/RDS/BEDROCK)', pct: 84 },
+      { name: 'DOCKER',                       pct: 84 },
+      { name: 'KUBERNETES',                   pct: 78 },
+      { name: 'GCP / AZURE',                  pct: 72 },
+      { name: 'RUNPOD / LAMBDA CLOUD',        pct: 74 },
+      { name: 'LINUX / WSL',                  pct: 82 },
+      { name: 'CLOUDWATCH / SES / EB',        pct: 80 },
     ],
   },
   {
-    label: 'TOOLS & FRAMEWORKS',
+    label: 'BACKEND & DATA',
     items: [
-      { name: 'GIT / GITHUB',       pct: 90 },
-      { name: 'FLASK / DJANGO',     pct: 82 },
-      { name: 'REST API / gRPC',    pct: 84 },
-      { name: 'HADOOP / HDFS',      pct: 75 },
-      { name: 'REACT / THREE.JS',   pct: 72 },
-      { name: 'OPENCV / SCIPY',     pct: 76 },
-      { name: 'MATPLOTLIB / PLOTLY',pct: 78 },
+      { name: 'DJANGO / FLASK',            pct: 82 },
+      { name: 'REST API / gRPC / AKKA',    pct: 84 },
+      { name: 'REACT / THREE.JS',          pct: 74 },
+      { name: 'HADOOP / HDFS / MAPREDUCE', pct: 75 },
+      { name: 'PANDAS / GEOPANDAS',        pct: 84 },
+      { name: 'PLOTLY / ALTAIR / FOLIUM',  pct: 78 },
+      { name: 'FAIRLEARN / AIF360',        pct: 80 },
     ],
   },
 ]
@@ -144,11 +144,11 @@ export const RESEARCH = [
   },
   {
     status: 'progress',
-    statusLabel: 'IN PROGRESS — UIC SAMPL LAB',
+    statusLabel: 'TARGETING PUBLICATION — UIC SAMPL LAB',
     title: 'ML-BASED MULTI-QUBIT STATE RECONSTRUCTION ON NVIDIA DGX + XILINX RFSOC FPGA',
-    venue: 'University of Illinois Chicago · December 2025 – Present',
-    abstract: 'Developing compute-intensive models on NVIDIA DGX GPU infrastructure for multi-qubit state reconstruction with distributed GPU node profiling. Low-latency inference pipeline on Xilinx ZCU216 RFSoC FPGA using HLS4ML, integrating real-time hardware data acquisition for quantum computing applications.',
-    actions: [{ label: 'ONGOING', href: null, primary: false }],
+    venue: 'University of Illinois Chicago · December 2025 – May 2026',
+    abstract: 'Built and benchmarked MLP and GRU models on NVIDIA DGX infrastructure for neural-network quantum state tomography across 1–10 qubits using ~140 GB of GPU-generated Pauli datasets, pinpointing fidelity breakdown thresholds (<0.7 for mixed states at 5–6 qubits). Deployed trained models onto a Xilinx ZCU216 RFSoC FPGA with HLS4ML, integrating real-time quantum measurement.',
+    actions: [{ label: 'MANUSCRIPT IN PREP', href: null, primary: false }],
   },
   {
     status: 'progress',
@@ -162,12 +162,12 @@ export const RESEARCH = [
 
 export const EDUCATION = [
   {
-    date: 'AUG 2024 – PRESENT',
+    date: 'AUG 2024 – MAY 2026',
     org: 'UNIVERSITY OF ILLINOIS CHICAGO',
-    role: 'MS IN COMPUTER SCIENCE · GPA 4.0 · CHICAGO, IL',
+    role: 'MS IN COMPUTER SCIENCE · GPA 4.0 / 4.0 · SUMMA CUM LAUDE · CHICAGO, IL',
     bullets: [
       'Coursework: Cloud Computing, Natural Language Processing, Information Retrieval, Data Science, Data & Algorithmic Fairness, Computer Networking',
-      'Research: ML-based quantum state tomography at SAMPL Lab — targeting publication in quantum computing venues',
+      'Research: ML-based quantum state tomography at SAMPL Lab (NVIDIA DGX + Xilinx ZCU216 RFSoC FPGA) — targeting publication at quantum computing conferences',
     ],
   },
   {
@@ -183,25 +183,24 @@ export const EDUCATION = [
 
 export const EXPERIENCE = [
   {
-    date: 'DEC 2025 – PRESENT',
+    date: 'DEC 2025 – MAY 2026',
     org: 'UNIVERSITY OF ILLINOIS CHICAGO',
     role: 'SOFTWARE ENGINEER — SAMPL LAB · CHICAGO, IL',
     bullets: [
-      'Develop and optimize compute-intensive models on NVIDIA DGX GPU infrastructure for multi-qubit state reconstruction, profiling system performance and tuning resource allocation across distributed GPU nodes.',
-      'Designed and executed large-scale empirical study benchmarking MLP and GRU performance on quantum state reconstruction across 1–10 qubits; identified fidelity breakdown thresholds (< 0.7 for mixed states at 5–6 qubits) using ~140 GB of GPU-generated Pauli measurement datasets.',
-      'Engineered low-latency inference pipeline on Xilinx ZCU216 RFSoC FPGA using HLS4ML, integrating real-time hardware data acquisition with NVIDIA DGX GPU infrastructure for end-to-end processing.',
+      'Built and benchmarked MLP and GRU models for neural-network quantum state tomography (QST) across 1–10 qubits on ~140 GB of GPU-generated Pauli data, pinpointing fidelity breakdown thresholds (<0.7 for mixed states at 5–6 qubits).',
+      'Deployed GPU-trained neural networks to a Xilinx ZCU216 RFSoC FPGA with HLS4ML, integrating real-time quantum measurement with NVIDIA DGX-trained models, targeting publication at quantum computing conferences.',
     ],
   },
   {
     date: 'JUN 2025 – DEC 2025',
-    org: 'OPLEXA AI CONSULTING & MARKET RESEARCH',
-    role: 'SOFTWARE ENGINEER · SANTA CLARA, CA',
+    org: 'OPLEXA AI CONSULTING & MARKET RESEARCH (PRE-SERIES A STARTUP)',
+    role: 'FOUNDING SOFTWARE ENGINEER · SANTA CLARA, CA',
     bullets: [
-      'Built a multi-cloud IaaS platform for LLM inferencing optimization, designed to deliver 30–60% cost savings across 3,000+ Fortune 1000 enterprises with $1.4M+ GPU budgets.',
-      'Architected a scalable digital twin visualization system integrating Three.js-based 3D scene rendering with 200+ configurable parameters to simulate real-world datacenter layout and resource behavior.',
-      'Engineered SLA-aware workload orchestration with real-time NVIDIA and Kubernetes telemetry, automating deployment processes and reducing provisioning time from weeks to 15 minutes.',
-      'Developed a distributed control plane with REST API for federated compute orchestration across 10+ cloud providers and on-prem data centers.',
-      'Diagnosed performance bottlenecks across distributed Kubernetes clusters using SSH-based log analysis and Linux system profiling.',
+      'Co-built a compute platform (four-person team) running Python jobs, Jupyter kernels in several languages, and remote IDEs in Docker, with specs set in a React UI or LLM chat and 30–90 s starts on already-running containers.',
+      'Helped build a job router for AWS, Azure, GCP, RunPod, and Lambda Cloud that chose the cheapest fit and used spare room in on-demand containers, falling back to other VM or container types, zones, and costlier options on failed spot requests.',
+      'Co-developed spot recovery for single-job containers: saved a Docker checkpoint when an eviction notice arrived, showed a migration prompt, and restored GPU memory on replacements with the same GPU chip type to resume the job.',
+      'Deployed, scaled, and debugged GPU workloads on a Kubernetes cluster of AWS nodes; built and pushed Docker images, scripted setup and deploys in Python, Bash, and PowerShell, set up logging/monitoring, and tested with 15 simulated concurrent users.',
+      'Co-built a datacenter digital twin (React UI, Three.js model) turning 200+ design settings (layout, rack and row counts, connections) into a zoomable 3D floor plan covering heat and airflow, networking, interconnects, and power, and demoed it to investors.',
     ],
   },
   {
@@ -228,37 +227,37 @@ export const EXPERIENCE = [
 ]
 
 export const STATS = [
-  { value: '4.0', label: 'GPA · MS @ UIC' },
-  { value: '4+',  label: 'ROLES & INTERNSHIPS' },
+  { value: '4.0', label: 'GPA · SUMMA CUM LAUDE' },
+  { value: '4',   label: 'ENGINEERING ROLES' },
   { value: '1',   label: 'SPRINGER PUBLICATION' },
-  { value: '6+',  label: 'RESEARCH PROJECTS' },
+  { value: '6+',  label: 'ML & SYSTEMS PROJECTS' },
 ]
 
 export const CONTACT_ITEMS = [
   { icon: '@',   label: 'EMAIL',    value: 'anand.01ntgy@gmail.com',      href: 'mailto:anand.01ntgy@gmail.com' },
   { icon: 'in',  label: 'LINKEDIN', value: 'linkedin.com/in/anandm01',    href: 'https://www.linkedin.com/in/anandm01/' },
   { icon: '</>',  label: 'GITHUB',   value: 'github.com/Alcatraz-0',       href: 'https://github.com/Alcatraz-0' },
-  { icon: '◎',   label: 'LOCATION', value: 'Chicago, IL, USA',            href: null },
+  { icon: '◎',   label: 'LOCATION', value: 'San Francisco, CA',           href: null },
 ]
 
 export const NOW_ITEMS = [
   {
     icon: '⚙',
-    label: 'BUILDING',
-    value: 'ML Qubit State Reconstruction',
-    detail: 'UIC SAMPL Lab · FPGA / HLS4ML pipeline',
+    label: 'SEEKING',
+    value: 'SWE / ML & Infra Roles',
+    detail: 'San Francisco, CA · MS CS (4.0 GPA)',
   },
   {
     icon: '📖',
     label: 'LEARNING',
-    value: 'Hardware-Aware Neural Networks',
-    detail: 'HLS4ML synthesis + FPGA deployment',
+    value: 'Go, MCP & Agent Systems',
+    detail: 'Tool-calling loops & eval harnesses',
   },
   {
-    icon: '📄',
-    label: 'READING',
-    value: '"Attention Is All You Need"',
-    detail: 'Transformer architecture deep-dive',
+    icon: '⚡',
+    label: 'RECENT',
+    value: 'Quantum ML @ SAMPL Lab',
+    detail: 'NVIDIA DGX + Xilinx RFSoC FPGA (HLS4ML)',
   },
   {
     icon: '🚀',

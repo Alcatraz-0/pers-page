@@ -21,6 +21,7 @@ export default function Guestbook({ onClose }) {
       name: name.trim().slice(0, 20),
       msg: msg.trim().slice(0, 80),
       date: new Date().toLocaleDateString(),
+      vip: localStorage.getItem('guestbook-vip') === '1',
     }
     const next = [...entries, entry].slice(-MAX)
     setEntries(next)
@@ -64,7 +65,7 @@ export default function Guestbook({ onClose }) {
             {entries.length === 0 && <p className="guestbook-empty">No entries yet. Be the first!</p>}
             {[...entries].reverse().map((e, i) => (
               <div key={i} className="guestbook-note">
-                <span className="guestbook-note-name">{e.name}</span>
+                <span className="guestbook-note-name">{e.vip ? '★VIP ' : ''}{e.name}</span>
                 <span className="guestbook-note-date">{e.date}</span>
                 <p className="guestbook-note-msg">{e.msg}</p>
               </div>

@@ -24,12 +24,12 @@ const QUESTIONS = [
     ans: 2,
   },
   {
-    q: 'Which FPGA board is used in the quantum research project?',
+    q: 'Which FPGA board was used in the quantum research project?',
     opts: ['Xilinx ZCU216 RFSoC', 'Intel Cyclone V', 'Altera Stratix', 'Xilinx Spartan 7'],
     ans: 0,
   },
   {
-    q: 'What is Anand\'s current university?',
+    q: 'Where did Anand earn his MS in Computer Science?',
     opts: ['MIT', 'UIC', 'Stanford', 'CMU'],
     ans: 1,
   },
@@ -66,11 +66,14 @@ export default function QuizGame({ onClose }) {
     // Award coins immediately per correct answer — avoids stale score state at game end
     addCoins(correct ? COINS_PER_Q : 0)
 
+    const finalScore = correct ? score + 1 : score
     setTimeout(() => {
       if (idx + 1 < QUESTIONS.length) {
         setIdx(idx + 1)
         setSelected(null)
       } else {
+        const prev = Number(localStorage.getItem('quiz-best') || 0)
+        if (finalScore > prev) localStorage.setItem('quiz-best', String(finalScore))
         setPhase('done')
       }
     }, 1100)

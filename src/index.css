@@ -446,6 +446,7 @@ section {
   max-width: 1100px;
   margin: 0 auto;
   position: relative;
+  scroll-margin-top: 72px;
 }
 /* Skip layout + paint work for off-screen sections — huge scroll win.
    Excludes #hero (sticky parallax must stay live). */
@@ -480,12 +481,13 @@ section {
 #hero {
   position: sticky;
   top: 0;
-  height: calc(100vh - 56px);
+  min-height: calc(100vh - 56px);
+  height: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 5rem;
+  padding-bottom: 5.75rem;
   overflow: hidden;
   max-width: 100%;
 }
@@ -575,6 +577,33 @@ section {
     0 0 2px rgba(0, 0, 0, 0.85),
     0 0 6px rgba(0, 0, 0, 0.65),
     0 1px 2px rgba(0, 0, 0, 0.80);
+}
+
+/* Day/afternoon — boost readability over bright blue/white clouds */
+#hero[data-sky="day"] .hero-eyebrow,
+#hero[data-sky="afternoon"] .hero-eyebrow {
+  color: #064e3b !important;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 255, 255, 0.75);
+}
+#hero[data-sky="day"] .hero-role,
+#hero[data-sky="day"] .hero-bio,
+#hero[data-sky="afternoon"] .hero-role,
+#hero[data-sky="afternoon"] .hero-bio {
+  color: #0f172a !important;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.88), 0 0 8px rgba(255, 255, 255, 0.65);
+}
+#hero[data-sky="day"] .btn-outline,
+#hero[data-sky="afternoon"] .btn-outline {
+  background: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+}
+#hero[data-sky="sunset"] .btn-outline,
+#hero[data-sky="dawn"] .btn-outline,
+#hero[data-sky="evening"] .btn-outline,
+#hero[data-sky="night"] .btn-outline,
+#hero[data-sky="storm"] .btn-outline {
+  background: rgba(10, 14, 24, 0.62);
+  color: #ffffff;
 }
 
 /* Crossfading sky PNG stack */
@@ -755,17 +784,17 @@ section {
 .btn-outline:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 0 var(--shadow); }
 
 .hero-stats {
-  display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .stat-card {
   background: var(--card-bg);
   border: 2px solid var(--border);
   box-shadow: 4px 4px 0 0 var(--shadow);
-  padding: 1.25rem 1.5rem;
-  min-width: 130px;
+  padding: 1rem 1.15rem;
+  min-width: 0;
   transition: transform 0.15s, box-shadow 0.15s, background 0.3s;
 }
 .stat-card:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 0 var(--shadow); }
@@ -773,15 +802,15 @@ section {
   font-family: var(--pixel);
   font-size: 1.1rem;
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
   color: var(--c1);
 }
 .stat-label {
   font-family: var(--pixel);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   color: var(--muted);
-  letter-spacing: 0.08em;
-  line-height: 1.9;
+  letter-spacing: 0.06em;
+  line-height: 1.65;
   white-space: pre-line;
 }
 
@@ -1383,12 +1412,11 @@ footer {
   background-size: 16px 16px;
   image-rendering: pixelated;
   padding: 1.25rem 1.5rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  flex-wrap: wrap;
-  justify-content: center;
   align-items: stretch;
-  max-width: min(94vw, 920px);
+  max-width: min(94vw, 860px);
 }
 
 /* ── Cards on the island ── */
@@ -1398,14 +1426,14 @@ footer {
   box-shadow: 0 0 12px color-mix(in srgb, var(--c1) 45%, transparent),
               inset 0 1px 0 rgba(255,255,255,0.07);
   padding: 0.9rem 1.4rem;
-  min-width: 190px;
-  flex: 1;
+  min-width: 0;
   text-align: center;
   text-decoration: none;
   color: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
   cursor: default;
   transition: transform 0.15s, box-shadow 0.15s;
@@ -1439,10 +1467,9 @@ a.island-card:hover {
 }
 .card-value {
   font-family: var(--pixel);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   color: var(--ink);
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  white-space: nowrap;
   line-height: 1.7;
 }
 
@@ -1542,7 +1569,7 @@ a.island-card:hover {
   width: 72px; height: 72px;
   image-rendering: pixelated;
   pointer-events: none;
-  z-index: 3;
+  z-index: 1;
   animation: bf-hero-drift 16s ease-in-out infinite;
   animation-duration: var(--bf-dur, 16s);
 }
@@ -2440,7 +2467,15 @@ html.konami nav { border-bottom-color: transparent !important; }
   [data-theme="dark"] .w98-nav-links { background: #1a1a2e; }
   .w98-nav-links.open { display: flex; }
   .w98-nav-link { padding: 0.75rem 1rem; font-size: 0.65rem; }  /* big tap target */
-  .w98-hamburger { display: flex; min-width: 44px; min-height: 44px; }
+  .w98-hamburger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    padding: 0;
+    line-height: 1;
+  }
   .w98-title-text { font-size: 0.34rem; }
   .avail-badge { display: none; }
 
@@ -2448,8 +2483,20 @@ html.konami nav { border-bottom-color: transparent !important; }
   .projects-grid { grid-template-columns: 1fr; }
   .skills-grid { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
+  .island-interior { grid-template-columns: 1fr; }
+  .card-value { white-space: normal; overflow-wrap: anywhere; font-size: 0.56rem; }
+  .pstat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  /* Hero — stats as 2x2 grid (4-tall stack is too cramped) */
+  /* Hero — flow cleanly below fixed navbar with no clipping */
+  .hero-scroll-space { height: auto; }
+  #hero {
+    position: relative;
+    height: auto;
+    min-height: 100vh;
+    justify-content: flex-start;
+    padding-top: 6rem;
+    padding-bottom: 8.5rem;
+  }
   .hero-stats { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .stat-card { padding: 0.6rem 0.8rem; }
   .hero-inner { padding: 0 1.25rem; }
@@ -2508,8 +2555,8 @@ html.konami nav { border-bottom-color: transparent !important; }
   .fl-sprite { width: 44px; height: 44px; }
   .footer-landscape { height: 360px; }
 
-  /* Coin display — stay on-screen at 320px */
-  .coin-display { right: 4px; font-size: 0.5rem; padding: 5px 7px; }
+  /* Coin display — stay on-screen and clear of subtitle at narrow widths */
+  .coin-display { top: 4.1rem; right: 6px; font-size: 0.45rem; padding: 4px 6px; }
 
   /* Achievement toasts */
   .achievement-stack { max-width: min(300px, 90vw); right: 5vw; }
@@ -2527,9 +2574,12 @@ html.konami nav { border-bottom-color: transparent !important; }
   /* Hero CTAs full-width below 480 — easier to thumb-tap */
   .hero-cta .btn { width: 100%; }
 
-  /* Sky slider stops — make labels stack more compactly */
-  .sky-stop-label { font-size: 0.32rem; }
-  .sky-stop-icon { font-size: 0.8rem; }
+  /* Sky slider stops — keep all 7 icons inside viewport and clear of GAMES/EXP */
+  .sky-slider-wrap { bottom: 6.5rem; width: calc(100vw - 24px); max-width: 366px; }
+  .sky-slider-track { padding: 0 2px 4px; }
+  .sky-slider-stop { padding: 6px 2px 0; }
+  .sky-stop-label { display: none; }
+  .sky-stop-icon { font-size: 0.85rem; }
 
   /* Terminal — keyboard-only, hide the floating toggle */
   .terminal-toggle { display: none; }
@@ -2672,7 +2722,7 @@ html.konami nav { border-bottom-color: transparent !important; }
 /* Quantitative stat cards */
 .pstat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 2.5rem;
 }

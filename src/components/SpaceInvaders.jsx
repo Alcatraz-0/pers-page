@@ -36,6 +36,7 @@ function GameCanvas({ onClose, onOver }) {
 
     const keys = {}
     const onKey = e => {
+      if (e.key === ' ' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault()
       keys[e.key] = e.type === 'keydown'
       if (e.key === ' ' && e.type === 'keydown' && bullets.length < 3) {
         bullets.push({ x: playerX + PW / 2, y: H - 40 })
@@ -77,7 +78,12 @@ function GameCanvas({ onClose, onOver }) {
     canvas.addEventListener('touchend',   onTouchEnd,   { passive: false })
 
     let last = 0
-    const die = () => { onOver(score); playGameOver() }
+    const die = () => {
+      const prevBest = Number(localStorage.getItem('invaders-best') || 0)
+      if (score > prevBest) localStorage.setItem('invaders-best', String(score))
+      onOver(score)
+      playGameOver()
+    }
 
     const loop = ts => {
       const dt = Math.min(32, ts - last); last = ts

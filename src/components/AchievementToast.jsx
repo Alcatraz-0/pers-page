@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 const ACHIEVEMENTS = [
-  { sectionId: 'projects',  title: 'CODE ARCHAEOLOGIST', desc: 'Unearthed 6 projects' },
+  { sectionId: 'projects',  title: 'CODE ARCHAEOLOGIST', desc: 'Unearthed 8 projects' },
   { sectionId: 'skills',    title: 'SKILL TREE MAXED',   desc: 'Full stack detected' },
   { sectionId: 'research',  title: 'SCHOLAR DETECTED',   desc: 'Research papers found' },
   { sectionId: 'resume',    title: 'LORE UNLOCKED',      desc: 'Full timeline explored' },

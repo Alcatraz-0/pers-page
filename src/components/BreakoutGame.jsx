@@ -27,6 +27,7 @@ function GameInstance({ onClose, onRetry }) {
     const keys = {}
 
     const onKey = e => {
+      if (e.key === ' ' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault()
       keys[e.key] = e.type === 'keydown'
       if (e.key === ' ' && e.type === 'keydown') {
         launched = true
@@ -35,7 +36,8 @@ function GameInstance({ onClose, onRetry }) {
     }
     const onMouse = e => {
       const r = canvas.getBoundingClientRect()
-      padX = Math.min(W-PW, Math.max(0, e.clientX - r.left - PW/2))
+      const scale = W / r.width
+      padX = Math.min(W-PW, Math.max(0, (e.clientX - r.left) * scale - PW/2))
       if (!launched) { launched = true; setInfo(i => ({ ...i, status: 'playing' })) }
     }
     // Touch — drag finger across the canvas to position paddle, tap to launch.
@@ -88,6 +90,8 @@ function GameInstance({ onClose, onRetry }) {
           lives--
           setInfo(i => ({ ...i, lives }))
           if (lives <= 0) {
+            const prevBest = Number(localStorage.getItem('breakout-best') || 0)
+            if (score > prevBest) localStorage.setItem('breakout-best', String(score))
             setInfo(i => ({ ...i, status: 'dead' }))
             playGameOver()
             raf = null; return

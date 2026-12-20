@@ -135,9 +135,14 @@ function ResumeBtn() {
   const [burst, setBurst] = useState(false)
   const handleClick = async (e) => {
     e.preventDefault()
-    const res = await fetch('/resume.pdf', { method: 'HEAD' })
-    if (!res.ok) {
-      alert('Resume not uploaded yet — check back soon!')
+    try {
+      const res = await fetch('/resume.pdf', { method: 'HEAD' })
+      if (!res.ok) {
+        alert('Resume not uploaded yet — check back soon!')
+        return
+      }
+    } catch {
+      alert('Could not reach resume file — please try again.')
       return
     }
     setBurst(true)

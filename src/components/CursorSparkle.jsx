@@ -9,7 +9,9 @@ export default function CursorSparkle() {
     if (window.matchMedia('(pointer: coarse)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const rainbow = localStorage.getItem('cursor-rainbow') === '1'
+    let rainbow = localStorage.getItem('cursor-rainbow') === '1'
+    const onUpgrade = (e) => { if (e.detail === 'cursor-rainbow') rainbow = true }
+    window.addEventListener('upgrade-unlocked', onUpgrade)
 
     const pool = []
     for (let i = 0; i < POOL_SIZE; i++) {
@@ -60,6 +62,7 @@ export default function CursorSparkle() {
 
     return () => {
       window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('upgrade-unlocked', onUpgrade)
       if (raf) cancelAnimationFrame(raf)
       pool.forEach(el => el.remove())
     }

@@ -47,6 +47,8 @@ export default function CodeTyper({ onClose }) {
       const elapsed = (Date.now() - startRef.current) / 60000
       const calcWpm = Math.round(snippet.code.split(/\s+/).length / elapsed)
       setWpm(calcWpm)
+      const prevBest = Number(localStorage.getItem('ctyper-best') || 0)
+      if (calcWpm > prevBest) localStorage.setItem('ctyper-best', String(calcWpm))
       setStatus('won')
       addCoins(Math.max(1, Math.floor(calcWpm / 10)))
       playSuccess()

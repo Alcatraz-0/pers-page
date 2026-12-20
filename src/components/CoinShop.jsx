@@ -23,6 +23,7 @@ export default function CoinShop({ onClose }) {
   )
 
   const buyPalette = (id) => {
+    if (coins < 50 || ownedPalettes.includes(id)) return
     const next = addCoins(-50)
     setCoins(next)
     const updated = [...ownedPalettes, id]
@@ -33,10 +34,12 @@ export default function CoinShop({ onClose }) {
   }
 
   const buyUpgrade = (upgrade) => {
+    if (coins < upgrade.cost || ownedUpgrades.includes(upgrade.id)) return
     const next = addCoins(-upgrade.cost)
     setCoins(next)
     localStorage.setItem(upgrade.id, '1')
     setOwnedUpgrades(prev => [...prev, upgrade.id])
+    window.dispatchEvent(new CustomEvent('upgrade-unlocked', { detail: upgrade.id }))
     playSuccess()
   }
 

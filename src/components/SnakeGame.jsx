@@ -126,7 +126,7 @@ export default function SnakeGame({ onClose }) {
         a: { x: -1, y: 0  },
         d: { x: 1,  y: 0  },
       }
-      const nd = map[e.key]
+      const nd = map[e.key] || map[e.key.toLowerCase()]
       if (nd) { e.preventDefault(); setDir(nd) }
     }
     window.addEventListener('keydown', onKey)

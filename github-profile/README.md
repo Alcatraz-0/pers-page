@@ -23,12 +23,12 @@
   </tr>
   <tr style="background:#1a1612;">
     <td colspan="3" style="padding:20px 16px 12px;">
-      <img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=11&duration=2600&pause=700&color=F5F0E8&background=1A1612&center=false&vCenter=true&width=700&height=36&lines=Software+Engineer+%7C+ML+Researcher;Building+FPGA+ML+at+UIC+SAMPL+Lab;RAG+%7C+LLMs+%7C+Distributed+Systems;Open+to+Work+%E2%86%92+Let%27s+build+something!" alt="Typing SVG" />
+      <img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=11&duration=2600&pause=700&color=F5F0E8&background=1A1612&center=false&vCenter=true&width=700&height=36&lines=Software+Engineer+%7C+ML+%26+Cloud+Infra;Ex-Founding+SWE+%40+Oplexa+%7C+Ex-SAMPL+Lab;RAG+%7C+LLMs+%7C+Kubernetes+%7C+Distributed+Systems;San+Francisco%2C+CA+%E2%86%92+Open+to+Work!" alt="Typing SVG" />
     </td>
   </tr>
   <tr style="background:#1a1612;border-top:1px solid #3a3530;">
     <td colspan="2" style="padding:8px 16px;color:#6b6358;font-size:11px;font-family:monospace;">
-      📍 Chicago, IL &nbsp;·&nbsp;
+      📍 San Francisco, CA &nbsp;·&nbsp;
       <a href="mailto:anand.01ntgy@gmail.com" style="color:#6b6358;text-decoration:none;">anand.01ntgy@gmail.com</a> &nbsp;·&nbsp;
       <a href="https://linkedin.com/in/anandm01" style="color:#2563eb;text-decoration:none;">LinkedIn</a> &nbsp;·&nbsp;
       <a href="https://anandmeena.dev" style="color:#2563eb;text-decoration:none;">🌐 Portfolio</a>
@@ -46,12 +46,13 @@
   </tr>
   <tr>
     <td style="padding:12px 16px;color:#f5f0e8;font-size:12px;line-height:1.8;">
-      I'm a <strong style="color:#2563eb;">Software Engineer & ML Researcher</strong> at the University of Illinois Chicago,
-      working at the <strong style="color:#16a34a;">SAMPL Lab</strong> on hardware-accelerated machine learning for quantum computing —
-      specifically reconstructing qubit states using FPGA pipelines with HLS4ML.<br><br>
-      My work lives at the intersection of <strong style="color:#f5f0e8;">ML systems, distributed computing, and applied AI</strong>.
-      I've shipped production-scale RAG pipelines, fairness-aware ad-targeting models, geospatial analytics engines,
-      and multi-cloud IaaS platforms — usually with an obsession over latency, memory efficiency, and real-world impact.<br><br>
+      I'm a <strong style="color:#2563eb;">Software Engineer</strong> and MS CS graduate from the University of Illinois Chicago
+      (GPA 4.0, Summa Cum Laude), based in San Francisco. Previously <strong style="color:#16a34a;">Founding Software Engineer at Oplexa</strong>
+      (multi-cloud GPU job router, Docker checkpoint spot recovery, Three.js datacenter digital twin) and
+      <strong style="color:#16a34a;">SAMPL Lab</strong> (quantum state reconstruction on NVIDIA DGX + Xilinx ZCU216 RFSoC FPGA with HLS4ML).<br><br>
+      My work lives at the intersection of <strong style="color:#f5f0e8;">ML systems, cloud infrastructure, and distributed computing</strong>.
+      I've shipped multimodal SEC 10-K RAG pipelines, fairness-aware ad-targeting models (11-page ACM paper),
+      geospatial analytics engines, and Hadoop/Bedrock NLP pipelines — focused on latency, memory efficiency, and measurable results.<br><br>
       <span style="color:#6b6358;">When I'm not pushing to main, I'm probably reading a transformer paper, losing at chess, or adding another game to this portfolio.</span>
     </td>
   </tr>
@@ -133,16 +134,16 @@
       <img src="https://img.shields.io/badge/Hadoop-1a1612?style=flat-square&logo=apachehadoop&logoColor=f5f0e8&labelColor=16a34a" alt=""/>
       <img src="https://img.shields.io/badge/AWS-1a1612?style=flat-square&logo=amazonaws&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
     </td>
-    <td style="padding:8px 12px;color:#16a34a;font-size:11px;">3× faster inference</td>
+    <td style="padding:8px 12px;color:#16a34a;font-size:11px;">3× faster preprocessing</td>
   </tr>
   <tr style="border-top:1px solid #3a3530;">
-    <td style="padding:8px 12px;color:#f5f0e8;font-size:11px;">☁️ Multi-Cloud IaaS</td>
+    <td style="padding:8px 12px;color:#f5f0e8;font-size:11px;">☁️ Multi-Cloud Compute &amp; 3D Twin</td>
     <td style="padding:8px 12px;">
       <img src="https://img.shields.io/badge/Kubernetes-1a1612?style=flat-square&logo=kubernetes&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
-      <img src="https://img.shields.io/badge/Terraform-1a1612?style=flat-square&logo=terraform&logoColor=f5f0e8&labelColor=16a34a" alt=""/>
-      <img src="https://img.shields.io/badge/GCP-1a1612?style=flat-square&logo=googlecloud&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
+      <img src="https://img.shields.io/badge/Docker-1a1612?style=flat-square&logo=docker&logoColor=f5f0e8&labelColor=16a34a" alt=""/>
+      <img src="https://img.shields.io/badge/Three.js-1a1612?style=flat-square&logo=threedotjs&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
     </td>
-    <td style="padding:8px 12px;color:#16a34a;font-size:11px;">30–60% cost savings</td>
+    <td style="padding:8px 12px;color:#16a34a;font-size:11px;">5-cloud router · 200+ twin settings</td>
   </tr>
 </table>
 
@@ -157,19 +158,19 @@
     <td colspan="3" style="padding:5px 12px;color:#2563eb;font-size:11px;font-weight:bold;letter-spacing:2px;">▶ LANGUAGES</td>
   </tr>
   <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;width:22%;">Python</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;width:5%;">95%</td></tr>
-  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">HTML / CSS</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">80%</td></tr>
+  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">SQL / PostgreSQL</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">80%</td></tr>
+  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">Bash / PowerShell</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">76%</td></tr>
   <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">JavaScript</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">75%</td></tr>
-  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">SQL</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">78%</td></tr>
   <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">Scala</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">70%</td></tr>
   <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">C / C++</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">68%</td></tr>
   <tr style="background:#1e1a16;">
     <td colspan="3" style="padding:5px 12px;color:#2563eb;font-size:11px;font-weight:bold;letter-spacing:2px;">▶ ML &amp; SYSTEMS</td>
   </tr>
   <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">HuggingFace / NLP</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">88%</td></tr>
-  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">RAG / LLM Systems</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">85%</td></tr>
-  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">AWS Stack</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">82%</td></tr>
-  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">TensorFlow / TFLite</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">78%</td></tr>
-  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">Kubernetes / Docker</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">72%</td></tr>
+  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">RAG / FAISS / LangChain</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">85%</td></tr>
+  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">PyTorch / TensorFlow</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">84%</td></tr>
+  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">AWS Stack</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">84%</td></tr>
+  <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">Docker / Kubernetes</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">80%</td></tr>
   <tr><td style="padding:3px 12px;color:#f5f0e8;font-size:11px;">Hadoop / HDFS</td><td style="padding:3px 8px;color:#16a34a;font-size:11px;">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░</td><td style="padding:3px 8px;color:#6b6358;font-size:11px;">75%</td></tr>
 </table>
 
@@ -194,9 +195,9 @@
   <tr style="background:#1e1a16;">
     <td colspan="2" style="padding:6px 12px;color:#2563eb;font-size:11px;font-weight:bold;letter-spacing:2px;">▶ NOW PLAYING</td>
   </tr>
-  <tr><td style="padding:7px 12px;color:#6b6358;font-size:11px;width:16%;">⚙ BUILDING</td><td style="padding:7px 12px;color:#f5f0e8;font-size:11px;">ML Qubit State Reconstruction <span style="color:#6b6358;">· UIC SAMPL Lab · FPGA / HLS4ML</span></td></tr>
-  <tr style="border-top:1px solid #3a3530;"><td style="padding:7px 12px;color:#6b6358;font-size:11px;">📖 LEARNING</td><td style="padding:7px 12px;color:#f5f0e8;font-size:11px;">Hardware-Aware ML <span style="color:#6b6358;">· HLS4ML + FPGA synthesis pipeline</span></td></tr>
-  <tr style="border-top:1px solid #3a3530;"><td style="padding:7px 12px;color:#6b6358;font-size:11px;">📄 READING</td><td style="padding:7px 12px;color:#f5f0e8;font-size:11px;">Attention Is All You Need <span style="color:#6b6358;">· Transformer architecture deep-dive</span></td></tr>
+  <tr><td style="padding:7px 12px;color:#6b6358;font-size:11px;width:16%;">⚙ SEEKING</td><td style="padding:7px 12px;color:#f5f0e8;font-size:11px;">SWE / ML &amp; Infra Roles <span style="color:#6b6358;">· San Francisco, CA · MS CS (4.0 GPA)</span></td></tr>
+  <tr style="border-top:1px solid #3a3530;"><td style="padding:7px 12px;color:#6b6358;font-size:11px;">📖 LEARNING</td><td style="padding:7px 12px;color:#f5f0e8;font-size:11px;">Go, MCP &amp; Agent Systems <span style="color:#6b6358;">· Tool-calling loops &amp; eval harnesses</span></td></tr>
+  <tr style="border-top:1px solid #3a3530;"><td style="padding:7px 12px;color:#6b6358;font-size:11px;">⚡ RECENT</td><td style="padding:7px 12px;color:#f5f0e8;font-size:11px;">Quantum ML @ SAMPL Lab <span style="color:#6b6358;">· NVIDIA DGX + Xilinx RFSoC FPGA (HLS4ML)</span></td></tr>
   <tr style="border-top:1px solid #3a3530;"><td style="padding:7px 12px;color:#6b6358;font-size:11px;">🚀 SHIPPED</td><td style="padding:7px 12px;color:#16a34a;font-size:11px;">Multimodal RAG for SEC 10-K <span style="color:#6b6358;">· 85% Table Recall@5 · LLaMA 3.2</span></td></tr>
 </table>
 
@@ -221,7 +222,7 @@
   </tr>
   <tr>
     <td style="padding:7px 16px;color:#6b6358;font-size:11px;">📍 Location</td>
-    <td style="padding:7px 16px;color:#f5f0e8;font-size:11px;">Chicago, IL</td>
+    <td style="padding:7px 16px;color:#f5f0e8;font-size:11px;">San Francisco, CA</td>
   </tr>
 </table>
 

@@ -157,6 +157,8 @@ export default function RpgGame({ onClose }) {
 
         if (nextEnemyIdx >= ENEMIES.length) {
           addCoins(totalCoins)
+          const prevBest = Number(localStorage.getItem('rpg-best') || 0)
+          if (totalCoins > prevBest) localStorage.setItem('rpg-best', String(totalCoins))
           return {
             ...prev, playerHp, playerMp, enemyHp: 0, totalCoins, enemiesDefeated,
             log: addLog(`★ ALL ENEMIES DEFEATED! +${totalCoins} coins!`, log),

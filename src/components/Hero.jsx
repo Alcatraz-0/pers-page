@@ -4,12 +4,12 @@ import { STATS } from '../data/index'
 import SceneCanvas from './SceneCanvas'
 
 const ROLES = [
-  'SOFTWARE ENGINEER @ UIC SAMPL LAB',
-  'ML · CLOUD INFRA · DISTRIBUTED SYSTEMS',
-  'MS COMPUTER SCIENCE · GPA 4.0 / 4.0',
+  'SOFTWARE ENGINEER · ML & CLOUD INFRA',
+  'FOUNDING ENGINEER @ OPLEXA · EX-SAMPL LAB',
+  'MS COMPUTER SCIENCE @ UIC · SUMMA CUM LAUDE',
 ]
 
-const HERO_TAGS = ['PYTHON', 'AWS', 'HUGGING FACE', 'KUBERNETES', 'HADOOP', 'FPGA / HLS4ML', 'RAG / LLM', 'DJANGO']
+const HERO_TAGS = ['PYTHON', 'PYTORCH', 'AWS', 'KUBERNETES', 'DOCKER', 'RAG / LLM', 'FPGA / HLS4ML', 'REACT / THREE.JS']
 
 const SKY_STATES = [
   { id: 'night',     label: 'NIGHT',     icon: '◐', dark: true,  canvas: 'night',
@@ -322,10 +322,10 @@ export default function Hero() {
           </p>
 
           <p className="hero-bio">
-            Software Engineer and MS CS student at the University of Illinois Chicago.
+            Software Engineer and MS CS graduate from the University of Illinois Chicago (Summa Cum Laude, 4.0 GPA), based in San Francisco.
             I build at the intersection of machine learning, cloud infrastructure, and distributed systems —
-            from FPGA-based inference pipelines on quantum hardware to multi-cloud LLM platforms
-            and RAG systems for financial document analysis.
+            from multi-cloud GPU orchestration and Three.js digital twins at Oplexa to FPGA inference pipelines
+            at UIC SAMPL Lab and multimodal RAG systems for SEC 10-K analysis.
           </p>
 
           <div className="hero-tags">

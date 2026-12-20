@@ -1,16 +1,16 @@
 import { useEffect, useState, useCallback } from 'react'
 
 const LINES = [
-  { text: 'ANAND_OS v2026.03 BIOS', cls: 'c1' },
+  { text: 'ANAND_OS v2026.12 BIOS', cls: 'c1' },
   { text: 'COPYRIGHT (C) 2026 ANAND MEENA — ALL RIGHTS RESERVED', cls: 'muted' },
   { text: '' },
   { text: '> INITIALIZING SYSTEMS...', cls: '' },
   { text: '> CPU ........ PYTHON 3.11 @ 95% EFFICIENCY     [OK]', cls: 'ok' },
-  { text: '> RAM ........ 4.0 GPA · MS CS @ UIC            [OK]', cls: 'ok' },
+  { text: '> RAM ........ 4.0 GPA · MS CS (SUMMA CUM LAUDE) [OK]', cls: 'ok' },
   { text: '> GPU ........ NVIDIA DGX + XILINX RFSOC FPGA   [OK]', cls: 'ok' },
-  { text: '> STORAGE ... 6+ RESEARCH PROJECTS              [OK]', cls: 'ok' },
-  { text: '> NET ........ MULTI-CLOUD INFRA ONLINE          [OK]', cls: 'ok' },
-  { text: '> KERNEL ..... SAMPL LAB v1.0 LOADED            [OK]', cls: 'ok' },
+  { text: '> STORAGE .... 6+ PROJECTS · SPRINGER PAPER      [OK]', cls: 'ok' },
+  { text: '> NET ........ 5-CLOUD GPU ROUTER & K8S         [OK]', cls: 'ok' },
+  { text: '> KERNEL ..... FOUNDING SWE · SAMPL LAB         [OK]', cls: 'ok' },
   { text: '' },
   { text: '> BOOTING ANAND.EXE ...', cls: 'c2' },
   { text: '' },

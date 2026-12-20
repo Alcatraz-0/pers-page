@@ -79,9 +79,22 @@ export default function App() {
   }
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
-    localStorage.setItem('theme', dark ? 'dark' : 'light')
+    const next = dark ? 'dark' : 'light'
+    if (document.documentElement.getAttribute('data-theme') !== next) {
+      document.documentElement.setAttribute('data-theme', next)
+    }
+    localStorage.setItem('theme', next)
   }, [dark])
+
+  // Keep App dark state in sync when Hero adjusts data-theme from sky time-of-day
+  useEffect(() => {
+    const obs = new MutationObserver(() => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+      setDark(prev => (prev === isDark ? prev : isDark))
+    })
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => obs.disconnect()
+  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-palette', palette)

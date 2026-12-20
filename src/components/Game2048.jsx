@@ -85,41 +85,48 @@ const TILE_COLORS = {
 
 export default function Game2048({ onClose }) {
   const [grid, setGrid] = useState(newGrid)
+  const gridRef = useRef(grid)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => Number(localStorage.getItem('2048-best') || 0))
+  const scoreRef = useRef(0)
+  const [best, setBest] = useState(() => Number(localStorage.getItem('game2048-best') || localStorage.getItem('2048-best') || 0))
   const [won, setWon] = useState(false)
   const [over, setOver] = useState(false)
 
+  useEffect(() => { gridRef.current = grid }, [grid])
+
   const handleMove = useCallback((dir) => {
     if (over) return
-    setGrid(prev => {
-      const { grid: next, score: gained } = move(prev, dir)
-      const changed = next.some((v, i) => v !== prev[i])
-      if (!changed) return prev
-      const withNew = addRandom(next)
-      if (gained > 0) {
-        playEat()
-        addCoins(1)
-        setScore(s => {
-          const ns = s + gained
-          setBest(b => { const nb = Math.max(b, ns); localStorage.setItem('2048-best', nb); return nb })
-          return ns
-        })
-      }
-      if (hasWon(withNew) && !won) {
-        setWon(true)
-        addCoins(25)
-        playSuccess()
-        window.dispatchEvent(new CustomEvent('achievement', {
-          detail: { id: 'grid-master', title: 'GRID MASTER', desc: 'Reached the 2048 tile!' }
-        }))
-      }
-      if (isGameOver(withNew)) {
-        setOver(true)
-        playGameOver()
-      }
-      return withNew
-    })
+    const prev = gridRef.current
+    const { grid: next, score: gained } = move(prev, dir)
+    const changed = next.some((v, i) => v !== prev[i])
+    if (!changed) return
+    const withNew = addRandom(next)
+    gridRef.current = withNew
+    setGrid(withNew)
+    const maxTile = Math.max(...withNew)
+    const prevBest = Number(localStorage.getItem('game2048-best') || localStorage.getItem('2048-best') || 0)
+    if (maxTile > prevBest) {
+      localStorage.setItem('game2048-best', String(maxTile))
+      setBest(maxTile)
+    }
+    if (gained > 0) {
+      playEat()
+      addCoins(1)
+      scoreRef.current += gained
+      setScore(scoreRef.current)
+    }
+    if (hasWon(withNew) && !won) {
+      setWon(true)
+      addCoins(25)
+      playSuccess()
+      window.dispatchEvent(new CustomEvent('achievement', {
+        detail: { id: 'grid-master', title: 'GRID MASTER', desc: 'Reached the 2048 tile!' }
+      }))
+    }
+    if (isGameOver(withNew)) {
+      setOver(true)
+      playGameOver()
+    }
   }, [over, won])
 
   useEffect(() => {
@@ -162,7 +169,12 @@ export default function Game2048({ onClose }) {
     }
   }, [handleMove])
 
-  const reset = () => { setGrid(newGrid()); setScore(0); setWon(false); setOver(false) }
+  const reset = () => {
+    const fresh = newGrid()
+    gridRef.current = fresh
+    scoreRef.current = 0
+    setGrid(fresh); setScore(0); setWon(false); setOver(false)
+  }
 
   return (
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>

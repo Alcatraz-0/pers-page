@@ -3,7 +3,7 @@ import { getCoins } from '../utils/coins'
 
 const TIPS = [
   'Try the Konami code (↑↑↓↓←→←→BA) for 50 free coins!',
-  'Click the coffee cup in the footer for 5 coins.',
+  'Click the cat in the footer for 5 coins.',
   'The RPG shop lets you spend coins on permanent upgrades.',
   'Unlock palettes in ☆ SHOP — synthwave costs 50 coins.',
   'Scroll to 100% XP in the bottom bar to see the HIRE ME prompt.',
@@ -13,14 +13,14 @@ const TIPS = [
 ]
 
 const ACHIEVEMENTS = [
-  { id: 'projects',        label: 'CODE ARCHAEOLOGIST — Unearthed 6 projects' },
+  { id: 'projects',        label: 'CODE ARCHAEOLOGIST — Unearthed 8 projects' },
   { id: 'skills',          label: 'SKILL TREE MAXED — Full stack detected' },
   { id: 'research',        label: 'SCHOLAR DETECTED — Research section explored' },
   { id: 'resume',          label: 'LORE UNLOCKED — Resume downloaded' },
   { id: 'contact',         label: 'FINAL BOSS REACHED — Contact section opened' },
-  { id: 'penny-collector', label: 'PENNY COLLECTOR — First coins earned' },
+  { id: 'penny-collector', label: 'PENNY COLLECTOR — 25 coins earned' },
   { id: 'coin-hoarder',    label: 'COIN HOARDER — 100 coins stashed' },
-  { id: 'coin-king',       label: 'COIN KING — 500 coins collected' },
+  { id: 'coin-king',       label: 'COIN KING — 300 coins collected' },
   { id: 'snake-charmer',   label: 'SNAKE CHARMER — Snake high score reached' },
   { id: 'grid-master',     label: 'GRID MASTER — 2048 tile achieved' },
   { id: 'bug-slayer',      label: 'BUG SLAYER — Whack-a-Bug champion' },
@@ -46,19 +46,18 @@ const COMMANDS = {
   ],
   about: () => [
     { text: 'ANAND MEENA', cls: 'c1' },
-    { text: 'Software Engineer & MS CS @ UIC  (GPA 4.0)' },
-    { text: 'SAMPL Lab · Cloud · ML · Distributed Systems' },
-    { text: 'Building at the intersection of hardware' },
-    { text: 'and intelligence.' },
+    { text: 'Software Engineer · MS CS @ UIC (4.0, Summa Cum Laude)' },
+    { text: 'Ex-Founding SWE @ Oplexa · Ex-SAMPL Lab' },
+    { text: 'San Francisco, CA · Cloud · ML · Distributed Systems' },
   ],
   skills: () => [
     { text: 'TOP SKILLS:', cls: 'c2' },
     { text: '  [██████████] Python        95%', cls: 'ok' },
     { text: '  [████████░░] Hugging Face  88%', cls: 'ok' },
     { text: '  [████████░░] RAG / LLM     85%', cls: 'ok' },
-    { text: '  [████████░░] AWS Stack     82%', cls: 'ok' },
-    { text: '  [███████░░░] Hadoop/HDFS   75%', cls: 'ok' },
-    { text: '  [███████░░░] K8s / Docker  72%', cls: 'ok' },
+    { text: '  [████████░░] PyTorch / TF  84%', cls: 'ok' },
+    { text: '  [████████░░] AWS / Docker  84%', cls: 'ok' },
+    { text: '  [███████░░░] Kubernetes    78%', cls: 'ok' },
   ],
   projects: () => [
     { text: 'PROJECTS:', cls: 'c2' },
@@ -67,14 +66,16 @@ const COMMANDS = {
     { text: '  [003]  Chicago Traffic Safety Analytics' },
     { text: '  [004]  Fairness in Targeted Advertisements' },
     { text: '  [005]  Distributed AI Pipeline (CS441)' },
-    { text: '  [006]  Multi-Cloud IaaS for LLM Inferencing' },
+    { text: '  [006]  Multi-Cloud Compute & 3D Digital Twin' },
+    { text: '  [007]  Real-Time Proctoring Android ML App' },
+    { text: '  [008]  Django Enterprise Client Platform' },
   ],
   research: () => [
     { text: 'RESEARCH:', cls: 'c2' },
     { text: '  [PUBLISHED]  Cross-Language QA System', cls: 'ok' },
     { text: '               Springer CCIS 2234' },
-    { text: '  [ONGOING]    ML Multi-Qubit State Reconstruction' },
-    { text: '               SAMPL Lab @ UIC' },
+    { text: '  [MANUSCRIPT] ML Multi-Qubit State Reconstruction' },
+    { text: '               UIC SAMPL Lab · NVIDIA DGX + FPGA' },
     { text: '  [COMPLETED]  Fairness in Ads — ACM Paper (11pp)' },
   ],
   contact: () => [
@@ -82,7 +83,7 @@ const COMMANDS = {
     { text: '  @    anand.01ntgy@gmail.com' },
     { text: '  in   linkedin.com/in/anandm01' },
     { text: '  </>  github.com/Alcatraz-0' },
-    { text: '  ◎    Chicago, IL' },
+    { text: '  ◎    San Francisco, CA' },
   ],
   whoami: () => [
     { text: 'Checking identity...', cls: 'muted' },
@@ -227,7 +228,7 @@ export default function Terminal({ onClose }) {
   return (
     <div className="terminal-widget">
       <div className="terminal-titlebar">
-        <span>ANAND@UIC:~$</span>
+        <span>ANAND@SF:~$</span>
         <button className="terminal-close" onClick={onClose}>✕</button>
       </div>
       <div className="terminal-output" ref={outputRef}>

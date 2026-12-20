@@ -38,7 +38,7 @@ function FlipCard({ p }) {
 
           <div className="flip-section">
             <span className="flip-section-label">IMPACT</span>
-            <p className="flip-impact">{p.desc.split('.')[0]}.</p>
+            <p className="flip-impact">{p.desc.split(/\.(?:\s|$)/)[0]}.</p>
           </div>
 
           <div className="flip-section">

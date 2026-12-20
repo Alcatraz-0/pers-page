@@ -16,7 +16,18 @@ export function useActiveSection(ids) {
       return observer
     })
 
-    return () => observers.forEach(o => o?.disconnect())
+    const onScroll = () => {
+      const first = document.getElementById(ids[0])
+      if (first && first.getBoundingClientRect().top > window.innerHeight * 0.45) {
+        setActive('')
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => {
+      observers.forEach(o => o?.disconnect())
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [ids])
 
   return active

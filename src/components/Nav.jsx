@@ -259,7 +259,16 @@ export default function Nav({ dark, setDark, palette, setPalette }) {
         {!minimized && (
           <div className="w98-menubar">
             <div className="w98-menubar-left">
-              <a href="#hero" className="w98-logo">
+              <a
+                href="#hero"
+                className="w98-logo"
+                onClick={(e) => {
+                  e.preventDefault()
+                  setMenuOpen(false)
+                  playClick()
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+              >
                 AM<span className="cursor" />
               </a>
               <div className="w98-sep" />

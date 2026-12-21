@@ -6,8 +6,8 @@ import { storageGetNumber, storageSet } from '../utils/storage'
 
 const W = 400, H = 320, PW = 60, PH = 8, PAD_Y = H - 20, BALL_R = 4
 const BCOLS = 8, BROWS = 4, BW = 44, BH = 18, BP = 4
-const LABELS = ['var', '// TODO', 'any', 'console.log', '!important', 'goto', 'magic#', 'spaghetti']
-const COLORS = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#1abc9c', '#e74c3c']
+const LABELS = ['var', 'TODO', 'any', 'log()', '!imp', 'goto', 'magic', 'hack']
+const COLORS = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#c084fc', '#1abc9c', '#e74c3c']
 
 function GameInstance({ onClose, onRetry }) {
   const modalRef = useRef(null)
@@ -96,7 +96,7 @@ function GameInstance({ onClose, onRetry }) {
       const step = dt / 16.67
 
       ctx.fillStyle = '#1a1612'; ctx.fillRect(0, 0, W, H)
-      ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center'
+      ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'
       bs.forEach(b => {
         if (!b.alive) return
         ctx.fillStyle = COLORS[b.c % COLORS.length]; ctx.fillRect(b.x, b.y, BW, BH)

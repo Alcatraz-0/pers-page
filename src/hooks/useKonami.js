@@ -22,6 +22,10 @@ export function useKonami(onActivate) {
   useEffect(() => {
     let i = 0
     const onKey = (e) => {
+      const tag = e.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+        return
+      }
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
       while (i > 0 && key !== SEQ[i]) {
         i = LPS[i - 1]

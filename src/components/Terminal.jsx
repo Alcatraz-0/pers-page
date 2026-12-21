@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useModalA11y } from '../hooks/useModalA11y'
 import { PROJECTS, RESEARCH, SKILL_GROUPS, CONTACT_ITEMS } from '../data/index'
 import { getCoins } from '../utils/coins'
 import { storageGet, storageGetJSON } from '../utils/storage'
@@ -22,10 +23,10 @@ const ACHIEVEMENTS = [
   { id: 'contact',         label: 'FINAL BOSS REACHED — You made it to the end!' },
   { id: 'penny-collector', label: 'PENNY COLLECTOR — 25 coins earned' },
   { id: 'coin-hoarder',    label: 'COIN HOARDER — 100 coins stashed' },
-  { id: 'coin-king',       label: 'COIN KING — 300 coins collected' },
-  { id: 'snake-charmer',   label: 'SNAKE CHARMER — Snake high score reached' },
-  { id: 'grid-master',     label: 'GRID MASTER — 2048 tile achieved' },
-  { id: 'bug-slayer',      label: 'BUG SLAYER — Whack-a-Bug champion' },
+  { id: 'coin-king',       label: "COIN KING — 300 coins — you're filthy rich" },
+  { id: 'snake-charmer',   label: 'SNAKE CHARMER — Score > 5 in Snake' },
+  { id: 'grid-master',     label: 'GRID MASTER — Reached the 2048 tile!' },
+  { id: 'bug-slayer',      label: 'BUG SLAYER — 10 bugs squashed total!' },
 ]
 
 function skillBar(pct) {
@@ -177,6 +178,9 @@ const COMMANDS = {
 }
 
 export default function Terminal({ onClose }) {
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onClose, { lockScroll: false })
+
   const [lines, setLines] = useState([
     { text: 'ANAND_OS TERMINAL v1.0 — type "help" to start', cls: 'c1' },
   ])
@@ -238,7 +242,7 @@ export default function Terminal({ onClose }) {
   }
 
   return (
-    <div className="terminal-widget" role="dialog" aria-label="Interactive terminal">
+    <div ref={modalRef} className="terminal-widget" role="dialog" aria-label="Interactive terminal" tabIndex={-1}>
       <div className="terminal-titlebar">
         <span>ANAND@SF:~$</span>
         <button type="button" className="terminal-close" onClick={onClose} aria-label="Close terminal">✕</button>
@@ -254,6 +258,7 @@ export default function Terminal({ onClose }) {
         <input
           id="terminal-cmd"
           ref={inputRef}
+          data-modal-initial
           className="terminal-input"
           value={input}
           onChange={e => setInput(e.target.value)}

@@ -128,13 +128,22 @@ export default function RpgGame({ onClose }) {
       saveEquipment(nextEq)
       setEquipment(nextEq)
       const p = buildPlayerStats(nextEq)
-      setGs(prev => ({
-        ...prev,
-        playerHp: item.id === 'ancient-rune' ? Math.min(p.maxHp, prev.playerHp + 15) : prev.playerHp,
-        playerMp: item.id === 'neural-cache' ? Math.min(p.maxMp, prev.playerMp + 10) : prev.playerMp,
-      }))
+      const cur = gsRef.current
+      const nextGs = {
+        ...cur,
+        playerHp: item.id === 'ancient-rune' ? Math.min(p.maxHp, cur.playerHp + 15) : cur.playerHp,
+        playerMp: item.id === 'neural-cache' ? Math.min(p.maxMp, cur.playerMp + 10) : cur.playerMp,
+      }
+      gsRef.current = nextGs
+      setGs(nextGs)
     } else {
-      setGs(prev => ({ ...prev, inventory: [...prev.inventory, { ...item, uid: Date.now() + Math.random() }] }))
+      const cur = gsRef.current
+      const nextGs = {
+        ...cur,
+        inventory: [...cur.inventory, { ...item, uid: Date.now() + Math.random() }],
+      }
+      gsRef.current = nextGs
+      setGs(nextGs)
     }
   }, [])
 
@@ -475,7 +484,7 @@ export default function RpgGame({ onClose }) {
           {gs.phase === 'player' && (
             <div className="rpg-log" aria-live="polite">
               {gs.log.map((l, i) => (
-                <p key={i} className="rpg-log-line" style={{ opacity: Math.max(0.55, 1 - i * 0.08) }}>{l}</p>
+                <p key={i} className="rpg-log-line" style={{ opacity: Math.max(0.78, 1 - i * 0.03) }}>{l}</p>
               ))}
             </div>
           )}

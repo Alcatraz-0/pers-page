@@ -43,6 +43,8 @@ function targetPos(edge) {
 export default function WhackABug({ active, onClose }) {
   const [bugs, setBugs] = useState([])
   const [score, setScore] = useState(0)
+  const scoreRef = useRef(0)
+  scoreRef.current = score
   const [squashed, setSquashed] = useState([]) // [{id, x, y}]
 
   const bugsRef = useRef([])
@@ -85,7 +87,7 @@ export default function WhackABug({ active, onClose }) {
 
     const total = storageGetNumber('wab-total-bugs', 0, { min: 0 }) + 1
     storageSet('wab-total-bugs', total)
-    if (total === 10) {
+    if (total >= 10) {
       window.dispatchEvent(new CustomEvent('achievement', {
         detail: { id: 'bug-slayer', title: 'BUG SLAYER', desc: '10 bugs squashed total!' }
       }))
@@ -102,23 +104,39 @@ export default function WhackABug({ active, onClose }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [active, onClose])
 
+  const saveBest = useCallback(() => {
+    const cur = scoreRef.current
+    if (cur > 0) {
+      const prev = storageGetNumber('wab-best', 0, { min: 0 })
+      if (cur > prev) storageSet('wab-best', cur)
+    }
+  }, [])
+
   // Reset score when toggled on; save best score when deactivated
   useEffect(() => {
     if (active) {
+      scoreRef.current = 0
       setScore(0)
       squashedIdsRef.current.clear()
       return
     }
-    if (score > 0) {
-      const prev = storageGetNumber('wab-best', 0, { min: 0 })
-      if (score > prev) storageSet('wab-best', score)
+    saveBest()
+  }, [active, saveBest])
+
+  // Save best score on unmount or page unload
+  useEffect(() => {
+    window.addEventListener('beforeunload', saveBest)
+    return () => {
+      window.removeEventListener('beforeunload', saveBest)
+      saveBest()
     }
-  }, [active]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [saveBest])
 
   // Spawn + lifetime expiry (no 60fps React state loop)
   useEffect(() => {
     if (!active) {
       setBugs([])
+      setSquashed([])
       elRefs.current.clear()
       timersRef.current.forEach(clearTimeout)
       timersRef.current = []

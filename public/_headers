@@ -7,4 +7,4 @@
 
 /resume.pdf
   Cache-Control: no-cache, must-revalidate
-  Content-Disposition: attachment; filename="Anand_Meena_Resume.pdf"
+  Content-Disposition: inline; filename="Anand_Meena_Resume.pdf"

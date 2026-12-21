@@ -1,5 +1,6 @@
-// Safe localStorage / sessionStorage helpers with in-memory fallback
-// Prevents SecurityError, QuotaExceededError, or corrupted JSON from crashing the app.
+// Safe localStorage / sessionStorage helpers with in-memory fallback.
+// In-memory maps are ONLY read/written when Web Storage throws (e.g. SecurityError / QuotaExceededError),
+// so clearing real localStorage/sessionStorage never resurrects stale cached values.
 
 const localMem = new Map()
 const sessionMem = new Map()
@@ -7,7 +8,7 @@ const sessionMem = new Map()
 export function storageGet(key, fallback = null) {
   try {
     const val = window.localStorage.getItem(key)
-    return val !== null ? val : (localMem.has(key) ? localMem.get(key) : fallback)
+    return val !== null ? val : fallback
   } catch {
     return localMem.has(key) ? localMem.get(key) : fallback
   }
@@ -15,18 +16,18 @@ export function storageGet(key, fallback = null) {
 
 export function storageSet(key, value) {
   const str = String(value)
-  localMem.set(key, str)
   try {
     window.localStorage.setItem(key, str)
+    localMem.delete(key)
   } catch {
-    // In-memory fallback already updated
+    localMem.set(key, str)
   }
 }
 
 export function sessionGet(key, fallback = null) {
   try {
     const val = window.sessionStorage.getItem(key)
-    return val !== null ? val : (sessionMem.has(key) ? sessionMem.get(key) : fallback)
+    return val !== null ? val : fallback
   } catch {
     return sessionMem.has(key) ? sessionMem.get(key) : fallback
   }
@@ -34,11 +35,11 @@ export function sessionGet(key, fallback = null) {
 
 export function sessionSet(key, value) {
   const str = String(value)
-  sessionMem.set(key, str)
   try {
     window.sessionStorage.setItem(key, str)
+    sessionMem.delete(key)
   } catch {
-    // In-memory fallback already updated
+    sessionMem.set(key, str)
   }
 }
 
@@ -67,7 +68,7 @@ export function storageGetNumber(key, fallback = 0, { min = 0, max = null } = {}
   if (raw === null || raw === '') return fallback
   const n = Number(raw)
   if (!Number.isFinite(n)) return fallback
-  if (min !== null && n < min) return fallback
+  if (min !== null && n < min) return min
   if (max !== null && n > max) return max
   return n
 }

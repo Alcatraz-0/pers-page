@@ -109,13 +109,11 @@ export default function Hero({ dark, hasSavedTheme, onSkyThemeChange }) {
 
   // Sync sky when App's dark theme changes externally (e.g. Nav theme button)
   useEffect(() => {
-    setSkyIdx(prev => {
-      if (SKY_STATES[prev].dark === dark) return prev
-      manualRef.current = true
-      const nextIdx = dark ? 0 : 2
-      setVariantIdx(randVariant(nextIdx))
-      return nextIdx
-    })
+    if (SKY_STATES[skyIdxRef.current].dark === dark) return
+    manualRef.current = true
+    const nextIdx = dark ? 0 : 2
+    setSkyIdx(nextIdx)
+    setVariantIdx(randVariant(nextIdx))
   }, [dark])
 
   // Lazy-preload only the active sky state's next variant instead of all 25 PNGs on mount

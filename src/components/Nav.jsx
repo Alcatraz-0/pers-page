@@ -22,7 +22,7 @@ const PALETTE_COLORS_LIGHT = {
   teal:      ['#0f766e', '#0369a1'],
   seafoam:   ['#0f766e', '#047857'],
   aurora:    ['#6d28d9', '#0369a1'],
-  ember:     ['#c2410c', '#92400e'],
+  ember:     ['#9a3412', '#92400e'],
 }
 
 const PALETTE_COLORS_DARK = {
@@ -53,12 +53,19 @@ function PalettePicker({ dark, palette, setPalette }) {
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } }
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        e.stopImmediatePropagation()
+        setOpen(false)
+      }
+    }
     const onClickOut = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false) }
-    window.addEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
     document.addEventListener('mousedown', onClickOut)
     return () => {
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onKey, true)
       document.removeEventListener('mousedown', onClickOut)
     }
   }, [open])
@@ -95,10 +102,10 @@ function PalettePicker({ dark, palette, setPalette }) {
               <button
                 key={id}
                 type="button"
-                role="menuitem"
+                role="menuitemradio"
                 title={isLocked ? `${id} — 🔒 50★` : id}
                 aria-label={isLocked ? `${id} palette locked, 50 coins in shop` : `Select ${id} palette`}
-                aria-pressed={palette === id}
+                aria-checked={palette === id}
                 disabled={isLocked}
                 onClick={() => { if (!isLocked) { setPalette(id); playClick(); setOpen(false) } }}
                 style={{
@@ -266,13 +273,11 @@ export default function Nav({ dark, toggleDark, palette, setPalette }) {
 
   const handleMusic = () => {
     playClick()
-    setMusicOn(m => {
-      const next = !m
-      if (next) startAmbient()
-      else stopAmbient()
-      storageSet('ambient-music', next ? 'on' : 'off')
-      return next
-    })
+    const next = !musicOn
+    setMusicOn(next)
+    if (next) startAmbient()
+    else stopAmbient()
+    storageSet('ambient-music', next ? 'on' : 'off')
   }
 
   const handleMinimize = () => {

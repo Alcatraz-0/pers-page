@@ -37,6 +37,8 @@ export default function SnakeGame({ onClose }) {
   const headColorRef = useRef('#2dd4bf')
   const [score, setScore] = useState(0)
   const [best, setBest] = useState(() => storageGetNumber('snake-best', 0, { min: 0 }))
+  const bestRef = useRef(best)
+  bestRef.current = best
   const [phase, setPhase] = useState('idle') // idle | running | dead | won
 
   // Cache --c1 outside the rAF loop to avoid per-frame getComputedStyle thrash
@@ -83,11 +85,10 @@ export default function SnakeGame({ onClose }) {
   }, [])
 
   const endGame = useCallback((finalScore) => {
-    setBest(prev => {
-      const newBest = Math.max(finalScore, prev)
-      storageSet('snake-best', newBest)
-      return newBest
-    })
+    const newBest = Math.max(finalScore, bestRef.current)
+    bestRef.current = newBest
+    setBest(newBest)
+    storageSet('snake-best', newBest)
     if (finalScore > 0 && !coinsPaidRef.current) {
       coinsPaidRef.current = true
       addCoins(finalScore * 2)

@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Nav from './components/Nav'
-import Hero from './components/Hero'
+import Hero, { SKY_STATES, skyIdxFromTime } from './components/Hero'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
 import Contact from './components/Contact'
@@ -13,13 +13,13 @@ import AchievementToast from './components/AchievementToast'
 import Terminal from './components/Terminal'
 import ScrollProgress from './components/ScrollProgress'
 import Cursor from './components/Cursor'
-import CursorSparkle from './components/CursorSparkle'
 import ScrollWalker from './components/ScrollWalker'
 import PlayerStats from './components/PlayerStats'
 import CoinDisplay from './components/CoinDisplay'
 import HireMeXP from './components/HireMeXP'
 import { useKonami } from './hooks/useKonami'
 import { addCoins } from './utils/coins'
+import { storageGet, storageSet, sessionGet, sessionSet } from './utils/storage'
 
 const WhackABug = lazy(() => import('./components/WhackABug'))
 const SnakeGame = lazy(() => import('./components/SnakeGame'))
@@ -33,15 +33,26 @@ const CodeTyper = lazy(() => import('./components/CodeTyper'))
 const Leaderboard = lazy(() => import('./components/Leaderboard'))
 const CoinShop    = lazy(() => import('./components/CoinShop'))
 
+function getInitialTheme() {
+  const saved = storageGet('theme')
+  if (saved === 'dark') return { dark: true, saved: true }
+  if (saved === 'light') return { dark: false, saved: true }
+  return { dark: SKY_STATES[skyIdxFromTime()].dark, saved: false }
+}
+
 export default function App() {
-  const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
+  const initialTheme = useRef(null)
+  if (initialTheme.current === null) initialTheme.current = getInitialTheme()
+
+  const [dark, setDark] = useState(initialTheme.current.dark)
+  const [hasSavedTheme, setHasSavedTheme] = useState(initialTheme.current.saved)
   const [lightPalette, setLightPalette] = useState(
-    () => localStorage.getItem('palette-light') || 'seafoam'
+    () => storageGet('palette-light', 'seafoam')
   )
   const [darkPalette, setDarkPalette] = useState(
-    () => localStorage.getItem('palette-dark') || 'ocean'
+    () => storageGet('palette-dark', 'ocean')
   )
-  const [booted, setBooted]       = useState(() => sessionStorage.getItem('booted') === 'true')
+  const [booted, setBooted]       = useState(() => sessionGet('booted') === 'true')
   const [termOpen, setTermOpen]   = useState(false)
   const [snakeOpen, setSnakeOpen] = useState(false)
   const [game2048Open, setGame2048Open]   = useState(false)
@@ -57,53 +68,62 @@ export default function App() {
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [konamiOn, setKonamiOn]   = useState(false)
   const [transitioning, setTransitioning] = useState(false)
+  const darkTimerRef = useRef(null)
 
   const palette = dark ? darkPalette : lightPalette
 
   const setPalette = (id) => {
-    if (dark) { setDarkPalette(id);  localStorage.setItem('palette-dark',  id) }
-    else      { setLightPalette(id); localStorage.setItem('palette-light', id) }
+    if (dark) { setDarkPalette(id);  storageSet('palette-dark',  id) }
+    else      { setLightPalette(id); storageSet('palette-light', id) }
   }
 
-  const handleBootDone = () => {
-    sessionStorage.setItem('booted', 'true')
+  const handleBootDone = useCallback(() => {
+    sessionSet('booted', 'true')
     setBooted(true)
-  }
+  }, [])
 
-  const toggleDark = () => {
+  const toggleDark = useCallback(() => {
+    clearTimeout(darkTimerRef.current)
     setTransitioning(true)
-    setTimeout(() => {
-      setDark(d => !d)
+    darkTimerRef.current = setTimeout(() => {
+      setDark(d => {
+        const next = !d
+        storageSet('theme', next ? 'dark' : 'light')
+        return next
+      })
+      setHasSavedTheme(true)
       setTransitioning(false)
     }, 180)
-  }
+  }, [])
+
+  const handleSkyThemeChange = useCallback((nextDark, persist = true) => {
+    clearTimeout(darkTimerRef.current)
+    setTransitioning(false)
+    setDark(nextDark)
+    if (persist) {
+      setHasSavedTheme(true)
+      storageSet('theme', nextDark ? 'dark' : 'light')
+    }
+  }, [])
+
+  useEffect(() => () => clearTimeout(darkTimerRef.current), [])
 
   useEffect(() => {
     const next = dark ? 'dark' : 'light'
     if (document.documentElement.getAttribute('data-theme') !== next) {
       document.documentElement.setAttribute('data-theme', next)
     }
-    localStorage.setItem('theme', next)
   }, [dark])
-
-  // Keep App dark state in sync when Hero adjusts data-theme from sky time-of-day
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
-      setDark(prev => (prev === isDark ? prev : isDark))
-    })
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => obs.disconnect()
-  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-palette', palette)
   }, [palette])
 
   useEffect(() => {
-    if (!localStorage.getItem('first-visit-gift')) {
-      localStorage.setItem('first-visit-gift', 'true')
-      setTimeout(() => addCoins(10), 2500)
+    if (!storageGet('first-visit-gift')) {
+      storageSet('first-visit-gift', 'true')
+      const t = setTimeout(() => addCoins(10), 2500)
+      return () => clearTimeout(t)
     }
   }, [])
 
@@ -118,21 +138,26 @@ export default function App() {
   }, [])
   useKonami(activateKonami)
 
+  // Unified Escape handler for non-modal overlays (modals handle Escape via useModalA11y)
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setTermOpen(false)
-        setSnakeOpen(false)
-        setQuizOpen(false)
-        setRpgOpen(false)
-        setGuestOpen(false)
-        setGame2048Open(false)
-        setBreakoutOpen(false)
-        setInvadersOpen(false)
-        setTyperOpen(false)
-        setScoresOpen(false)
-        setShopOpen(false)
-      }
+      if (e.key !== 'Escape') return
+      const tag = e.target?.tagName
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable
+      if (typing) return
+      setTermOpen(false)
+      setWabActive(false)
+      setLauncherOpen(false)
+      setSnakeOpen(false)
+      setQuizOpen(false)
+      setRpgOpen(false)
+      setGuestOpen(false)
+      setGame2048Open(false)
+      setBreakoutOpen(false)
+      setInvadersOpen(false)
+      setTyperOpen(false)
+      setScoresOpen(false)
+      setShopOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -140,37 +165,40 @@ export default function App() {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">Skip to content</a>
+
       {!booted && <BootSequence onDone={handleBootDone} />}
-      {transitioning && <div className="theme-flash" />}
+      {transitioning && <div className="theme-flash" aria-hidden="true" />}
 
       <ScrollProgress />
       <Cursor />
-      <CursorSparkle />
       <ScrollWalker />
 
-      <Nav dark={dark} setDark={toggleDark} palette={palette} setPalette={setPalette} />
+      <Nav dark={dark} toggleDark={toggleDark} palette={palette} setPalette={setPalette} />
 
-      <Hero />
-      <div className="post-hero-content">
-        <hr className="divider" />
-        <Now />
-        <hr className="divider" />
-        <Timeline />
-        <hr className="divider" />
-        <PlayerStats />
-        <hr className="divider" />
-        <Projects />
-        <hr className="divider" />
-        <Research />
-        <hr className="divider" />
-        <Skills />
-        <hr className="divider" />
-        <Contact />
-        <Footer />
-      </div>
+      <main id="main-content">
+        <Hero dark={dark} hasSavedTheme={hasSavedTheme} onSkyThemeChange={handleSkyThemeChange} />
+        <div className="post-hero-content">
+          <hr className="divider" />
+          <Now />
+          <hr className="divider" />
+          <Timeline />
+          <hr className="divider" />
+          <PlayerStats />
+          <hr className="divider" />
+          <Projects />
+          <hr className="divider" />
+          <Research />
+          <hr className="divider" />
+          <Skills />
+          <hr className="divider" />
+          <Contact />
+        </div>
+      </main>
+      <Footer />
 
       <Suspense fallback={null}>
-        <WhackABug active={wabActive} />
+        <WhackABug active={wabActive} onClose={() => setWabActive(false)} />
       </Suspense>
       <AchievementToast />
 
@@ -178,14 +206,16 @@ export default function App() {
 
       {termOpen && <Terminal onClose={() => setTermOpen(false)} />}
       <button
+        type="button"
         className="terminal-toggle"
         onClick={() => setTermOpen(t => !t)}
-        aria-label="Toggle terminal"
+        aria-label="Toggle interactive terminal"
+        aria-expanded={termOpen}
       >
         {termOpen ? '✕ TERM' : '>_ TERM'}
       </button>
 
-      {/* Games */}
+      {/* Games & Utilities */}
       <Suspense fallback={null}>
         {snakeOpen    && <SnakeGame     onClose={() => setSnakeOpen(false)}    />}
         {quizOpen     && <QuizGame      onClose={() => setQuizOpen(false)}     />}
@@ -204,38 +234,46 @@ export default function App() {
       {/* Game launcher — collapsible */}
       <div className="game-launcher-stack">
         {launcherOpen && (
-          <div className="launcher-panel">
+          <div id="game-launcher-panel" className="launcher-panel">
             <button
+              type="button"
               className={`snake-launcher${konamiOn ? ' konami-active' : ''}`}
               onClick={() => setSnakeOpen(true)}
               title="Play Snake (earn coins)"
             >◆ SNAKE</button>
             <button
+              type="button"
               className="snake-launcher"
               onClick={() => setQuizOpen(true)}
               title="Trivia quiz (earn coins)"
             >? QUIZ</button>
             <button
+              type="button"
               className="snake-launcher"
               onClick={() => setRpgOpen(true)}
               title="RPG battle (earn coins)"
             >⚔ RPG</button>
             <button
+              type="button"
               className={`snake-launcher${wabActive ? ' konami-active' : ''}`}
+              aria-pressed={wabActive}
               onClick={() => setWabActive(a => !a)}
               title="Whack-a-Bug! (earn 3 coins per squash)"
             >🕷 BUGS</button>
-            <button className="snake-launcher" onClick={() => setGuestOpen(true)}>✉ BOOK</button>
-            <button className="snake-launcher" onClick={() => setGame2048Open(true)}>◈ 2048</button>
-            <button className="snake-launcher" onClick={() => setBreakoutOpen(true)}>▦ BREAK</button>
-            <button className="snake-launcher" onClick={() => setTyperOpen(true)}>⌨ TYPE</button>
-            <button className="snake-launcher" onClick={() => setInvadersOpen(true)}>👾 INVADE</button>
-            <button className="snake-launcher" onClick={() => setScoresOpen(true)}>⬛ SCORES</button>
-            <button className="snake-launcher" onClick={() => setShopOpen(true)}>☆ SHOP</button>
+            <button type="button" className="snake-launcher" onClick={() => setGuestOpen(true)}>✉ BOOK</button>
+            <button type="button" className="snake-launcher" onClick={() => setGame2048Open(true)}>◈ 2048</button>
+            <button type="button" className="snake-launcher" onClick={() => setBreakoutOpen(true)}>▦ BREAK</button>
+            <button type="button" className="snake-launcher" onClick={() => setTyperOpen(true)}>⌨ TYPE</button>
+            <button type="button" className="snake-launcher" onClick={() => setInvadersOpen(true)}>👾 INVADE</button>
+            <button type="button" className="snake-launcher" onClick={() => setScoresOpen(true)}>⬛ SCORES</button>
+            <button type="button" className="snake-launcher" onClick={() => setShopOpen(true)}>☆ SHOP</button>
           </div>
         )}
         <button
+          type="button"
           className={`launcher-toggle${launcherOpen ? ' open' : ''}`}
+          aria-expanded={launcherOpen}
+          aria-controls="game-launcher-panel"
           onClick={() => setLauncherOpen(o => !o)}
           title={launcherOpen ? 'Close menu' : 'Games & Shop'}
         >{launcherOpen ? '✕ CLOSE' : '◈ GAMES'}</button>

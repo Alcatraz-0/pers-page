@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useModalA11y } from '../hooks/useModalA11y'
 import { addCoins } from '../utils/coins'
 import { playClick, playSuccess, playGameOver } from '../utils/sound'
+import { sessionGet, sessionSet, storageGetNumber, storageSet } from '../utils/storage'
 
 const QUESTIONS = [
   {
@@ -46,12 +48,30 @@ const QUESTIONS = [
 ]
 
 const COINS_PER_Q = 15
+const REWARD_SESSION_KEY = 'quiz-rewarded-qs'
+
+function getRewardedSet() {
+  const raw = sessionGet(REWARD_SESSION_KEY, '')
+  if (!raw) return new Set()
+  return new Set(raw.split(',').map(Number).filter(Number.isFinite))
+}
+
+function saveRewardedSet(set) {
+  sessionSet(REWARD_SESSION_KEY, Array.from(set).join(','))
+}
 
 export default function QuizGame({ onClose }) {
-  const [idx, setIdx]         = useState(0)
-  const [selected, setSelected] = useState(null)
-  const [score, setScore]     = useState(0)
-  const [phase, setPhase]     = useState('playing') // playing | done
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onClose)
+
+  const [idx, setIdx]             = useState(0)
+  const [selected, setSelected]   = useState(null)
+  const [score, setScore]         = useState(0)
+  const [coinsEarned, setCoinsEarned] = useState(0)
+  const [phase, setPhase]         = useState('playing') // playing | done
+  const timerRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const q = QUESTIONS[idx]
 
@@ -60,40 +80,62 @@ export default function QuizGame({ onClose }) {
     setSelected(i)
     playClick()
     const correct = i === q.ans
-    if (correct) { playSuccess(); setScore(s => s + 1) }
-    else playGameOver()
-
-    // Award coins immediately per correct answer — avoids stale score state at game end
-    addCoins(correct ? COINS_PER_Q : 0)
+    if (correct) {
+      playSuccess()
+      setScore(s => s + 1)
+      // Cap coin farming: each question pays coins once per session
+      const rewarded = getRewardedSet()
+      if (!rewarded.has(idx)) {
+        rewarded.add(idx)
+        saveRewardedSet(rewarded)
+        addCoins(COINS_PER_Q)
+        setCoinsEarned(c => c + COINS_PER_Q)
+      }
+    } else {
+      playGameOver()
+    }
 
     const finalScore = correct ? score + 1 : score
-    setTimeout(() => {
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => {
       if (idx + 1 < QUESTIONS.length) {
         setIdx(idx + 1)
         setSelected(null)
       } else {
-        const prev = Number(localStorage.getItem('quiz-best') || 0)
-        if (finalScore > prev) localStorage.setItem('quiz-best', String(finalScore))
+        const prev = storageGetNumber('quiz-best', 0, { min: 0 })
+        if (finalScore > prev) storageSet('quiz-best', finalScore)
         setPhase('done')
       }
     }, 1100)
   }
 
   const restart = () => {
-    setIdx(0); setSelected(null); setScore(0); setPhase('playing')
+    clearTimeout(timerRef.current)
+    setIdx(0)
+    setSelected(null)
+    setScore(0)
+    setCoinsEarned(0)
+    setPhase('playing')
   }
 
   return (
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="quiz-modal">
+      <div
+        ref={modalRef}
+        className="quiz-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quiz-title"
+        tabIndex={-1}
+      >
         <div className="snake-header">
-          <span className="snake-title">◆ TRIVIA QUEST ◆</span>
+          <span id="quiz-title" className="snake-title">◆ TRIVIA QUEST ◆</span>
           <span className="snake-scores">
             {phase === 'playing'
               ? `Q ${idx + 1} / ${QUESTIONS.length} · SCORE: ${score}`
               : `FINAL: ${score} / ${QUESTIONS.length}`}
           </span>
-          <button className="snake-close" onClick={onClose}>✕</button>
+          <button type="button" className="snake-close" onClick={onClose} aria-label="Close Trivia Quest">✕</button>
         </div>
 
         {phase === 'playing' ? (
@@ -110,7 +152,7 @@ export default function QuizGame({ onClose }) {
                   else if (i === selected) cls += ' wrong'
                 }
                 return (
-                  <button key={i} className={cls} onClick={() => choose(i)}>
+                  <button type="button" key={i} className={cls} onClick={() => choose(i)} disabled={selected !== null}>
                     <span className="quiz-opt-letter">{String.fromCharCode(65 + i)}</span>
                     {opt}
                   </button>
@@ -124,14 +166,16 @@ export default function QuizGame({ onClose }) {
               {score >= 6 ? '★ EXCELLENT! ★' : score >= 4 ? '▶ GOOD JOB!' : '■ TRY AGAIN'}
             </p>
             <p className="quiz-result-score">{score} / {QUESTIONS.length} CORRECT</p>
-            <p className="quiz-coins-earned">+ {score * COINS_PER_Q} ★ COINS EARNED</p>
+            <p className="quiz-coins-earned">
+              {coinsEarned > 0 ? `+ ${coinsEarned} ★ COINS EARNED` : 'COINS ALREADY CLAIMED THIS SESSION'}
+            </p>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '1.5rem' }}>
-              <button className="btn btn-primary" onClick={restart}>PLAY AGAIN</button>
-              <button className="btn btn-outline" onClick={onClose}>CLOSE</button>
+              <button type="button" className="btn btn-primary" onClick={restart}>PLAY AGAIN</button>
+              <button type="button" className="btn btn-outline" onClick={onClose}>CLOSE</button>
             </div>
           </div>
         )}
-        <p className="snake-hint">EARN {COINS_PER_Q} ★ COINS PER CORRECT ANSWER · ESC TO CLOSE</p>
+        <p className="snake-hint">EARN {COINS_PER_Q} ★ COINS PER NEW CORRECT ANSWER · ESC TO CLOSE</p>
       </div>
     </div>
   )

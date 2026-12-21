@@ -89,11 +89,21 @@ function ContactIsland({ dark }) {
                 <span className="card-label">{item.label}</span>
                 <span className="card-value">{item.value}</span></>
             )
-            return item.href ? (
-              <a key={item.label} href={item.href}
-                className={`island-card${dark ? ' dark' : ''}`}
-                target="_blank" rel="noopener noreferrer">{inner}</a>
-            ) : (
+            if (item.href) {
+              const isExternal = !item.href.startsWith('mailto:')
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className={`island-card${dark ? ' dark' : ''}`}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  {inner}
+                </a>
+              )
+            }
+            return (
               <div key={item.label} className={`island-card${dark ? ' dark' : ''}`}>{inner}</div>
             )
           })}
@@ -141,10 +151,10 @@ export default function FooterLandscape() {
       <canvas ref={fireflyRef} className="landscape-canvas" />
 
       <div className="fl-bg-trees" aria-hidden="true">
-        <img src={treeBgA} className="fl-bg-tree" style={{ left: '10%' }} />
-        <img src={treeBgC} className="fl-bg-tree" style={{ left: '28%' }} />
-        <img src={treeBgB} className="fl-bg-tree" style={{ right: '26%' }} />
-        <img src={treeBgA} className="fl-bg-tree" style={{ right: '8%', transform: 'scaleX(-1) translateX(0)' }} />
+        <img src={treeBgA} alt="" className="fl-bg-tree" style={{ left: '10%' }} loading="lazy" decoding="async" />
+        <img src={treeBgC} alt="" className="fl-bg-tree" style={{ left: '28%' }} loading="lazy" decoding="async" />
+        <img src={treeBgB} alt="" className="fl-bg-tree" style={{ right: '26%' }} loading="lazy" decoding="async" />
+        <img src={treeBgA} alt="" className="fl-bg-tree" style={{ right: '8%', transform: 'scaleX(-1) translateX(0)' }} loading="lazy" decoding="async" />
         <img src={`${S}animated_japanese_shrine_48x48.gif`} alt="" className="fl-shrine" />
         {dark && <>
           <img src={`${S}animated_candle_48x48.gif`}      alt="" className="fl-candle fl-candle-l" />

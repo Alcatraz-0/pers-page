@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { useModalA11y } from '../hooks/useModalA11y'
 import { addCoins } from '../utils/coins'
 import { playSuccess, playGameOver, playEat } from '../utils/sound'
+import { storageGetNumber, storageSet } from '../utils/storage'
 
 function newGrid() {
   const g = Array(16).fill(0)
@@ -76,26 +78,43 @@ function isGameOver(grid) {
   return true
 }
 
-const TILE_COLORS = {
-  0: 'transparent', 2: '#eee4da', 4: '#ede0c8', 8: '#f2b179',
-  16: '#f59563', 32: '#f67c5f', 64: '#f65e3b',
-  128: '#edcf72', 256: '#edcc61', 512: '#edc850',
-  1024: '#edc53f', 2048: '#edc22e',
+// WCAG AA >= 5.4:1 verified tile background + text colors
+const TILE_STYLES = {
+  0:    { bg: '#cdc1b4', fg: '#1a1612' },
+  2:    { bg: '#eee4da',     fg: '#1a1612' },
+  4:    { bg: '#ede0c8',     fg: '#1a1612' },
+  8:    { bg: '#f2b179',     fg: '#1a1612' },
+  16:   { bg: '#f59563',     fg: '#1a1612' },
+  32:   { bg: '#c0392b',     fg: '#ffffff' },
+  64:   { bg: '#a91d1d',     fg: '#ffffff' },
+  128:  { bg: '#edcf72',     fg: '#1a1612' },
+  256:  { bg: '#edcc61',     fg: '#1a1612' },
+  512:  { bg: '#edc850',     fg: '#1a1612' },
+  1024: { bg: '#edc53f',     fg: '#1a1612' },
+  2048: { bg: '#edc22e',     fg: '#1a1612' },
 }
 
 export default function Game2048({ onClose }) {
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onClose)
+
   const [grid, setGrid] = useState(newGrid)
   const gridRef = useRef(grid)
   const [score, setScore] = useState(0)
   const scoreRef = useRef(0)
-  const [best, setBest] = useState(() => Number(localStorage.getItem('game2048-best') || localStorage.getItem('2048-best') || 0))
+  const [bestTile, setBestTile] = useState(
+    () => storageGetNumber('game2048-best', 0, { min: 0 }) || storageGetNumber('2048-best', 0, { min: 0 })
+  )
   const [won, setWon] = useState(false)
+  const [keepGoing, setKeepGoing] = useState(false)
   const [over, setOver] = useState(false)
 
   useEffect(() => { gridRef.current = grid }, [grid])
 
+  const blocked = over || (won && !keepGoing)
+
   const handleMove = useCallback((dir) => {
-    if (over) return
+    if (blocked) return
     const prev = gridRef.current
     const { grid: next, score: gained } = move(prev, dir)
     const changed = next.some((v, i) => v !== prev[i])
@@ -104,10 +123,10 @@ export default function Game2048({ onClose }) {
     gridRef.current = withNew
     setGrid(withNew)
     const maxTile = Math.max(...withNew)
-    const prevBest = Number(localStorage.getItem('game2048-best') || localStorage.getItem('2048-best') || 0)
+    const prevBest = storageGetNumber('game2048-best', 0, { min: 0 }) || storageGetNumber('2048-best', 0, { min: 0 })
     if (maxTile > prevBest) {
-      localStorage.setItem('game2048-best', String(maxTile))
-      setBest(maxTile)
+      storageSet('game2048-best', maxTile)
+      setBestTile(maxTile)
     }
     if (gained > 0) {
       playEat()
@@ -127,18 +146,18 @@ export default function Game2048({ onClose }) {
       setOver(true)
       playGameOver()
     }
-  }, [over, won])
+  }, [blocked, won])
 
   useEffect(() => {
     const onKey = (e) => {
-      const map = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' }
+      const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
       if (map[e.key]) { e.preventDefault(); handleMove(map[e.key]) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [handleMove])
 
-  // Touch swipe — one direction per gesture (start → end), 30px threshold
+  // Touch swipe — one direction per gesture (start -> end), with touchcancel & length guards
   const boardRef = useRef(null)
   useEffect(() => {
     const el = boardRef.current
@@ -146,6 +165,7 @@ export default function Game2048({ onClose }) {
     const MIN = 30
     let sx = 0, sy = 0, active = false
     const onStart = (e) => {
+      if (!e.touches.length) return
       const t = e.touches[0]
       sx = t.clientX; sy = t.clientY; active = true
     }
@@ -153,19 +173,23 @@ export default function Game2048({ onClose }) {
     const onEnd = (e) => {
       if (!active) return
       active = false
+      if (!e.changedTouches.length) return
       const t = e.changedTouches[0]
       const dx = t.clientX - sx, dy = t.clientY - sy
       if (Math.abs(dx) < MIN && Math.abs(dy) < MIN) return
       if (Math.abs(dx) > Math.abs(dy)) handleMove(dx > 0 ? 'right' : 'left')
       else                              handleMove(dy > 0 ? 'down'  : 'up')
     }
-    el.addEventListener('touchstart', onStart, { passive: true })
-    el.addEventListener('touchmove',  onMove,  { passive: false })
-    el.addEventListener('touchend',   onEnd,   { passive: true })
+    const onCancel = () => { active = false }
+    el.addEventListener('touchstart',  onStart,  { passive: true })
+    el.addEventListener('touchmove',   onMove,   { passive: false })
+    el.addEventListener('touchend',    onEnd,    { passive: true })
+    el.addEventListener('touchcancel', onCancel, { passive: true })
     return () => {
-      el.removeEventListener('touchstart', onStart)
-      el.removeEventListener('touchmove',  onMove)
-      el.removeEventListener('touchend',   onEnd)
+      el.removeEventListener('touchstart',  onStart)
+      el.removeEventListener('touchmove',   onMove)
+      el.removeEventListener('touchend',    onEnd)
+      el.removeEventListener('touchcancel', onCancel)
     }
   }, [handleMove])
 
@@ -173,31 +197,49 @@ export default function Game2048({ onClose }) {
     const fresh = newGrid()
     gridRef.current = fresh
     scoreRef.current = 0
-    setGrid(fresh); setScore(0); setWon(false); setOver(false)
+    setGrid(fresh); setScore(0); setWon(false); setKeepGoing(false); setOver(false)
   }
 
   return (
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="snake-modal game2048-modal">
+      <div
+        ref={modalRef}
+        className="snake-modal game2048-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="game2048-title"
+        tabIndex={-1}
+      >
         <div className="snake-header">
-          <span className="snake-title">◈ 2048</span>
-          <span className="snake-scores">SCORE: {score} · BEST: {best}</span>
-          <button className="snake-close" onClick={onClose}>✕</button>
+          <span id="game2048-title" className="snake-title">◈ 2048</span>
+          <span className="snake-scores">SCORE: {score} · BEST TILE: {bestTile}</span>
+          <button type="button" className="snake-close" onClick={onClose} aria-label="Close 2048">✕</button>
         </div>
         <div className="game2048-body">
-          {(won || over) && (
+          {blocked && (
             <div className="game2048-overlay-msg">
-              <p>{won ? '★ YOU WIN! +25 COINS ★' : 'GAME OVER'}</p>
-              <button className="w98-btn-ok" onClick={reset}>NEW GAME</button>
+              <p>{over ? 'GAME OVER' : '★ YOU WIN! +25 COINS ★'}</p>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                {won && !over && (
+                  <button type="button" className="w98-btn-ok" onClick={() => setKeepGoing(true)}>KEEP GOING</button>
+                )}
+                <button type="button" className="w98-btn-ok" onClick={reset}>NEW GAME</button>
+              </div>
             </div>
           )}
           <div ref={boardRef} className="game2048-grid">
-            {grid.map((v, i) => (
-              <div key={i} className="game2048-cell"
-                   style={{ background: TILE_COLORS[v] || '#3c3a32', color: v > 4 ? '#f9f6f2' : '#776e65' }}>
-                {v > 0 && <span>{v}</span>}
-              </div>
-            ))}
+            {grid.map((v, i) => {
+              const style = TILE_STYLES[v] || { bg: '#1f2937', fg: '#ffffff' }
+              return (
+                <div
+                  key={i}
+                  className="game2048-cell"
+                  style={{ background: style.bg, color: style.fg }}
+                >
+                  {v > 0 && <span>{v}</span>}
+                </div>
+              )
+            })}
           </div>
           <p className="snake-hint">ARROW KEYS / SWIPE · MERGE TILES · GET 2048</p>
         </div>

@@ -47,13 +47,13 @@
   <tr>
     <td style="padding:12px 16px;color:#f5f0e8;font-size:12px;line-height:1.8;">
       I'm a <strong style="color:#2563eb;">Software Engineer</strong> and MS CS graduate from the University of Illinois Chicago
-      (GPA 4.0, Summa Cum Laude), based in San Francisco. Previously <strong style="color:#16a34a;">Founding Software Engineer at Oplexa</strong>
+      (GPA 4.0 / 4.0), based in San Francisco. Previously <strong style="color:#16a34a;">Founding Software Engineer at Oplexa</strong>
       (multi-cloud GPU job router, Docker checkpoint spot recovery, Three.js datacenter digital twin) and
       <strong style="color:#16a34a;">SAMPL Lab</strong> (quantum state reconstruction on NVIDIA DGX + Xilinx ZCU216 RFSoC FPGA with HLS4ML).<br><br>
       My work lives at the intersection of <strong style="color:#f5f0e8;">ML systems, cloud infrastructure, and distributed computing</strong>.
       I've shipped multimodal SEC 10-K RAG pipelines, fairness-aware ad-targeting models (11-page ACM paper),
       geospatial analytics engines, and Hadoop/Bedrock NLP pipelines — focused on latency, memory efficiency, and measurable results.<br><br>
-      <span style="color:#6b6358;">When I'm not pushing to main, I'm probably reading a transformer paper, losing at chess, or adding another game to this portfolio.</span>
+      <span style="color:#6b6358;">When I'm not shipping ML or cloud infra, I'm usually reading transformer papers, experimenting with Go &amp; agent systems, or losing at chess.</span>
     </td>
   </tr>
 </table>
@@ -64,7 +64,7 @@
 <table width="100%" cellpadding="6" cellspacing="0" style="background:#1a1612;border:2px solid #3a3530;">
   <tr>
     <td align="center" width="34%">
-      <img src="https://github-readme-stats.vercel.app/api?username=Alcatraz-0&show_icons=true&hide_border=true&bg_color=1a1612&title_color=2563eb&text_color=f5f0e8&icon_color=16a34a&include_all_commits=true&count_private=true" width="100%" alt="Stats" />
+      <img src="https://github-readme-stats.vercel.app/api?username=Alcatraz-0&show_icons=true&hide_border=true&bg_color=1a1612&title_color=2563eb&text_color=f5f0e8&icon_color=16a34a&include_all_commits=true" width="100%" alt="Stats" />
     </td>
     <td align="center" width="33%">
       <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Alcatraz-0&layout=compact&hide_border=true&bg_color=1a1612&title_color=2563eb&text_color=f5f0e8&langs_count=6" width="100%" alt="Languages" />
@@ -99,7 +99,7 @@
     <td style="padding:8px 12px;">
       <img src="https://img.shields.io/badge/Python-1a1612?style=flat-square&logo=python&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
       <img src="https://img.shields.io/badge/LLaMA_3.2-1a1612?style=flat-square&logo=meta&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
-      <img src="https://img.shields.io/badge/FAISS-1a1612?style=flat-square&logo=pytorch&logoColor=f5f0e8&labelColor=16a34a" alt=""/>
+      <img src="https://img.shields.io/badge/FAISS-1a1612?style=flat-square&logo=meta&logoColor=f5f0e8&labelColor=16a34a" alt=""/>
     </td>
     <td style="padding:8px 12px;color:#16a34a;font-size:11px;">85% Table Recall@5</td>
   </tr>
@@ -132,7 +132,7 @@
     <td style="padding:8px 12px;">
       <img src="https://img.shields.io/badge/Scala-1a1612?style=flat-square&logo=scala&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
       <img src="https://img.shields.io/badge/Hadoop-1a1612?style=flat-square&logo=apachehadoop&logoColor=f5f0e8&labelColor=16a34a" alt=""/>
-      <img src="https://img.shields.io/badge/AWS-1a1612?style=flat-square&logo=amazonaws&logoColor=f5f0e8&labelColor=2563eb" alt=""/>
+      <img src="https://img.shields.io/badge/AWS-1a1612?style=flat-square&labelColor=2563eb" alt=""/>
     </td>
     <td style="padding:8px 12px;color:#16a34a;font-size:11px;">3× faster preprocessing</td>
   </tr>

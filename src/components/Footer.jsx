@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import FooterLandscape from './FooterLandscape'
+import { storageGetNumber, storageSet, sessionGet, sessionSet } from '../utils/storage'
 
 function VisitorCounter() {
   const [count, setCount] = useState(null)
@@ -7,11 +8,11 @@ function VisitorCounter() {
   useEffect(() => {
     const STORE_KEY = 'visitor-count'
     const SESSION_KEY = 'visitor-counted'
-    let n = Number(localStorage.getItem(STORE_KEY) || 0)
-    if (!sessionStorage.getItem(SESSION_KEY)) {
+    let n = storageGetNumber(STORE_KEY, 0, { min: 0 })
+    if (!sessionGet(SESSION_KEY)) {
       n += 1
-      localStorage.setItem(STORE_KEY, String(n))
-      sessionStorage.setItem(SESSION_KEY, 'true')
+      storageSet(STORE_KEY, n)
+      sessionSet(SESSION_KEY, 'true')
     }
     setCount(n)
   }, [])

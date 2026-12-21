@@ -1,15 +1,18 @@
+import { storageGetJSON, storageGetNumber, storageSet } from './storage'
+
 const KEY = 'portfolio-coins'
 
-export const getCoins = () => Number(localStorage.getItem(KEY) || 0)
+export const getCoins = () => storageGetNumber(KEY, 0, { min: 0 })
 
 export const addCoins = (n) => {
-  const next = getCoins() + n
-  localStorage.setItem(KEY, String(next))
+  const delta = Number(n)
+  const current = getCoins()
+  if (!Number.isFinite(delta)) return current
+  const next = Math.max(0, Math.floor(current + delta))
+  storageSet(KEY, next)
   window.dispatchEvent(new CustomEvent('coins-update', { detail: next }))
   return next
 }
 
-export const getUnlockedPalettes = () => {
-  try { return JSON.parse(localStorage.getItem('unlocked-palettes') || '[]') } catch { return [] }
-}
-
+export const getUnlockedPalettes = () =>
+  storageGetJSON('unlocked-palettes', [], Array.isArray).filter(x => typeof x === 'string')

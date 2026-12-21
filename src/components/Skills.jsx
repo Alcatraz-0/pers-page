@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { SKILL_GROUPS } from '../data/index'
 import { playClick } from '../utils/sound'
@@ -31,9 +31,9 @@ function SkillTreeNode({ name, pct, animate }) {
         <span className="skt-pct">{pct}</span>
       </div>
       <span className="skt-name">{name}</span>
-      <span className="skt-stars">
+      <span className="skt-stars" aria-label={`${stars} out of 5 stars`}>
         {Array.from({ length: 5 }, (_, i) => (
-          <span key={i} className={i < stars ? 'skt-star filled' : 'skt-star'}>★</span>
+          <span key={i} className={i < stars ? 'skt-star filled' : 'skt-star'} aria-hidden="true">★</span>
         ))}
       </span>
     </div>
@@ -41,17 +41,14 @@ function SkillTreeNode({ name, pct, animate }) {
 }
 
 export default function Skills() {
-  const [ref, visible] = useScrollReveal(0.15)
+  const [ref, visible] = useScrollReveal(0.01)
   const [animate, setAnimate] = useState(false)
   const [view, setView] = useState('bars') // 'bars' | 'tree'
-  const triggered = useRef(false)
 
   useEffect(() => {
-    if (visible && !triggered.current) {
-      triggered.current = true
-      const t = setTimeout(() => setAnimate(true), 100)
-      return () => clearTimeout(t)
-    }
+    if (!visible) return
+    const t = setTimeout(() => setAnimate(true), 100)
+    return () => clearTimeout(t)
   }, [visible])
 
   return (
@@ -61,31 +58,35 @@ export default function Skills() {
 
       {/* Sprite decorations flanking the toggle */}
       <div className="skills-deco-row">
-        <img src={`${S}animated_control_room_server_48x48.gif`} className="px-sprite" alt="" title="Backend & Cloud" />
-        <img src={`${S}animated_treadmill_48x48.gif`}           className="px-sprite" alt="" title="Always grinding" />
-        <div className="skill-view-toggle">
+        <img src={`${S}animated_control_room_server_48x48.gif`} className="px-sprite" alt="" title="Backend & Cloud" loading="lazy" decoding="async" />
+        <img src={`${S}animated_treadmill_48x48.gif`}           className="px-sprite" alt="" title="Always grinding" loading="lazy" decoding="async" />
+        <div className="skill-view-toggle" role="group" aria-label="Skills display view">
           <button
+            type="button"
             className={`filter-btn${view === 'bars' ? ' active' : ''}`}
+            aria-pressed={view === 'bars'}
             onClick={() => { setView('bars'); playClick() }}
           >
             BAR VIEW
           </button>
           <button
+            type="button"
             className={`filter-btn${view === 'tree' ? ' active' : ''}`}
+            aria-pressed={view === 'tree'}
             onClick={() => { setView('tree'); playClick() }}
           >
             SKILL TREE
           </button>
         </div>
-        <img src={`${S}animated_amplifier_48x48.gif`} className="px-sprite" alt="" title="Amplified skills" />
-        <img src={`${S}animated_spell_book_48x48.gif`} className="px-sprite" alt="" title="Knowledge Base" />
+        <img src={`${S}animated_amplifier_48x48.gif`} className="px-sprite" alt="" title="Amplified skills" loading="lazy" decoding="async" />
+        <img src={`${S}animated_spell_book_48x48.gif`} className="px-sprite" alt="" title="Knowledge Base" loading="lazy" decoding="async" />
       </div>
 
       {view === 'bars' ? (
         <div className="skills-grid">
           {SKILL_GROUPS.map(group => (
             <div key={group.label}>
-              <p className="skills-group-title">{group.label}</p>
+              <h3 className="skills-group-title">{group.label}</h3>
               {group.items.map(s => (
                 <SkillBar key={s.name} name={s.name} pct={s.pct} animate={animate} />
               ))}
@@ -96,7 +97,7 @@ export default function Skills() {
         <div className="skt-grid">
           {SKILL_GROUPS.map(group => (
             <div key={group.label} className="skt-group">
-              <p className="skills-group-title">{group.label}</p>
+              <h3 className="skills-group-title">{group.label}</h3>
               <div className="skt-nodes">
                 {group.items.map(s => (
                   <SkillTreeNode key={s.name} name={s.name} pct={s.pct} animate={animate} />

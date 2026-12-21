@@ -34,7 +34,6 @@ const EXP_ICONS = [
   `${S}animated_control_room_screens_48x48.gif`,
   `${S}animated_TV_reportage_48x48.gif`,
   `${S}animated_amplifier_48x48.gif`,
-  `${S}animated_cuckoo_clock_48x48.gif`,
 ]
 
 export default function Timeline() {

@@ -31,7 +31,7 @@ export const PROJECTS = [
     name: 'FAIRNESS IN TARGETED ADVERTISEMENTS',
     badge: 'RESPONSIBLE AI',
     category: 'ml',
-    desc: "Comprehensive fairness evaluation framework combining Meta's Ad Library (66 K ads, 56 US regions), FairJobs benchmark (1 M+ rows), and synthetic data. Achieved 93.4% reduction in statistical parity difference with 99.2% accuracy. Improved Disparate Impact Ratio from non-compliant 0.70 to near-compliant 0.98. Published 11-page ACM research paper.",
+    desc: "Comprehensive fairness evaluation framework combining Meta's Ad Library (66 K ads, 56 US regions), FairJobs benchmark (1 M+ rows), and synthetic data. Achieved 93.4% reduction in statistical parity difference with 99.2% accuracy. Improved Disparate Impact Ratio from non-compliant 0.70 to near-compliant 0.98. Wrote an 11-page ACM-format research paper.",
     tech: ['Fairlearn', 'AIF360', 'Altair', 'Algorithmic Fairness', 'Python', 'Scikit-learn', 'Pandas', 'ACM Research'],
     github: 'https://github.com/Alcatraz-0/Fairness-In-Targeted-Advertisements',
   },
@@ -40,7 +40,7 @@ export const PROJECTS = [
     name: 'DISTRIBUTED AI PIPELINE FOR LLM PREPROCESSING — CS441',
     badge: 'DISTRIBUTED SYS',
     category: 'cloud',
-    desc: 'Hadoop-based NLP pipeline preprocessing 40 GB of LLM training data using Scala — 3× faster than single-node. BPE tokenization with context-preserving sliding window (stride: 128 tokens). gRPC connectors between Akka HTTP on EC2 and AWS Lambda for sub-100 ms inference. LLaMA3 on Bedrock with CloudWatch monitoring cutting debug time 60%.',
+    desc: 'Hadoop-based NLP pipeline preprocessing 40 GB of LLM training data using Scala — 3× faster than single-node. BPE tokenization with context-preserving sliding window (stride: 128 tokens). gRPC connectors between Akka HTTP on EC2 and AWS Lambda for sub-100 ms connector latency. LLaMA3 on Bedrock with CloudWatch monitoring cutting debug time 60%.',
     tech: ['Hadoop', 'Scala', 'AWS Bedrock', 'gRPC', 'LLaMA3', 'MapReduce', 'Akka HTTP', 'AWS Lambda', 'EC2', 'CloudWatch'],
   },
   {
@@ -147,7 +147,7 @@ export const RESEARCH = [
     statusLabel: 'TARGETING PUBLICATION — UIC SAMPL LAB',
     title: 'ML-BASED MULTI-QUBIT STATE RECONSTRUCTION ON NVIDIA DGX + XILINX RFSOC FPGA',
     venue: 'University of Illinois Chicago · December 2025 – May 2026',
-    abstract: 'Built and benchmarked MLP and GRU models on NVIDIA DGX infrastructure for neural-network quantum state tomography across 1–10 qubits using ~140 GB of GPU-generated Pauli datasets, pinpointing fidelity breakdown thresholds (<0.7 for mixed states at 5–6 qubits). Deployed trained models onto a Xilinx ZCU216 RFSoC FPGA with HLS4ML, integrating real-time quantum measurement.',
+    abstract: 'Built and benchmarked MLP and GRU models on NVIDIA DGX infrastructure for neural-network quantum state tomography across 1–10 qubits using ~140 GB of GPU-generated Pauli datasets, pinpointing baseline fidelity breakdown (<0.7 for mixed states at 5–6 qubits) and raising mixed-state fidelity to 0.916 (5-qubit) and 0.904 (6-qubit) via BatchNorm, gradient clipping, and target normalization. Deployed trained models onto a Xilinx ZCU216 RFSoC FPGA with HLS4ML, integrating real-time quantum measurement.',
     actions: [{ label: 'MANUSCRIPT IN PREP', href: null, primary: false }],
   },
   {
@@ -164,7 +164,7 @@ export const EDUCATION = [
   {
     date: 'AUG 2024 – MAY 2026',
     org: 'UNIVERSITY OF ILLINOIS CHICAGO',
-    role: 'MS IN COMPUTER SCIENCE · GPA 4.0 / 4.0 · SUMMA CUM LAUDE · CHICAGO, IL',
+    role: 'MS IN COMPUTER SCIENCE · GPA 4.0 / 4.0 · CHICAGO, IL',
     bullets: [
       'Coursework: Cloud Computing, Natural Language Processing, Information Retrieval, Data Science, Data & Algorithmic Fairness, Computer Networking',
       'Research: ML-based quantum state tomography at SAMPL Lab (NVIDIA DGX + Xilinx ZCU216 RFSoC FPGA) — targeting publication at quantum computing conferences',
@@ -187,7 +187,7 @@ export const EXPERIENCE = [
     org: 'UNIVERSITY OF ILLINOIS CHICAGO',
     role: 'SOFTWARE ENGINEER — SAMPL LAB · CHICAGO, IL',
     bullets: [
-      'Built and benchmarked MLP and GRU models for neural-network quantum state tomography (QST) across 1–10 qubits on ~140 GB of GPU-generated Pauli data, pinpointing fidelity breakdown thresholds (<0.7 for mixed states at 5–6 qubits).',
+      'Built and benchmarked MLP and GRU models for neural-network quantum state tomography (QST) across 1–10 qubits on ~140 GB of GPU-generated Pauli data, pinpointing baseline fidelity breakdown (<0.7 for mixed states at 5–6 qubits) and raising mixed-state fidelity to 0.916 (5-qubit) and 0.904 (6-qubit) via BatchNorm, gradient clipping, and target normalization.',
       'Deployed GPU-trained neural networks to a Xilinx ZCU216 RFSoC FPGA with HLS4ML, integrating real-time quantum measurement with NVIDIA DGX-trained models, targeting publication at quantum computing conferences.',
     ],
   },
@@ -227,10 +227,10 @@ export const EXPERIENCE = [
 ]
 
 export const STATS = [
-  { value: '4.0', label: 'GPA · SUMMA CUM LAUDE' },
+  { value: '4.0', label: 'MS CS GPA · UIC' },
   { value: '4',   label: 'ENGINEERING ROLES' },
   { value: '1',   label: 'SPRINGER PUBLICATION' },
-  { value: '6+',  label: 'ML & SYSTEMS PROJECTS' },
+  { value: '8',   label: 'ML & SYSTEMS PROJECTS' },
 ]
 
 export const CONTACT_ITEMS = [

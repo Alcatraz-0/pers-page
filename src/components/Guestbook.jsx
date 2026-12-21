@@ -1,14 +1,21 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useModalA11y } from '../hooks/useModalA11y'
 import { playClick, playSuccess } from '../utils/sound'
+import { storageGet, storageGetJSON, storageSetJSON } from '../utils/storage'
 
 const KEY = 'guestbook'
 const MAX = 20
 
 function loadEntries() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] }
+  return storageGetJSON(KEY, [], Array.isArray).filter(
+    e => e && typeof e === 'object' && typeof e.name === 'string' && typeof e.msg === 'string'
+  )
 }
 
 export default function Guestbook({ onClose }) {
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onClose)
+
   const [entries, setEntries] = useState(loadEntries)
   const [name, setName] = useState('')
   const [msg, setMsg] = useState('')
@@ -21,11 +28,11 @@ export default function Guestbook({ onClose }) {
       name: name.trim().slice(0, 20),
       msg: msg.trim().slice(0, 80),
       date: new Date().toLocaleDateString(),
-      vip: localStorage.getItem('guestbook-vip') === '1',
+      vip: storageGet('guestbook-vip') === '1',
     }
     const next = [...entries, entry].slice(-MAX)
     setEntries(next)
-    localStorage.setItem(KEY, JSON.stringify(next))
+    storageSetJSON(KEY, next)
     setName('')
     setMsg('')
     setSubmitted(true)
@@ -35,21 +42,32 @@ export default function Guestbook({ onClose }) {
 
   return (
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="snake-modal guestbook-modal">
+      <div
+        ref={modalRef}
+        className="snake-modal guestbook-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guestbook-title"
+        tabIndex={-1}
+      >
         <div className="snake-header">
-          <span className="snake-title">✉ GUESTBOOK</span>
-          <button className="snake-close" onClick={onClose}>✕</button>
+          <span id="guestbook-title" className="snake-title">✉ GUESTBOOK</span>
+          <button type="button" className="snake-close" onClick={onClose} aria-label="Close guestbook">✕</button>
         </div>
         <div className="guestbook-body">
           <form className="guestbook-form" onSubmit={handleSubmit}>
+            <label htmlFor="gb-name" className="sr-only">Your name</label>
             <input
+              id="gb-name"
               className="guestbook-input"
               placeholder="YOUR NAME (max 20)"
               maxLength={20}
               value={name}
               onChange={e => setName(e.target.value)}
             />
+            <label htmlFor="gb-msg" className="sr-only">Your message</label>
             <textarea
+              id="gb-msg"
               className="guestbook-input guestbook-textarea"
               placeholder="LEAVE A MESSAGE (max 80 chars)"
               maxLength={80}

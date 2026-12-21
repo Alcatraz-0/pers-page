@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useModalA11y } from '../hooks/useModalA11y'
 import { getCoins, addCoins, getUnlockedPalettes } from '../utils/coins'
 import { playSuccess } from '../utils/sound'
+import { storageGet, storageSet, storageSetJSON } from '../utils/storage'
 
 const LOCKED_PALETTES = [
-  { id: 'synthwave', label: 'SYNTHWAVE', c1: '#ec4899' },
-  { id: 'aurora',    label: 'AURORA',    c1: '#a78bfa' },
-  { id: 'ember',     label: 'EMBER',     c1: '#fb923c' },
-  { id: 'neon',      label: 'NEON',      c1: '#f97316' },
-  { id: 'teal',      label: 'TEAL',      c1: '#0d9488' },
+  { id: 'synthwave', label: 'SYNTHWAVE', c1: '#be185d' },
+  { id: 'aurora',    label: 'AURORA',    c1: '#6d28d9' },
+  { id: 'ember',     label: 'EMBER',     c1: '#c2410c' },
+  { id: 'neon',      label: 'NEON',      c1: '#c2410c' },
+  { id: 'teal',      label: 'TEAL',      c1: '#0f766e' },
 ]
 
 const UPGRADES = [
@@ -16,10 +18,13 @@ const UPGRADES = [
 ]
 
 export default function CoinShop({ onClose }) {
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onClose)
+
   const [coins, setCoins] = useState(getCoins)
   const [ownedPalettes, setOwnedPalettes] = useState(getUnlockedPalettes)
   const [ownedUpgrades, setOwnedUpgrades] = useState(() =>
-    UPGRADES.filter(u => localStorage.getItem(u.id) === '1').map(u => u.id)
+    UPGRADES.filter(u => storageGet(u.id) === '1').map(u => u.id)
   )
 
   const buyPalette = (id) => {
@@ -27,7 +32,7 @@ export default function CoinShop({ onClose }) {
     const next = addCoins(-50)
     setCoins(next)
     const updated = [...ownedPalettes, id]
-    localStorage.setItem('unlocked-palettes', JSON.stringify(updated))
+    storageSetJSON('unlocked-palettes', updated)
     setOwnedPalettes(updated)
     window.dispatchEvent(new Event('palette-unlocked'))
     playSuccess()
@@ -37,7 +42,7 @@ export default function CoinShop({ onClose }) {
     if (coins < upgrade.cost || ownedUpgrades.includes(upgrade.id)) return
     const next = addCoins(-upgrade.cost)
     setCoins(next)
-    localStorage.setItem(upgrade.id, '1')
+    storageSet(upgrade.id, '1')
     setOwnedUpgrades(prev => [...prev, upgrade.id])
     window.dispatchEvent(new CustomEvent('upgrade-unlocked', { detail: upgrade.id }))
     playSuccess()
@@ -45,14 +50,21 @@ export default function CoinShop({ onClose }) {
 
   return (
     <div className="w98-dialog-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="w98-dialog">
+      <div
+        ref={modalRef}
+        className="w98-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="coinshop-title"
+        tabIndex={-1}
+      >
         <div className="w98-dialog-titlebar">
-          <span className="w98-dialog-title">☆ COIN SHOP</span>
-          <button className="w98-ctrl w98-close-sm" onClick={onClose}>✕</button>
+          <span id="coinshop-title" className="w98-dialog-title">☆ COIN SHOP</span>
+          <button type="button" className="w98-ctrl w98-close-sm" onClick={onClose} aria-label="Close coin shop">✕</button>
         </div>
 
         <div className="w98-dialog-body" style={{ flexDirection: 'column', gap: '0.25rem' }}>
-          <p style={{ fontFamily: 'var(--pixel)', fontSize: '0.5rem', color: 'var(--c1)' }}>
+          <p style={{ fontFamily: 'var(--pixel)', fontSize: '0.69rem', color: 'var(--c1)' }}>
             ★ BALANCE: {coins} COINS
           </p>
 
@@ -62,11 +74,12 @@ export default function CoinShop({ onClose }) {
             const canAfford = coins >= 50
             return (
               <div key={p.id} className="shop-row">
-                <span className="shop-swatch" style={{ background: p.c1 }} />
-                <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.45rem', flex: 1 }}>{p.label}</span>
+                <span className="shop-swatch" style={{ background: p.c1 }} aria-hidden="true" />
+                <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.69rem', flex: 1 }}>{p.label}</span>
                 {owned
                   ? <span className="shop-owned">✓ OWNED</span>
                   : <button
+                      type="button"
                       className="shop-buy-btn"
                       disabled={!canAfford}
                       onClick={() => buyPalette(p.id)}
@@ -82,12 +95,13 @@ export default function CoinShop({ onClose }) {
             const canAfford = coins >= u.cost
             return (
               <div key={u.id} className="shop-row">
-                <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.45rem', flex: 1 }}>
+                <span style={{ fontFamily: 'var(--body)', fontSize: '0.82rem', fontWeight: 600, flex: 1 }}>
                   {u.label} — {u.desc}
                 </span>
                 {owned
                   ? <span className="shop-owned">✓ OWNED</span>
                   : <button
+                      type="button"
                       className="shop-buy-btn"
                       disabled={!canAfford}
                       onClick={() => buyUpgrade(u)}
@@ -99,7 +113,7 @@ export default function CoinShop({ onClose }) {
         </div>
 
         <div className="w98-dialog-footer">
-          <button className="w98-btn-ok" onClick={onClose}>CLOSE</button>
+          <button type="button" className="w98-btn-ok" onClick={onClose}>CLOSE</button>
         </div>
       </div>
     </div>

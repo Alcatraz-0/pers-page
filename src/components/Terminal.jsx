@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { PROJECTS, RESEARCH, SKILL_GROUPS, CONTACT_ITEMS } from '../data/index'
 import { getCoins } from '../utils/coins'
+import { storageGet, storageGetJSON } from '../utils/storage'
 
 const TIPS = [
   'Try the Konami code (↑↑↓↓←→←→BA) for 50 free coins!',
@@ -15,9 +17,9 @@ const TIPS = [
 const ACHIEVEMENTS = [
   { id: 'projects',        label: 'CODE ARCHAEOLOGIST — Unearthed 8 projects' },
   { id: 'skills',          label: 'SKILL TREE MAXED — Full stack detected' },
-  { id: 'research',        label: 'SCHOLAR DETECTED — Research section explored' },
-  { id: 'resume',          label: 'LORE UNLOCKED — Resume downloaded' },
-  { id: 'contact',         label: 'FINAL BOSS REACHED — Contact section opened' },
+  { id: 'research',        label: 'SCHOLAR DETECTED — Research papers found' },
+  { id: 'resume',          label: 'LORE UNLOCKED — Full timeline explored' },
+  { id: 'contact',         label: 'FINAL BOSS REACHED — You made it to the end!' },
   { id: 'penny-collector', label: 'PENNY COLLECTOR — 25 coins earned' },
   { id: 'coin-hoarder',    label: 'COIN HOARDER — 100 coins stashed' },
   { id: 'coin-king',       label: 'COIN KING — 300 coins collected' },
@@ -25,6 +27,11 @@ const ACHIEVEMENTS = [
   { id: 'grid-master',     label: 'GRID MASTER — 2048 tile achieved' },
   { id: 'bug-slayer',      label: 'BUG SLAYER — Whack-a-Bug champion' },
 ]
+
+function skillBar(pct) {
+  const filled = Math.round(pct / 10)
+  return '█'.repeat(filled) + '░'.repeat(10 - filled)
+}
 
 const COMMANDS = {
   help: () => [
@@ -46,44 +53,40 @@ const COMMANDS = {
   ],
   about: () => [
     { text: 'ANAND MEENA', cls: 'c1' },
-    { text: 'Software Engineer · MS CS @ UIC (4.0, Summa Cum Laude)' },
+    { text: 'Software Engineer · MS CS @ UIC (GPA 4.0 / 4.0)' },
     { text: 'Ex-Founding SWE @ Oplexa · Ex-SAMPL Lab' },
     { text: 'San Francisco, CA · Cloud · ML · Distributed Systems' },
   ],
-  skills: () => [
-    { text: 'TOP SKILLS:', cls: 'c2' },
-    { text: '  [██████████] Python        95%', cls: 'ok' },
-    { text: '  [████████░░] Hugging Face  88%', cls: 'ok' },
-    { text: '  [████████░░] RAG / LLM     85%', cls: 'ok' },
-    { text: '  [████████░░] PyTorch / TF  84%', cls: 'ok' },
-    { text: '  [████████░░] AWS / Docker  84%', cls: 'ok' },
-    { text: '  [███████░░░] Kubernetes    78%', cls: 'ok' },
-  ],
+  skills: () => {
+    const top = SKILL_GROUPS.flatMap(g => g.items)
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, 6)
+    return [
+      { text: 'TOP SKILLS:', cls: 'c2' },
+      ...top.map(s => ({
+        text: `  [${skillBar(s.pct)}] ${s.name.padEnd(28)} ${s.pct}%`,
+        cls: 'ok',
+      })),
+    ]
+  },
   projects: () => [
-    { text: 'PROJECTS:', cls: 'c2' },
-    { text: '  [001]  Multi-Modal RAG · SEC 10-K Analysis' },
-    { text: '  [002]  SF Property Tax & Gentrification Risk' },
-    { text: '  [003]  Chicago Traffic Safety Analytics' },
-    { text: '  [004]  Fairness in Targeted Advertisements' },
-    { text: '  [005]  Distributed AI Pipeline (CS441)' },
-    { text: '  [006]  Multi-Cloud Compute & 3D Digital Twin' },
-    { text: '  [007]  Real-Time Proctoring Android ML App' },
-    { text: '  [008]  Django Enterprise Client Platform' },
+    { text: `PROJECTS (${PROJECTS.length}):`, cls: 'c2' },
+    ...PROJECTS.map(p => ({
+      text: `  [${p.id}]  ${p.name}`,
+    })),
   ],
   research: () => [
     { text: 'RESEARCH:', cls: 'c2' },
-    { text: '  [PUBLISHED]  Cross-Language QA System', cls: 'ok' },
-    { text: '               Springer CCIS 2234' },
-    { text: '  [MANUSCRIPT] ML Multi-Qubit State Reconstruction' },
-    { text: '               UIC SAMPL Lab · NVIDIA DGX + FPGA' },
-    { text: '  [COMPLETED]  Fairness in Ads — ACM Paper (11pp)' },
+    ...RESEARCH.flatMap(r => [
+      { text: `  [${r.status === 'published' ? 'PUBLISHED' : 'IN PREP'}]  ${r.title}`, cls: r.status === 'published' ? 'ok' : '' },
+      { text: `             ${r.statusLabel}`, cls: 'muted' },
+    ]),
   ],
   contact: () => [
     { text: 'CONTACT:', cls: 'c2' },
-    { text: '  @    anand.01ntgy@gmail.com' },
-    { text: '  in   linkedin.com/in/anandm01' },
-    { text: '  </>  github.com/Alcatraz-0' },
-    { text: '  ◎    San Francisco, CA' },
+    ...CONTACT_ITEMS.map(c => ({
+      text: `  ${c.icon.padEnd(4)} ${c.value}`,
+    })),
   ],
   whoami: () => [
     { text: 'Checking identity...', cls: 'muted' },
@@ -102,7 +105,7 @@ const COMMANDS = {
     { text: 'Coffee ready. +5 focus. -3 sleep.', cls: 'ok' },
   ],
   hack: () => [
-    { text: 'Initialising hack sequence...', cls: 'muted' },
+    { text: 'Initializing hack sequence...', cls: 'muted' },
     { text: 'Bypassing firewall........... DONE', cls: 'ok' },
     { text: 'Accessing mainframe............. ACCESS DENIED', cls: 'err' },
     { text: "Just kidding. I don't do that.", cls: 'c1' },
@@ -126,7 +129,7 @@ const COMMANDS = {
     const bal = getCoins()
     return [
       { text: `★ BALANCE: ${bal} COINS`, cls: 'c1' },
-      { text: 'Earn more: Snake (score×2), Quiz (15/correct), RPG (up to 130), 2048 (1/merge), Breakout (1/brick)...' },
+      { text: 'Earn more: Snake (score×2), Quiz (15/new correct), RPG (up to 130), 2048 (1/merge), Breakout (1/brick)...' },
       { text: 'Spend: open ☆ SHOP or ⚔ RPG for items', cls: 'muted' },
     ]
   },
@@ -143,7 +146,7 @@ const COMMANDS = {
     { text: '> Click ☆ SHOP button (bottom-right) to purchase', cls: 'muted' },
   ],
   scores: () => {
-    const get = (key) => localStorage.getItem(key)
+    const get = (key) => storageGet(key)
     const fmt = (val, suffix) => val !== null ? `${val} ${suffix}` : '---'
     return [
       { text: 'HIGH SCORES', cls: 'c2' },
@@ -158,7 +161,7 @@ const COMMANDS = {
     ]
   },
   achievements: () => {
-    const seen = new Set(JSON.parse(localStorage.getItem('seen-achievements') || '[]'))
+    const seen = new Set(storageGetJSON('seen-achievements', [], Array.isArray))
     return [
       { text: 'ACHIEVEMENTS', cls: 'c2' },
       ...ACHIEVEMENTS.map(({ id, label }) => {
@@ -197,7 +200,11 @@ export default function Terminal({ onClose }) {
     setHistIdx(-1)
     const echo = { text: `$ ${trimmed}`, cls: 'cmd' }
     const key = trimmed.split(' ')[0]
-    const fn = COMMANDS[trimmed] || COMMANDS[key]
+    const fn = Object.hasOwn(COMMANDS, trimmed)
+      ? COMMANDS[trimmed]
+      : Object.hasOwn(COMMANDS, key)
+        ? COMMANDS[key]
+        : null
     if (!fn) {
       setLines(l => [...l, echo, { text: `command not found: ${trimmed}. try "help"`, cls: 'err' }])
       return
@@ -209,6 +216,11 @@ export default function Terminal({ onClose }) {
   }
 
   const onKey = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      onClose()
+      return
+    }
     if (e.key === 'Enter') {
       run(input)
       setInput('')
@@ -226,19 +238,21 @@ export default function Terminal({ onClose }) {
   }
 
   return (
-    <div className="terminal-widget">
+    <div className="terminal-widget" role="dialog" aria-label="Interactive terminal">
       <div className="terminal-titlebar">
         <span>ANAND@SF:~$</span>
-        <button className="terminal-close" onClick={onClose}>✕</button>
+        <button type="button" className="terminal-close" onClick={onClose} aria-label="Close terminal">✕</button>
       </div>
-      <div className="terminal-output" ref={outputRef}>
+      <div className="terminal-output" ref={outputRef} aria-live="polite">
         {lines.map((line, i) => (
           <span key={i} className={`terminal-line ${line.cls || ''}`}>{line.text}</span>
         ))}
       </div>
       <div className="terminal-input-row">
-        <span className="terminal-prompt">$</span>
+        <label htmlFor="terminal-cmd" className="sr-only">Terminal command</label>
+        <span className="terminal-prompt" aria-hidden="true">$</span>
         <input
+          id="terminal-cmd"
           ref={inputRef}
           className="terminal-input"
           value={input}

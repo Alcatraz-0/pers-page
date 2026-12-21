@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export function useScrollReveal(threshold = 0.08) {
+export function useScrollReveal(threshold = 0.01) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
 

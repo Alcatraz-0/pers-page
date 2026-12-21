@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef } from 'react'
 import { getCoins } from '../utils/coins'
+import { storageGetNumber, storageSet } from '../utils/storage'
 
 export default function HireMeXP() {
-  const [xp, setXp] = useState(() => Number(localStorage.getItem('hire-xp') || 0))
+  const [xp, setXp] = useState(() => storageGetNumber('hire-xp', 0, { min: 0, max: 100 }))
   const xpRef = useRef(xp)
   const sectionsVisited = useRef(new Set())
 
@@ -21,7 +22,7 @@ export default function HireMeXP() {
       if (next !== xpRef.current) {
         xpRef.current = next
         setXp(next)
-        localStorage.setItem('hire-xp', String(next))
+        storageSet('hire-xp', next)
       }
     }
 

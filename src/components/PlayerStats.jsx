@@ -1,18 +1,18 @@
 import { useScrollReveal } from '../hooks/useScrollReveal'
 
 const STATS = [
-  { label: 'CUMULATIVE GPA',        value: '4.0 / 4.0',  sub: 'MS CS · UIC · SUMMA CUM LAUDE' },
-  { label: 'ML MODEL ACCURACY',     value: '99.2%',       sub: 'FAIRNESS IN ADS — BEST RESULT' },
-  { label: 'BIAS REDUCTION',        value: '93.4%',       sub: 'STATISTICAL PARITY DIFFERENCE' },
-  { label: 'DATA PROCESSED',        value: '8 GB+',       sub: '45K TEXT CHUNKS · 12K TABLES' },
-  { label: 'MEMORY OPTIMISATION',   value: '87.1%',       sub: '5.7 GB → 733 MB (SF PIPELINE)' },
-  { label: 'TABLE RECALL@5',        value: '85%',         sub: 'RAG SEC 10-K SYSTEM' },
-  { label: 'PIPELINE SPEEDUP',      value: '3×',          sub: 'HADOOP NLP vs SINGLE-NODE' },
-  { label: 'INFERENCE LATENCY',     value: '<100 ms',     sub: 'GRPC + AWS LAMBDA + BEDROCK' },
-  { label: 'PROPERTY RECORDS',      value: '3.7 M',       sub: 'SF GENTRIFICATION PIPELINE' },
-  { label: 'CRASH RECORDS ANALYSED',value: '938 K',       sub: 'CHICAGO TRAFFIC SAFETY PROJECT' },
-  { label: 'QUANTUM PAULI DATA',    value: '~140 GB',    sub: '1–10 QUBIT QST · DGX + FPGA' },
-  { label: 'PRODUCTION UPTIME',     value: '99.7%',       sub: 'AWS ELASTIC BEANSTALK DEPLOY' },
+  { label: 'CUMULATIVE GPA',         value: '4.0 / 4.0',  sub: 'MS CS · UIC' },
+  { label: 'ML MODEL ACCURACY',      value: '99.2%',       sub: 'FAIRNESS IN ADS — BEST RESULT' },
+  { label: 'BIAS REDUCTION',         value: '93.4%',       sub: 'STATISTICAL PARITY DIFFERENCE' },
+  { label: 'SEC 10-K RAG CORPUS',    value: '8 GB',        sub: '150 FILINGS · 45K CHUNKS · 12K TABLES' },
+  { label: 'MEMORY OPTIMIZATION',    value: '87.1%',       sub: '5.7 GB → 733 MB (SF PIPELINE)' },
+  { label: 'TABLE RECALL@5',         value: '85%',         sub: 'RAG SEC 10-K SYSTEM' },
+  { label: 'PIPELINE SPEEDUP',       value: '3×',          sub: 'HADOOP NLP vs SINGLE-NODE' },
+  { label: 'GRPC CONNECTOR LATENCY', value: '<100 ms',     sub: 'AKKA HTTP (EC2) → AWS LAMBDA' },
+  { label: 'PROPERTY RECORDS',       value: '3.7 M',       sub: 'SF GENTRIFICATION PIPELINE' },
+  { label: 'CRASH RECORDS ANALYZED', value: '938 K',       sub: 'CHICAGO TRAFFIC SAFETY PROJECT' },
+  { label: 'QUANTUM PAULI DATA',     value: '~140 GB',     sub: '1–10 QUBIT QST · DGX + FPGA' },
+  { label: 'PRODUCTION UPTIME',      value: '99.7%',       sub: 'AWS ELASTIC BEANSTALK DEPLOY' },
 ]
 
 const BADGES = [

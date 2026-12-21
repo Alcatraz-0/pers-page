@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { storageGetJSON, storageSetJSON } from '../utils/storage'
 
 const ACHIEVEMENTS = [
   { sectionId: 'projects',  title: 'CODE ARCHAEOLOGIST', desc: 'Unearthed 8 projects' },
@@ -12,10 +13,10 @@ export default function AchievementToast() {
   const [toasts, setToasts] = useState([])
 
   const fire = useCallback((id, title, desc) => {
-    const seen = JSON.parse(localStorage.getItem('seen-achievements') || '[]')
+    const seen = storageGetJSON('seen-achievements', [], Array.isArray)
     if (seen.includes(id)) return
-    localStorage.setItem('seen-achievements', JSON.stringify([...seen, id]))
-    setToasts(q => [...q, { id: Date.now() + Math.random(), title, desc }])
+    storageSetJSON('seen-achievements', [...seen, id])
+    setToasts(q => [...q, { id: `${id}-${Date.now()}-${Math.random()}`, title, desc }])
   }, [])
 
   useEffect(() => {
@@ -47,32 +48,36 @@ export default function AchievementToast() {
 
   useEffect(() => {
     const handler = (e) => {
+      if (!e.detail || typeof e.detail !== 'object') return
       const { id, title, desc } = e.detail
-      fire(id, title, desc)
+      if (!id || !title) return
+      fire(id, title, desc || '')
     }
     window.addEventListener('achievement', handler)
     return () => window.removeEventListener('achievement', handler)
   }, [fire])
 
-  const dismiss = (id) => setToasts(q => q.filter(t => t.id !== id))
+  const dismiss = useCallback((id) => {
+    setToasts(q => q.filter(t => t.id !== id))
+  }, [])
 
   return (
-    <div className="achievement-stack">
+    <div className="achievement-stack" aria-live="polite" aria-atomic="false">
       {toasts.map(toast => (
-        <Toast key={toast.id} toast={toast} onDone={() => dismiss(toast.id)} />
+        <Toast key={toast.id} toast={toast} onDismiss={dismiss} />
       ))}
     </div>
   )
 }
 
-function Toast({ toast, onDone }) {
+function Toast({ toast, onDismiss }) {
   useEffect(() => {
-    const t = setTimeout(onDone, 3800)
+    const t = setTimeout(() => onDismiss(toast.id), 3800)
     return () => clearTimeout(t)
-  }, [onDone])
+  }, [toast.id, onDismiss])
 
   return (
-    <div className="achievement-toast">
+    <div className="achievement-toast" role="status">
       <div className="toast-header">▶ ACHIEVEMENT UNLOCKED</div>
       <div className="toast-title">{toast.title}</div>
       <div className="toast-desc">{toast.desc}</div>

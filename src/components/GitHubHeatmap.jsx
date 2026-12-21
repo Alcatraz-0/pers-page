@@ -6,10 +6,22 @@ export default function GitHubHeatmap() {
   const [tooltip, setTooltip] = useState(null)
 
   useEffect(() => {
-    fetch('https://github-contributions-api.jogruber.de/v4/Alcatraz-0?y=last')
-      .then(r => r.json())
-      .then(d => setData(d.contributions || []))
-      .catch(() => setError(true))
+    const controller = new AbortController()
+    fetch('https://github-contributions-api.jogruber.de/v4/Alcatraz-0?y=last', {
+      signal: controller.signal,
+    })
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
+      .then(d => {
+        if (!d || !Array.isArray(d.contributions)) throw new Error('Invalid payload')
+        setData(d.contributions)
+      })
+      .catch(err => {
+        if (err?.name !== 'AbortError') setError(true)
+      })
+    return () => controller.abort()
   }, [])
 
   const weeks = useMemo(() => {
@@ -30,9 +42,12 @@ export default function GitHubHeatmap() {
         {weeks.map((week, wi) => (
           <div key={wi} className="heatmap-col">
             {week.map((day, di) => (
-              <div key={di} className={`heatmap-cell heatmap-l${day.level}`}
+              <div
+                key={di}
+                className={`heatmap-cell heatmap-l${day.level}`}
                 onMouseEnter={e => setTooltip({ x: e.clientX, y: e.clientY, date: day.date, count: day.count })}
-                onMouseLeave={() => setTooltip(null)} />
+                onMouseLeave={() => setTooltip(null)}
+              />
             ))}
           </div>
         ))}

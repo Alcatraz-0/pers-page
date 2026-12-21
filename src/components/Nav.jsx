@@ -1,29 +1,49 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useActiveSection } from '../hooks/useActiveSection'
+import { useModalA11y } from '../hooks/useModalA11y'
 import { playClick, playGameOver, startAmbient, stopAmbient } from '../utils/sound'
 import { getUnlockedPalettes } from '../utils/coins'
+import { storageSet } from '../utils/storage'
 
 const FREE_PALETTES   = ['hacker', 'arcade', 'cartridge', 'cyberpunk', 'moody', 'ocean', 'seafoam']
 const LOCKED_PALETTES = ['synthwave', 'aurora', 'ember', 'neon', 'teal']
 const ALL_PALETTES    = [...FREE_PALETTES, ...LOCKED_PALETTES]
-const PALETTE_COLORS  = {
-  hacker:    ['#2563eb', '#16a34a'],
-  arcade:    ['#2563eb', '#dc2626'],
-  cartridge: ['#16a34a', '#ca8a04'],
-  cyberpunk: ['#ca8a04', '#9333ea'],
-  moody:     ['#9333ea', '#ec4899'],
-  ocean:     ['#0ea5e9', '#2563eb'],
-  seafoam:   ['#0d9488', '#0ea5e9'],
-  synthwave: ['#ec4899', '#9333ea'],
-  aurora:    ['#a78bfa', '#0d9488'],
-  ember:     ['#fb923c', '#dc2626'],
-  neon:      ['#f97316', '#ca8a04'],
-  teal:      ['#0d9488', '#2563eb'],
+
+// Exact WCAG AA palette swatches synced with src/index.css
+const PALETTE_COLORS_LIGHT = {
+  hacker:    ['#1d4ed8', '#166534'],
+  arcade:    ['#1d4ed8', '#b91c1c'],
+  cartridge: ['#166534', '#b91c1c'],
+  cyberpunk: ['#4338ca', '#1d4ed8'],
+  moody:     ['#b91c1c', '#4338ca'],
+  synthwave: ['#be185d', '#6d28d9'],
+  ocean:     ['#0369a1', '#1d4ed8'],
+  neon:      ['#c2410c', '#854d0e'],
+  teal:      ['#0f766e', '#0369a1'],
+  seafoam:   ['#0f766e', '#047857'],
+  aurora:    ['#6d28d9', '#0369a1'],
+  ember:     ['#c2410c', '#92400e'],
 }
 
-function PalettePicker({ palette, setPalette }) {
+const PALETTE_COLORS_DARK = {
+  hacker:    ['#60a5fa', '#4ade80'],
+  arcade:    ['#60a5fa', '#f87171'],
+  cartridge: ['#4ade80', '#f87171'],
+  cyberpunk: ['#a5b4fc', '#60a5fa'],
+  moody:     ['#f87171', '#a5b4fc'],
+  synthwave: ['#f472b6', '#c084fc'],
+  ocean:     ['#22d3ee', '#60a5fa'],
+  neon:      ['#fb923c', '#facc15'],
+  teal:      ['#2dd4bf', '#38bdf8'],
+  seafoam:   ['#2dd4bf', '#5eead4'],
+  aurora:    ['#c4b5fd', '#38bdf8'],
+  ember:     ['#fb923c', '#fbbf24'],
+}
+
+function PalettePicker({ dark, palette, setPalette }) {
   const [unlocked, setUnlocked] = useState(getUnlockedPalettes)
   const [open, setOpen] = useState(false)
+  const wrapRef = useRef(null)
 
   useEffect(() => {
     const refresh = () => setUnlocked(getUnlockedPalettes())
@@ -31,32 +51,59 @@ function PalettePicker({ palette, setPalette }) {
     return () => window.removeEventListener('palette-unlocked', refresh)
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } }
+    const onClickOut = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onClickOut)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onClickOut)
+    }
+  }, [open])
+
+  const swatchMap = dark ? PALETTE_COLORS_DARK : PALETTE_COLORS_LIGHT
+
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={wrapRef} style={{ position: 'relative' }}>
       <button
+        type="button"
         className="w98-ctrl"
         title="Change palette"
+        aria-label="Choose color palette"
+        aria-expanded={open}
+        aria-haspopup="true"
         onClick={() => { playClick(); setOpen(o => !o) }}
-        style={{ fontSize: '0.5rem', padding: '2px 4px' }}
+        style={{ fontSize: '0.72rem', padding: '0 4px', width: '24px', height: '20px' }}
       >🎨</button>
       {open && (
-        <div style={{
-          position: 'absolute', top: '100%', right: 0, zIndex: 200,
-          background: 'var(--bg)', border: '2px solid var(--border)',
-          boxShadow: '2px 2px 0 var(--shadow)', padding: '4px',
-          display: 'flex', flexWrap: 'wrap', gap: '3px', width: '120px',
-        }}>
+        <div
+          role="menu"
+          aria-label="Color palettes"
+          style={{
+            position: 'absolute', top: '100%', right: 0, zIndex: 200,
+            background: 'var(--bg)', border: '2px solid var(--border)',
+            boxShadow: '2px 2px 0 var(--shadow)', padding: '6px',
+            display: 'flex', flexWrap: 'wrap', gap: '4px', width: '132px',
+          }}
+        >
           {ALL_PALETTES.map(id => {
             const isLocked = LOCKED_PALETTES.includes(id) && !unlocked.includes(id)
-            const [c1, c2] = PALETTE_COLORS[id] || ['#888', '#aaa']
+            const [c1, c2] = swatchMap[id] || ['#888', '#aaa']
             return (
               <button
                 key={id}
+                type="button"
+                role="menuitem"
                 title={isLocked ? `${id} — 🔒 50★` : id}
+                aria-label={isLocked ? `${id} palette locked, 50 coins in shop` : `Select ${id} palette`}
+                aria-pressed={palette === id}
                 disabled={isLocked}
                 onClick={() => { if (!isLocked) { setPalette(id); playClick(); setOpen(false) } }}
                 style={{
-                  width: 18, height: 18, border: palette === id ? '2px solid var(--ink)' : '1px solid var(--border)',
+                  width: 22, height: 22,
+                  border: palette === id ? '2px solid var(--ink)' : '1px solid var(--border)',
                   background: `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`,
                   cursor: isLocked ? 'not-allowed' : 'pointer',
                   opacity: isLocked ? 0.4 : 1,
@@ -71,20 +118,30 @@ function PalettePicker({ palette, setPalette }) {
   )
 }
 
-const NAV_IDS    = ['now', 'projects', 'skills', 'research', 'resume', 'contact']
-const NAV_LABELS = ['NOW', 'PROJECTS', 'SKILLS', 'RESEARCH', 'RESUME', 'CONTACT']
+const NAV_IDS    = ['now', 'resume', 'stats', 'projects', 'research', 'skills', 'contact']
+const NAV_LABELS = ['NOW', 'RESUME', 'STATS', 'PROJECTS', 'RESEARCH', 'SKILLS', 'CONTACT']
 
 function W98Dialog({ onClose }) {
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onClose)
+
   return (
-    <div className="w98-dialog-backdrop">
-      <div className="w98-dialog">
+    <div className="w98-dialog-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div
+        ref={modalRef}
+        className="w98-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="w98-close-dialog-title"
+        tabIndex={-1}
+      >
         <div className="w98-dialog-titlebar">
-          <span className="w98-dialog-icon">⚠</span>
-          <span className="w98-dialog-title">Portfolio.exe</span>
-          <button className="w98-ctrl w98-close-sm" onClick={onClose}>✕</button>
+          <span className="w98-dialog-icon" aria-hidden="true">⚠</span>
+          <span id="w98-close-dialog-title" className="w98-dialog-title">Portfolio.exe</span>
+          <button type="button" className="w98-ctrl w98-close-sm" onClick={onClose} aria-label="Close dialog">✕</button>
         </div>
         <div className="w98-dialog-body">
-          <span className="w98-dialog-big-icon">🚫</span>
+          <span className="w98-dialog-big-icon" aria-hidden="true">🚫</span>
           <div className="w98-dialog-text">
             <p>This operation cannot be completed.</p>
             <p>Cannot close <strong>Anand's Portfolio</strong>.</p>
@@ -92,7 +149,7 @@ function W98Dialog({ onClose }) {
           </div>
         </div>
         <div className="w98-dialog-footer">
-          <button className="w98-btn-ok" onClick={onClose}>OK</button>
+          <button type="button" className="w98-btn-ok" onClick={onClose}>OK</button>
         </div>
       </div>
     </div>
@@ -100,31 +157,41 @@ function W98Dialog({ onClose }) {
 }
 
 function HelpDialog({ onClose }) {
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onClose)
+
   return (
-    <div className="w98-dialog-backdrop">
-      <div className="w98-dialog">
+    <div className="w98-dialog-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div
+        ref={modalRef}
+        className="w98-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="w98-help-dialog-title"
+        tabIndex={-1}
+      >
         <div className="w98-dialog-titlebar">
-          <span className="w98-dialog-icon">❓</span>
-          <span className="w98-dialog-title">Help — Portfolio.exe</span>
-          <button className="w98-ctrl w98-close-sm" onClick={onClose}>✕</button>
+          <span className="w98-dialog-icon" aria-hidden="true">❓</span>
+          <span id="w98-help-dialog-title" className="w98-dialog-title">Help — Portfolio.exe</span>
+          <button type="button" className="w98-ctrl w98-close-sm" onClick={onClose} aria-label="Close help dialog">✕</button>
         </div>
         <div className="w98-dialog-body" style={{ flexDirection: 'column', gap: '0.5rem' }}>
           <div className="w98-dialog-text" style={{ width: '100%' }}>
             <p><strong>KEYBOARD SHORTCUTS</strong></p>
-            <p>↑↑↓↓←→←→BA — Secret rainbow mode</p>
-            <p>ESC — Close dialogs &amp; games</p>
+            <p>↑↑↓↓←→←→BA — Secret rainbow mode (+50 coins)</p>
+            <p>ESC — Close dialogs, terminal &amp; games</p>
             <p>&nbsp;</p>
             <p><strong>FEATURES</strong></p>
-            <p>◆ SNAKE — Play snake game (bottom-right)</p>
-            <p>&gt;_ TERM — Interactive terminal</p>
-            <p>□ — Minimize nav / restore</p>
+            <p>◈ GAMES — Mini-games, Leaderboard &amp; Shop (bottom-right)</p>
+            <p>&gt;_ TERM — Interactive terminal (bottom-left)</p>
+            <p>_ — Collapse or restore menu bar</p>
             <p>&nbsp;</p>
             <p><strong>CONTACT</strong></p>
             <p>anand.01ntgy@gmail.com</p>
           </div>
         </div>
         <div className="w98-dialog-footer">
-          <button className="w98-btn-ok" onClick={onClose}>OK</button>
+          <button type="button" className="w98-btn-ok" onClick={onClose}>OK</button>
         </div>
       </div>
     </div>
@@ -133,33 +200,27 @@ function HelpDialog({ onClose }) {
 
 function ResumeBtn() {
   const [burst, setBurst] = useState(false)
-  const handleClick = async (e) => {
-    e.preventDefault()
-    try {
-      const res = await fetch('/resume.pdf', { method: 'HEAD' })
-      if (!res.ok) {
-        alert('Resume not uploaded yet — check back soon!')
-        return
-      }
-    } catch {
-      alert('Could not reach resume file — please try again.')
-      return
-    }
+  const timerRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(timerRef.current), [])
+
+  const handleClick = () => {
+    playClick()
     setBurst(true)
-    setTimeout(() => setBurst(false), 700)
-    const link = document.createElement('a')
-    link.href = '/resume.pdf'
-    link.download = 'Anand_Meena_Resume.pdf'
-    link.click()
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => setBurst(false), 700)
   }
+
   return (
-    <button
+    <a
+      href="/resume.pdf"
+      download="Anand_Meena_Resume.pdf"
       className={`w98-menu-btn resume-dl-btn${burst ? ' coin-burst' : ''}`}
       onClick={handleClick}
-      title="Download Resume"
+      title="Download Resume (PDF)"
     >
       {burst ? '★ GET!' : '↓ RESUME'}
-    </button>
+    </a>
   )
 }
 
@@ -173,7 +234,7 @@ function useClock() {
   return time
 }
 
-export default function Nav({ dark, setDark, palette, setPalette }) {
+export default function Nav({ dark, toggleDark, palette, setPalette }) {
   const [menuOpen, setMenuOpen]     = useState(false)
   const [minimized, setMinimized]   = useState(false)
   const [showClose, setShowClose]   = useState(false)
@@ -181,13 +242,8 @@ export default function Nav({ dark, setDark, palette, setPalette }) {
   const active = useActiveSection(NAV_IDS)
   const time = useClock()
 
-  const [musicOn, setMusicOn] = useState(() => localStorage.getItem('ambient-music') === 'on')
-
-  useEffect(() => {
-    if (musicOn) startAmbient()
-    else stopAmbient()
-    localStorage.setItem('ambient-music', musicOn ? 'on' : 'off')
-  }, [musicOn])
+  // Start paused on mount — Web Audio requires an explicit user gesture
+  const [musicOn, setMusicOn] = useState(false)
 
   useEffect(() => {
     const onVisibility = () => {
@@ -195,26 +251,44 @@ export default function Nav({ dark, setDark, palette, setPalette }) {
       else if (musicOn) startAmbient()
     }
     document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      stopAmbient()
+    }
   }, [musicOn])
 
-  const handleMusic = () => { playClick(); setMusicOn(m => !m) }
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
+  const handleMusic = () => {
+    playClick()
+    setMusicOn(m => {
+      const next = !m
+      if (next) startAmbient()
+      else stopAmbient()
+      storageSet('ambient-music', next ? 'on' : 'off')
+      return next
+    })
+  }
 
   const handleMinimize = () => {
     playClick()
     setMinimized(m => !m)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const handleTheme = () => {
     playClick()
-    setDark(d => !d)
+    toggleDark()
   }
   const handleHelp  = () => { playClick(); setShowHelp(true) }
   const handleClose = () => { playGameOver(); setShowClose(true) }
 
   return (
     <>
-      <div className="w98-chrome">
+      <header className="w98-chrome">
 
         {/* ── Title bar ── */}
         <div className="w98-titlebar">
@@ -229,27 +303,40 @@ export default function Nav({ dark, setDark, palette, setPalette }) {
             </span>
           </div>
           <div className="w98-controls">
-            <button className="w98-ctrl" onClick={handleMinimize} title={minimized ? 'Restore' : 'Minimize'}>
+            <button
+              type="button"
+              className="w98-ctrl"
+              onClick={handleMinimize}
+              title={minimized ? 'Restore menu bar' : 'Minimize menu bar'}
+              aria-label={minimized ? 'Restore menu bar' : 'Minimize menu bar'}
+              aria-pressed={minimized}
+            >
               {minimized ? '▲' : '_'}
             </button>
             <button
+              type="button"
               className={`w98-ctrl${musicOn ? ' w98-theme-ctrl' : ''}`}
               onClick={handleMusic}
               title={musicOn ? 'Stop Music' : 'Play Chiptune Music'}
+              aria-label={musicOn ? 'Stop chiptune music' : 'Play chiptune music'}
+              aria-pressed={musicOn}
             >
               {musicOn ? '♪' : '♩'}
             </button>
             <button
+              type="button"
               className="w98-ctrl w98-theme-ctrl"
               onClick={handleTheme}
               title={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={dark}
             >
               {dark ? '☀' : '🌙'}
             </button>
-            <button className="w98-ctrl" onClick={handleHelp} title="Help">
+            <button type="button" className="w98-ctrl" onClick={handleHelp} title="Help" aria-label="Open help dialog">
               ?
             </button>
-            <button className="w98-ctrl w98-close" onClick={handleClose} title="Close">
+            <button type="button" className="w98-ctrl w98-close" onClick={handleClose} title="Close" aria-label="Attempt to close window">
               ✕
             </button>
           </div>
@@ -262,6 +349,7 @@ export default function Nav({ dark, setDark, palette, setPalette }) {
               <a
                 href="#hero"
                 className="w98-logo"
+                aria-label="Anand Meena home"
                 onClick={(e) => {
                   e.preventDefault()
                   setMenuOpen(false)
@@ -269,42 +357,52 @@ export default function Nav({ dark, setDark, palette, setPalette }) {
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
               >
-                AM<span className="cursor" />
+                AM<span className="cursor" aria-hidden="true" />
               </a>
-              <div className="w98-sep" />
-              <ul className={`w98-nav-links${menuOpen ? ' open' : ''}`}>
-                {NAV_IDS.map((id, i) => (
-                  <li key={id}>
-                    <a
-                      href={`#${id}`}
-                      className={`w98-nav-item${active === id ? ' active' : ''}`}
-                      onClick={() => { setMenuOpen(false); playClick() }}
-                    >
-                      <span className="w98-underline-char">{NAV_LABELS[i][0]}</span>
-                      {NAV_LABELS[i].slice(1)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <div className="w98-sep" aria-hidden="true" />
+              <nav aria-label="Primary">
+                <ul id="primary-nav" className={`w98-nav-links${menuOpen ? ' open' : ''}`}>
+                  {NAV_IDS.map((id, i) => (
+                    <li key={id}>
+                      <a
+                        href={`#${id}`}
+                        className={`w98-nav-item${active === id ? ' active' : ''}`}
+                        aria-current={active === id ? 'location' : undefined}
+                        onClick={() => { setMenuOpen(false); playClick() }}
+                      >
+                        <span className="w98-underline-char">{NAV_LABELS[i][0]}</span>
+                        {NAV_LABELS[i].slice(1)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
 
             <div className="w98-menubar-right">
-              <PalettePicker palette={palette} setPalette={setPalette} />
+              <PalettePicker dark={dark} palette={palette} setPalette={setPalette} />
               <div className="avail-badge">
-                <span className="avail-dot" />
+                <span className="avail-dot" aria-hidden="true" />
                 <span className="avail-label">OPEN TO WORK</span>
               </div>
               <ResumeBtn />
-              <div className="w98-tray">
+              <div className="w98-tray" aria-label="Local time">
                 <span className="w98-tray-time">{time}</span>
               </div>
-              <button className="w98-hamburger" onClick={() => setMenuOpen(o => !o)} aria-label="Menu">
+              <button
+                type="button"
+                className="w98-hamburger"
+                onClick={() => setMenuOpen(o => !o)}
+                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={menuOpen}
+                aria-controls="primary-nav"
+              >
                 {menuOpen ? '✕' : '☰'}
               </button>
             </div>
           </div>
         )}
-      </div>
+      </header>
 
       {showClose && <W98Dialog onClose={() => setShowClose(false)} />}
       {showHelp  && <HelpDialog onClose={() => setShowHelp(false)} />}

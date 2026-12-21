@@ -69,7 +69,7 @@
 [data-palette="seafoam"]   { --c1-light: #0f766e; --c2-light: #047857; --c1-dark: #2dd4bf; --c2-dark: #5eead4; }
 /* dark mode friendly */
 [data-palette="aurora"]    { --c1-light: #6d28d9; --c2-light: #0369a1; --c1-dark: #c4b5fd; --c2-dark: #38bdf8; }
-[data-palette="ember"]     { --c1-light: #c2410c; --c2-light: #92400e; --c1-dark: #fb923c; --c2-dark: #fbbf24; }
+[data-palette="ember"]     { --c1-light: #9a3412; --c2-light: #92400e; --c1-dark: #fb923c; --c2-dark: #fbbf24; }
 
 [data-theme="dark"] {
   --bg: #1a1612;
@@ -2419,10 +2419,10 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .game2048-cell  { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-family: var(--pixel); font-size: clamp(0.7rem, 2.8vw, 0.85rem); font-weight: bold; background: #cdc1b4; }
 .game2048-overlay-msg { position: absolute; inset: 0; background: rgba(0,0,0,0.78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; font-family: var(--pixel); font-size: 0.75rem; color: #fff; z-index: 10; }
 
-/* ── Whack-a-Bug ── */
+/* ── Whack-a-Bug (z-index sits above page sections [10] and below nav [100] & modals [9990]) ── */
 .wab-score {
   position: fixed;
-  top: 56px; left: 50%;
+  top: 64px; left: 50%;
   transform: translateX(-50%);
   font-family: var(--pixel);
   font-size: 0.72rem;
@@ -2430,7 +2430,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   border: 2px solid var(--c1);
   color: var(--c1);
   padding: 4px 12px;
-  z-index: 9000;
+  z-index: 95;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -2440,7 +2440,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   width: 48px; height: 48px;
   padding: 0; border: none; background: none;
   cursor: crosshair;
-  z-index: 8999;
+  z-index: 90;
   image-rendering: pixelated;
   will-change: transform;
 }
@@ -2460,7 +2460,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   font-family: var(--pixel);
   font-size: 0.72rem;
   color: var(--c1);
-  z-index: 9001;
+  z-index: 96;
   pointer-events: none;
   animation: wab-pop 0.6s ease forwards;
 }
@@ -2951,7 +2951,9 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   transition: border-color 0.15s;
 }
 .rpg-shop-item:not(.dimmed):hover { border-color: var(--c1); }
-.rpg-shop-item.dimmed { opacity: 0.5; }
+.rpg-shop-item.dimmed { border-color: #192b3a; background: #07111b; }
+.rpg-shop-item.dimmed .rpg-shop-name { color: #b8d0e0; }
+.rpg-shop-item.dimmed .rpg-shop-desc { color: #9ec0d8; }
 .rpg-shop-icon { font-size: 1rem; flex-shrink: 0; }
 .rpg-shop-info { flex: 1; min-width: 0; }
 .rpg-shop-name {
@@ -2991,7 +2993,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   transition: background 0.15s;
 }
 .rpg-shop-btn:hover:not(:disabled) { background: #132d40; }
-.rpg-shop-btn:disabled { opacity: 0.45; cursor: not-allowed; border-color: #264257; color: var(--muted); }
+.rpg-shop-btn:disabled { opacity: 1; cursor: not-allowed; background: #112232; border-color: #3a556a; color: #9ec0d8; }
 .rpg-shop-owned {
   font-family: var(--pixel);
   font-size: 0.69rem;
@@ -3315,7 +3317,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   white-space: nowrap;
 }
 .shop-buy-btn:disabled {
-  background: var(--muted); color: #fff; cursor: not-allowed; opacity: 0.6;
+  background: #524c44; color: #ffffff; cursor: not-allowed; opacity: 1;
 }
 .shop-owned {
   font-family: var(--pixel); font-size: 0.69rem;
@@ -3346,7 +3348,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
     display: none;
     flex-direction: column;
     position: absolute;
-    top: 56px; left: 0; right: 0;
+    top: 100%; left: 0; right: 0;
     background: #c0c0c0;
     border-bottom: 2px solid #808080;
     padding: 0.5rem 0;
@@ -3529,7 +3531,13 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   .footer-landscape,
   .boot-overlay,
   .cursor-trail,
-  .cursor-sparkle { display: none !important; }
+  .cursor-sparkle,
+  .wab-score,
+  .wab-bug,
+  .wab-splat,
+  .snake-overlay,
+  .w98-dialog-backdrop,
+  .theme-flash { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
   .hero-scroll-space { height: auto !important; }
   #hero { position: static !important; min-height: auto !important; padding: 1rem 0 !important; }

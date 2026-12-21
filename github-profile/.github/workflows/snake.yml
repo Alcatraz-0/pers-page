@@ -5,7 +5,7 @@ on:
     - cron: "0 */12 * * *"
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [main] # Alcatraz-0/Alcatraz-0 default branch is main
 
 jobs:
   generate:

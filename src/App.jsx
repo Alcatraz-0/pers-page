@@ -17,6 +17,7 @@ import ScrollWalker from './components/ScrollWalker'
 import PlayerStats from './components/PlayerStats'
 import CoinDisplay from './components/CoinDisplay'
 import HireMeXP from './components/HireMeXP'
+import ErrorBoundary from './components/ErrorBoundary'
 import { useKonami } from './hooks/useKonami'
 import { addCoins } from './utils/coins'
 import { storageGet, storageSet, sessionGet, sessionSet } from './utils/storage'
@@ -45,6 +46,8 @@ export default function App() {
   if (initialTheme.current === null) initialTheme.current = getInitialTheme()
 
   const [dark, setDark] = useState(initialTheme.current.dark)
+  const darkRef = useRef(dark)
+  darkRef.current = dark
   const [hasSavedTheme, setHasSavedTheme] = useState(initialTheme.current.saved)
   const [lightPalette, setLightPalette] = useState(
     () => storageGet('palette-light', 'seafoam')
@@ -86,11 +89,10 @@ export default function App() {
     clearTimeout(darkTimerRef.current)
     setTransitioning(true)
     darkTimerRef.current = setTimeout(() => {
-      setDark(d => {
-        const next = !d
-        storageSet('theme', next ? 'dark' : 'light')
-        return next
-      })
+      const next = !darkRef.current
+      darkRef.current = next
+      setDark(next)
+      storageSet('theme', next ? 'dark' : 'light')
       setHasSavedTheme(true)
       setTransitioning(false)
     }, 180)
@@ -120,11 +122,13 @@ export default function App() {
   }, [palette])
 
   useEffect(() => {
-    if (!storageGet('first-visit-gift')) {
+    if (storageGet('first-visit-gift')) return
+    const t = setTimeout(() => {
+      if (storageGet('first-visit-gift')) return
       storageSet('first-visit-gift', 'true')
-      const t = setTimeout(() => addCoins(10), 2500)
-      return () => clearTimeout(t)
-    }
+      addCoins(10)
+    }, 2500)
+    return () => clearTimeout(t)
   }, [])
 
   const activateKonami = useCallback(() => {
@@ -163,6 +167,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const closeAllModals = useCallback(() => {
+    setSnakeOpen(false)
+    setQuizOpen(false)
+    setRpgOpen(false)
+    setGuestOpen(false)
+    setGame2048Open(false)
+    setBreakoutOpen(false)
+    setInvadersOpen(false)
+    setTyperOpen(false)
+    setScoresOpen(false)
+    setShopOpen(false)
+    setWabActive(false)
+  }, [])
+
   return (
     <>
       <a href="#main-content" className="skip-link">Skip to content</a>
@@ -197,9 +215,11 @@ export default function App() {
       </main>
       <Footer />
 
-      <Suspense fallback={null}>
-        <WhackABug active={wabActive} onClose={() => setWabActive(false)} />
-      </Suspense>
+      <ErrorBoundary variant="modal" onReset={closeAllModals}>
+        <Suspense fallback={null}>
+          <WhackABug active={wabActive} onClose={() => setWabActive(false)} />
+        </Suspense>
+      </ErrorBoundary>
       <AchievementToast />
 
       <CoinDisplay />
@@ -216,18 +236,20 @@ export default function App() {
       </button>
 
       {/* Games & Utilities */}
-      <Suspense fallback={null}>
-        {snakeOpen    && <SnakeGame     onClose={() => setSnakeOpen(false)}    />}
-        {quizOpen     && <QuizGame      onClose={() => setQuizOpen(false)}     />}
-        {rpgOpen      && <RpgGame       onClose={() => setRpgOpen(false)}      />}
-        {guestOpen    && <Guestbook     onClose={() => setGuestOpen(false)}    />}
-        {game2048Open && <Game2048      onClose={() => setGame2048Open(false)} />}
-        {breakoutOpen && <BreakoutGame  onClose={() => setBreakoutOpen(false)} />}
-        {invadersOpen && <SpaceInvaders onClose={() => setInvadersOpen(false)} />}
-        {typerOpen    && <CodeTyper     onClose={() => setTyperOpen(false)}    />}
-        {scoresOpen   && <Leaderboard   onClose={() => setScoresOpen(false)}   />}
-        {shopOpen     && <CoinShop      onClose={() => setShopOpen(false)}     />}
-      </Suspense>
+      <ErrorBoundary variant="modal" onReset={closeAllModals}>
+        <Suspense fallback={null}>
+          {snakeOpen    && <SnakeGame     onClose={() => setSnakeOpen(false)}    />}
+          {quizOpen     && <QuizGame      onClose={() => setQuizOpen(false)}     />}
+          {rpgOpen      && <RpgGame       onClose={() => setRpgOpen(false)}      />}
+          {guestOpen    && <Guestbook     onClose={() => setGuestOpen(false)}    />}
+          {game2048Open && <Game2048      onClose={() => setGame2048Open(false)} />}
+          {breakoutOpen && <BreakoutGame  onClose={() => setBreakoutOpen(false)} />}
+          {invadersOpen && <SpaceInvaders onClose={() => setInvadersOpen(false)} />}
+          {typerOpen    && <CodeTyper     onClose={() => setTyperOpen(false)}    />}
+          {scoresOpen   && <Leaderboard   onClose={() => setScoresOpen(false)}   />}
+          {shopOpen     && <CoinShop      onClose={() => setShopOpen(false)}     />}
+        </Suspense>
+      </ErrorBoundary>
 
       <HireMeXP />
 

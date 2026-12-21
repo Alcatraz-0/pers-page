@@ -16,8 +16,35 @@ export default class ErrorBoundary extends Component {
     }
   }
 
+  handleReset = () => {
+    this.setState({ hasError: false })
+    this.props.onReset?.()
+  }
+
   render() {
     if (this.state.hasError) {
+      if (this.props.variant === 'modal') {
+        return (
+          <div className="snake-overlay" role="alertdialog" aria-modal="true" aria-label="Game error">
+            <div className="w98-dialog">
+              <div className="w98-dialog-titlebar">
+                <span className="w98-dialog-icon" aria-hidden="true">⚠</span>
+                <span className="w98-dialog-title">Module Error</span>
+                <button type="button" className="w98-ctrl w98-close-sm" onClick={this.handleReset} aria-label="Close error dialog">✕</button>
+              </div>
+              <div className="w98-dialog-body">
+                <div className="w98-dialog-text">
+                  <p>Something went wrong loading this widget.</p>
+                  <p className="w98-dialog-sub">The rest of the portfolio is unaffected.</p>
+                </div>
+              </div>
+              <div className="w98-dialog-footer">
+                <button type="button" className="w98-btn-ok" onClick={this.handleReset}>CLOSE</button>
+              </div>
+            </div>
+          </div>
+        )
+      }
       return (
         <div
           role="alert"

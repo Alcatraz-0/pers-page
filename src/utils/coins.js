@@ -14,5 +14,14 @@ export const addCoins = (n) => {
   return next
 }
 
+// Atomic spend check against live storage — returns new balance or null if insufficient funds
+export const spendCoins = (cost) => {
+  const amt = Number(cost)
+  if (!Number.isFinite(amt) || amt < 0) return null
+  const current = getCoins()
+  if (current < amt) return null
+  return addCoins(-amt)
+}
+
 export const getUnlockedPalettes = () =>
   storageGetJSON('unlocked-palettes', [], Array.isArray).filter(x => typeof x === 'string')

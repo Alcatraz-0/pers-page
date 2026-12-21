@@ -1,15 +1,15 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
-import { getCoins, addCoins, getUnlockedPalettes } from '../utils/coins'
-import { playSuccess } from '../utils/sound'
+import { getCoins, spendCoins, getUnlockedPalettes } from '../utils/coins'
+import { playBlip, playSuccess } from '../utils/sound'
 import { storageGet, storageSet, storageSetJSON } from '../utils/storage'
 
 const LOCKED_PALETTES = [
-  { id: 'synthwave', label: 'SYNTHWAVE', c1: '#be185d' },
-  { id: 'aurora',    label: 'AURORA',    c1: '#6d28d9' },
-  { id: 'ember',     label: 'EMBER',     c1: '#c2410c' },
-  { id: 'neon',      label: 'NEON',      c1: '#c2410c' },
-  { id: 'teal',      label: 'TEAL',      c1: '#0f766e' },
+  { id: 'synthwave', label: 'SYNTHWAVE', c1: '#be185d', c2: '#6d28d9' },
+  { id: 'aurora',    label: 'AURORA',    c1: '#6d28d9', c2: '#0369a1' },
+  { id: 'ember',     label: 'EMBER',     c1: '#9a3412', c2: '#92400e' },
+  { id: 'neon',      label: 'NEON',      c1: '#c2410c', c2: '#854d0e' },
+  { id: 'teal',      label: 'TEAL',      c1: '#0f766e', c2: '#0369a1' },
 ]
 
 const UPGRADES = [
@@ -27,9 +27,20 @@ export default function CoinShop({ onClose }) {
     UPGRADES.filter(u => storageGet(u.id) === '1').map(u => u.id)
   )
 
+  useEffect(() => {
+    const sync = (e) => setCoins(typeof e.detail === 'number' ? e.detail : getCoins())
+    window.addEventListener('coins-update', sync)
+    return () => window.removeEventListener('coins-update', sync)
+  }, [])
+
   const buyPalette = (id) => {
-    if (coins < 50 || ownedPalettes.includes(id)) return
-    const next = addCoins(-50)
+    if (ownedPalettes.includes(id)) return
+    const next = spendCoins(50)
+    if (next === null) {
+      setCoins(getCoins())
+      playBlip(200)
+      return
+    }
     setCoins(next)
     const updated = [...ownedPalettes, id]
     storageSetJSON('unlocked-palettes', updated)
@@ -39,8 +50,13 @@ export default function CoinShop({ onClose }) {
   }
 
   const buyUpgrade = (upgrade) => {
-    if (coins < upgrade.cost || ownedUpgrades.includes(upgrade.id)) return
-    const next = addCoins(-upgrade.cost)
+    if (ownedUpgrades.includes(upgrade.id)) return
+    const next = spendCoins(upgrade.cost)
+    if (next === null) {
+      setCoins(getCoins())
+      playBlip(200)
+      return
+    }
     setCoins(next)
     storageSet(upgrade.id, '1')
     setOwnedUpgrades(prev => [...prev, upgrade.id])
@@ -74,7 +90,11 @@ export default function CoinShop({ onClose }) {
             const canAfford = coins >= 50
             return (
               <div key={p.id} className="shop-row">
-                <span className="shop-swatch" style={{ background: p.c1 }} aria-hidden="true" />
+                <span
+                  className="shop-swatch"
+                  style={{ background: `linear-gradient(135deg, ${p.c1} 50%, ${p.c2} 50%)` }}
+                  aria-hidden="true"
+                />
                 <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.69rem', flex: 1 }}>{p.label}</span>
                 {owned
                   ? <span className="shop-owned">✓ OWNED</span>
@@ -113,7 +133,7 @@ export default function CoinShop({ onClose }) {
         </div>
 
         <div className="w98-dialog-footer">
-          <button type="button" className="w98-btn-ok" onClick={onClose}>CLOSE</button>
+          <button type="button" className="w98-btn-ok" data-modal-initial onClick={onClose}>CLOSE</button>
         </div>
       </div>
     </div>

@@ -81,13 +81,14 @@ export default function CodeTyper({ onClose }) {
   }
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Tab') {
+    if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault()
       const el = e.currentTarget
+      const currentVal = el.value
       const startPos = el.selectionStart
       const endPos = el.selectionEnd
       const indent = snippet.lang === 'PYTHON' ? '    ' : '  '
-      const nextVal = typed.slice(0, startPos) + indent + typed.slice(endPos)
+      const nextVal = currentVal.slice(0, startPos) + indent + currentVal.slice(endPos)
       setTyped(nextVal)
       playBlip(660)
       requestAnimationFrame(() => {
@@ -145,6 +146,7 @@ export default function CodeTyper({ onClose }) {
                 id="ctyper-input"
                 ref={inputRef}
                 className="ctyper-input"
+                data-allow-tab="true"
                 value={typed}
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}

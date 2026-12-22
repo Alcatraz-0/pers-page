@@ -8,6 +8,8 @@ import {
 import {
   loadInitialThemeState, resolveEffectiveTheme, transitionPreview, computeCanvasTheme,
 } from './resolveTheme'
+import { isValidHex, pickOnInk } from './contrast'
+import { decodeShareHash, encodeShareHash } from './shareCodec'
 import { storageGet, storageSetJSON, sessionGet, sessionSet } from '../utils/storage'
 import { getUnlockedPalettes, getUnlockedSkins, unlockPalette, unlockSkin } from '../utils/coins'
 import { setAudioProfile } from '../utils/sound'
@@ -43,6 +45,7 @@ export function ThemeProvider({ children }) {
   const [previewState, setPreviewState] = useState(null) // { skin, token } | null
   const [previewSec, setPreviewSec] = useState(0)
   const [transitioning, setTransitioning] = useState(false)
+  const [customAccent, setCustomAccentState] = useState(null) // { c1, c2 } | null
 
   const previewTokenRef = useRef(0)
   const previewTimeoutRef = useRef(null)
@@ -149,8 +152,22 @@ export function ThemeProvider({ children }) {
     el.setAttribute('data-fx-scanlines', resolved.effectiveScanlines)
     el.setAttribute('data-fx-texture', resolved.effectiveTexture ? 'on' : 'off')
     el.setAttribute('data-mode', cleanMode ? 'clean' : 'normal')
+    const customVars = ['--c1', '--c2', '--on-c1', '--on-c2', '--titlebar-start', '--titlebar-end', '--on-titlebar']
+    if (customAccent && resolved.canMixPalettes && !cleanMode) {
+      const onC1 = pickOnInk(customAccent.c1)
+      const onC2 = pickOnInk(customAccent.c2)
+      el.style.setProperty('--c1', customAccent.c1)
+      el.style.setProperty('--c2', customAccent.c2)
+      el.style.setProperty('--on-c1', onC1)
+      el.style.setProperty('--on-c2', onC2)
+      el.style.setProperty('--titlebar-start', customAccent.c1)
+      el.style.setProperty('--titlebar-end', customAccent.c2)
+      el.style.setProperty('--on-titlebar', onC1)
+    } else {
+      customVars.forEach(v => el.style.removeProperty(v))
+    }
     canvasColorsRef.current = canvasColors
-  }, [resolved, cleanMode, canvasColors])
+  }, [resolved, cleanMode, canvasColors, customAccent])
 
   // Sync procedural Web Audio profile without ever autoplaying ambient music
   useEffect(() => {
@@ -271,6 +288,7 @@ export function ThemeProvider({ children }) {
     const curSkin = resolved.activeSkinId
     const skinSpec = SKINS[curSkin] ?? SKINS.classic
     if (skinSpec.palettePolicy === 'locked') return false
+    setCustomAccentState(null)
 
     if (curSkin === 'crt') {
       if (!skinSpec.allowedPalettes.includes(id)) return false
@@ -363,6 +381,7 @@ export function ThemeProvider({ children }) {
   const resetClassic = useCallback(() => {
     cancelFlash()
     cancelPreview()
+    setCustomAccentState(null)
     setPersisted(prev => ({
       ...prev,
       skin: 'classic',
@@ -401,6 +420,51 @@ export function ThemeProvider({ children }) {
     return res
   }, [])
 
+  const setCustomAccent = useCallback((c1, c2) => {
+    if (!isValidHex(c1) || !isValidHex(c2)) return false
+    setCustomAccentState({ c1: c1.toLowerCase(), c2: c2.toLowerCase() })
+    return true
+  }, [])
+
+  const clearCustomAccent = useCallback(() => {
+    setCustomAccentState(null)
+  }, [])
+
+  const getShareUrl = useCallback(() => {
+    const hash = encodeShareHash({
+      skin: resolved.activeSkinId,
+      mode: resolved.effectiveMode,
+      palette: resolved.effectivePalette,
+      skyId: resolved.skyId,
+      customC1: customAccent?.c1,
+      customC2: customAccent?.c2,
+    })
+    if (typeof window === 'undefined') return hash
+    return `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`
+  }, [resolved, customAccent])
+
+  // Apply #theme=v3.<b64url> shared theme hash safely on mount (never bypasses paid skin unlocks)
+  useEffect(() => {
+    if (typeof window === 'undefined' || cleanRef.current) return
+    const shared = decodeShareHash(window.location.hash)
+    if (!shared) return
+    if (shared.skin && Object.hasOwn(SKINS, shared.skin)) {
+      const owned = FREE_SKIN_IDS.includes(shared.skin) || getUnlockedSkins().includes(shared.skin)
+      if (owned) setPersisted(p => ({ ...p, skin: shared.skin }))
+      else startPreview(shared.skin)
+    }
+    if (shared.mode || shared.skyId) {
+      setPersisted(p => ({
+        ...p,
+        ...(shared.mode ? { mode: shared.mode } : {}),
+        ...(shared.skyId ? { skyId: shared.skyId, skyAuto: false } : {}),
+      }))
+    }
+    if (shared.customC1 && shared.customC2) {
+      setCustomAccentState({ c1: shared.customC1, c2: shared.customC2 })
+    }
+  }, [startPreview])
+
   const preview = useMemo(
     () => (previewState ? { skin: previewState.skin, remainingSec: previewSec } : null),
     [previewState, previewSec],
@@ -416,6 +480,10 @@ export function ThemeProvider({ children }) {
     cleanMode,
     cleanFromUrl,
     transitioning,
+    customAccent,
+    setCustomAccent,
+    clearCustomAccent,
+    getShareUrl,
     setSkin,
     setMode,
     toggleMode,
@@ -435,7 +503,8 @@ export function ThemeProvider({ children }) {
     canvasColorsRef,
   }), [
     persisted, resolved, preview, unlockedSkins, unlockedPalettes, reducedMotion,
-    cleanMode, cleanFromUrl, transitioning, setSkin, setMode, toggleMode, setPalette,
+    cleanMode, cleanFromUrl, transitioning, customAccent, setCustomAccent,
+    clearCustomAccent, getShareUrl, setSkin, setMode, toggleMode, setPalette,
     setSky, setSkyAuto, setScanlines, setTexture, setSfx, setCleanMode, startPreview,
     cancelPreview, resetClassic, purchaseSkin, purchasePalette, canvasColors,
   ])

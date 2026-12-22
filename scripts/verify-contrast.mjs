@@ -5,71 +5,11 @@ import {
   SKINS, SKIN_IDS, PALETTES, MIXABLE_PALETTE_IDS,
   SKY_STATES, SKY_IDS, TILE_2048_RAMPS, BREAKOUT_BRICKS,
 } from '../src/theme/registry.js'
+import {
+  parseColor, relativeLuminance, compositeOver, rgbToHex, contrastRatio,
+} from '../src/theme/contrast.js'
 
-function parseHex(hex) {
-  const clean = hex.replace('#', '').trim()
-  const full = clean.length === 3
-    ? clean.split('').map(c => c + c).join('')
-    : clean
-  if (full.length !== 6) throw new Error(`Invalid hex color: ${hex}`)
-  return [
-    parseInt(full.slice(0, 2), 16),
-    parseInt(full.slice(2, 4), 16),
-    parseInt(full.slice(4, 6), 16),
-  ]
-}
-
-function parseColor(str) {
-  const s = str.trim()
-  if (s.startsWith('#')) {
-    const [r, g, b] = parseHex(s)
-    return { r, g, b, a: 1 }
-  }
-  const m = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i)
-  if (m) {
-    return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) }
-  }
-  throw new Error(`Unsupported color format: ${str}`)
-}
-
-function channelToLinear(c) {
-  const v = c / 255
-  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-}
-
-export function relativeLuminance(color) {
-  const { r, g, b } = typeof color === 'string' ? parseColor(color) : color
-  return 0.2126 * channelToLinear(r) + 0.7152 * channelToLinear(g) + 0.0722 * channelToLinear(b)
-}
-
-export function compositeOver(fgColor, bgHex) {
-  const fg = parseColor(fgColor)
-  const bg = parseColor(bgHex)
-  const a = fg.a
-  return {
-    r: fg.r * a + bg.r * (1 - a),
-    g: fg.g * a + bg.g * (1 - a),
-    b: fg.b * a + bg.b * (1 - a),
-    a: 1,
-  }
-}
-
-function rgbToHex({ r, g, b }) {
-  const to = (n) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')
-  return `#${to(r)}${to(g)}${to(b)}`
-}
-
-export function contrastRatio(fg, bg, alpha = 1) {
-  const parsedFg = parseColor(fg)
-  const effectiveFg = alpha < 1 || parsedFg.a < 1
-    ? compositeOver(`rgba(${parsedFg.r},${parsedFg.g},${parsedFg.b},${parsedFg.a * alpha})`, bg)
-    : parsedFg
-  const l1 = relativeLuminance(effectiveFg)
-  const l2 = relativeLuminance(bg)
-  const hi = Math.max(l1, l2)
-  const lo = Math.min(l1, l2)
-  return (hi + 0.05) / (lo + 0.05)
-}
+export { relativeLuminance, compositeOver, contrastRatio }
 
 function midpointHex(hexA, hexB) {
   const a = parseColor(hexA)

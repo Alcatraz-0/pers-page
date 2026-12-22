@@ -6,6 +6,7 @@ import {
   PALETTES, MIXABLE_PALETTE_IDS, FREE_PALETTE_IDS,
   SKY_STATES,
 } from '../theme/registry'
+import { contrastRatio, autoFixToAA } from '../theme/contrast'
 import { getCoins } from '../utils/coins'
 import { playBlip, playClick, playSuccess, playUnlockChime } from '../utils/sound'
 
@@ -84,12 +85,30 @@ export default function DisplayProperties({
     resetClassic,
     purchaseSkin,
     purchasePalette,
+    customAccent,
+    setCustomAccent,
+    clearCustomAccent,
+    getShareUrl,
   } = useTheme()
 
   const [activeTab, setActiveTab] = useState(
     TABS.some(t => t.id === initialTab) ? initialTab : 'skin'
   )
   const [coins, setCoins] = useState(getCoins)
+  const activePalTone = PALETTES[resolved.effectivePalette]?.[resolved.effectiveMode] ?? PALETTES.seafoam.light
+  const [draftC1, setDraftC1] = useState(() => customAccent?.c1 || activePalTone.c1)
+  const [draftC2, setDraftC2] = useState(() => customAccent?.c2 || activePalTone.c2)
+  const [shareCopied, setShareCopied] = useState(false)
+
+  useEffect(() => {
+    if (customAccent) {
+      setDraftC1(customAccent.c1)
+      setDraftC2(customAccent.c2)
+    } else {
+      const tone = PALETTES[resolved.effectivePalette]?.[resolved.effectiveMode]
+      if (tone) { setDraftC1(tone.c1); setDraftC2(tone.c2) }
+    }
+  }, [customAccent, resolved.effectivePalette, resolved.effectiveMode])
 
   useEffect(() => {
     const sync = (e) => setCoins(typeof e.detail === 'number' ? e.detail : getCoins())
@@ -346,6 +365,77 @@ export default function DisplayProperties({
                   </button>
                 ))}
               </div>
+
+              {activeSkinSpec.palettePolicy === 'mixable' && (() => {
+                const surf = activeSkinSpec.surfaces[resolved.effectiveMode]
+                const bgs = [surf.bg, surf.cardBg]
+                const r1 = Math.min(contrastRatio(draftC1, surf.bg), contrastRatio(draftC1, surf.cardBg))
+                const r2 = Math.min(contrastRatio(draftC2, surf.bg), contrastRatio(draftC2, surf.cardBg))
+                const aaOk = r1 >= 4.5 && r2 >= 4.5
+                return (
+                  <div className="dp-custom-box">
+                    <p className="dp-section-label">CUSTOM ACCENT STUDIO (LIVE WCAG AA GATE)</p>
+                    <div className="dp-color-row">
+                      <label className="dp-color-field">
+                        <span>PRIMARY</span>
+                        <input type="color" value={draftC1} onChange={e => setDraftC1(e.target.value)} aria-label="Custom primary accent color" />
+                        <span className={r1 >= 4.5 ? 'dp-aa-badge' : 'dp-aa-fail'}>
+                          {r1.toFixed(1)}:1 {r1 >= 4.5 ? 'AA ✓' : 'FAIL'}
+                        </span>
+                      </label>
+                      <label className="dp-color-field">
+                        <span>SECONDARY</span>
+                        <input type="color" value={draftC2} onChange={e => setDraftC2(e.target.value)} aria-label="Custom secondary accent color" />
+                        <span className={r2 >= 4.5 ? 'dp-aa-badge' : 'dp-aa-fail'}>
+                          {r2.toFixed(1)}:1 {r2 >= 4.5 ? 'AA ✓' : 'FAIL'}
+                        </span>
+                      </label>
+                    </div>
+                    <div className="dp-custom-actions">
+                      {!aaOk && (
+                        <button
+                          type="button"
+                          className="dp-btn"
+                          onClick={() => {
+                            playClick()
+                            setDraftC1(autoFixToAA(draftC1, bgs, 4.6))
+                            setDraftC2(autoFixToAA(draftC2, bgs, 4.6))
+                          }}
+                        >
+                          AUTO-FIX TO AA
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="shop-buy-btn"
+                        disabled={!aaOk}
+                        onClick={() => { playSuccess(); setCustomAccent(draftC1, draftC2) }}
+                      >
+                        APPLY CUSTOM
+                      </button>
+                      {customAccent && (
+                        <button type="button" className="dp-btn" onClick={() => { playClick(); clearCustomAccent() }}>
+                          CLEAR
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="dp-btn"
+                        onClick={() => {
+                          playClick()
+                          const url = getShareUrl()
+                          try { navigator.clipboard?.writeText(url) } catch { /* ignore */ }
+                          try { window.history.replaceState({}, '', url) } catch { /* ignore */ }
+                          setShareCopied(true)
+                          setTimeout(() => setShareCopied(false), 2000)
+                        }}
+                      >
+                        {shareCopied ? '✓ LINK COPIED' : 'SHARE #THEME'}
+                      </button>
+                    </div>
+                  </div>
+                )
+              })()}
             </div>
           )}
 

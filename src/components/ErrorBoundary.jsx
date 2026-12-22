@@ -1,4 +1,38 @@
-import { Component } from 'react'
+import { Component, useRef } from 'react'
+import { useModalA11y } from '../hooks/useModalA11y'
+
+function ModalErrorDialog({ onReset }) {
+  const modalRef = useRef(null)
+  useModalA11y(modalRef, onReset)
+
+  return (
+    <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onReset()}>
+      <div
+        ref={modalRef}
+        className="w98-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="module-error-title"
+        tabIndex={-1}
+      >
+        <div className="w98-dialog-titlebar">
+          <span className="w98-dialog-icon" aria-hidden="true">⚠</span>
+          <span id="module-error-title" className="w98-dialog-title">Module Error</span>
+          <button type="button" className="w98-ctrl w98-close-sm" onClick={onReset} aria-label="Close error dialog">✕</button>
+        </div>
+        <div className="w98-dialog-body">
+          <div className="w98-dialog-text">
+            <p>Something went wrong loading this widget.</p>
+            <p className="w98-dialog-sub">The rest of the portfolio is unaffected.</p>
+          </div>
+        </div>
+        <div className="w98-dialog-footer">
+          <button type="button" className="w98-btn-ok" data-modal-initial onClick={onReset}>CLOSE</button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -24,26 +58,7 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       if (this.props.variant === 'modal') {
-        return (
-          <div className="snake-overlay" role="alertdialog" aria-modal="true" aria-label="Game error">
-            <div className="w98-dialog">
-              <div className="w98-dialog-titlebar">
-                <span className="w98-dialog-icon" aria-hidden="true">⚠</span>
-                <span className="w98-dialog-title">Module Error</span>
-                <button type="button" className="w98-ctrl w98-close-sm" onClick={this.handleReset} aria-label="Close error dialog">✕</button>
-              </div>
-              <div className="w98-dialog-body">
-                <div className="w98-dialog-text">
-                  <p>Something went wrong loading this widget.</p>
-                  <p className="w98-dialog-sub">The rest of the portfolio is unaffected.</p>
-                </div>
-              </div>
-              <div className="w98-dialog-footer">
-                <button type="button" className="w98-btn-ok" onClick={this.handleReset}>CLOSE</button>
-              </div>
-            </div>
-          </div>
-        )
+        return <ModalErrorDialog onReset={this.handleReset} />
       }
       return (
         <div

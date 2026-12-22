@@ -4,6 +4,10 @@
   outline: 2px solid var(--c1);
   outline-offset: 2px;
 }
+.w98-chrome :focus-visible,
+.w98-dialog :focus-visible {
+  outline-color: var(--focus-ring-chrome);
+}
 
 .skip-link {
   position: fixed;
@@ -34,73 +38,31 @@
   border: 0;
 }
 
-:root {
-  --bg: #f5f0e8;
-  --ink: #1a1612;
-  --border: #c8bfaa;
-  --shadow: #a89f8c;
-  --muted: #5a5448;
-  --card-bg: #faf7f2;
-  /* c1 = primary (buttons, bars, active nav, stats) */
-  /* c2 = secondary (labels, badges, icons, timeline) */
-  --c1-light: #0f766e;
-  --c2-light: #047857;
-  --c1-dark: #2dd4bf;
-  --c2-dark: #5eead4;
-  --c1: var(--c1-light);
-  --c2: var(--c2-light);
-  --on-c1: #ffffff;
-  --on-c2: #ffffff;
-  --pixel: 'Press Start 2P', monospace;
-  --body: 'DM Sans', sans-serif;
-}
+/* Base tokens, palettes, polarities, skies, and skins live in src/theme/tokens.css (generated from src/theme/registry.js). */
 
-/* ── PALETTES (WCAG AA >= 4.5:1 verified in both light & dark modes) ── */
-[data-palette="hacker"]    { --c1-light: #1d4ed8; --c2-light: #166534; --c1-dark: #60a5fa; --c2-dark: #4ade80; }
-[data-palette="arcade"]    { --c1-light: #1d4ed8; --c2-light: #b91c1c; --c1-dark: #60a5fa; --c2-dark: #f87171; }
-[data-palette="cartridge"] { --c1-light: #166534; --c2-light: #b91c1c; --c1-dark: #4ade80; --c2-dark: #f87171; }
-[data-palette="cyberpunk"] { --c1-light: #4338ca; --c2-light: #1d4ed8; --c1-dark: #a5b4fc; --c2-dark: #60a5fa; }
-[data-palette="moody"]     { --c1-light: #b91c1c; --c2-light: #4338ca; --c1-dark: #f87171; --c2-dark: #a5b4fc; }
-[data-palette="synthwave"] { --c1-light: #be185d; --c2-light: #6d28d9; --c1-dark: #f472b6; --c2-dark: #c084fc; }
-[data-palette="ocean"]     { --c1-light: #0369a1; --c2-light: #1d4ed8; --c1-dark: #22d3ee; --c2-dark: #60a5fa; }
-[data-palette="neon"]      { --c1-light: #c2410c; --c2-light: #854d0e; --c1-dark: #fb923c; --c2-dark: #facc15; }
-/* teal family */
-[data-palette="teal"]      { --c1-light: #0f766e; --c2-light: #0369a1; --c1-dark: #2dd4bf; --c2-dark: #38bdf8; }
-[data-palette="seafoam"]   { --c1-light: #0f766e; --c2-light: #047857; --c1-dark: #2dd4bf; --c2-dark: #5eead4; }
-/* dark mode friendly */
-[data-palette="aurora"]    { --c1-light: #6d28d9; --c2-light: #0369a1; --c1-dark: #c4b5fd; --c2-dark: #38bdf8; }
-[data-palette="ember"]     { --c1-light: #9a3412; --c2-light: #92400e; --c1-dark: #fb923c; --c2-dark: #fbbf24; }
-
-[data-theme="dark"] {
-  --bg: #1a1612;
-  --ink: #f5f0e8;
-  --border: #3d3730;
-  --shadow: #0d0b09;
-  --muted: #c2b9a8;
-  --card-bg: #24201b;
-  --c1: var(--c1-dark);
-  --c2: var(--c2-dark);
-  --on-c1: #0c0a08;
-  --on-c2: #0c0a08;
-}
-
-/* Always-dark overlays & terminals use luminous dark-surface palette tokens even in light mode */
+/* Arcade / terminal / boot overlays resolve to dark cabinets on Classic/Blueprint and native surfaces on CRT/DMG/Synthwave */
+.arcade-surface,
 .snake-modal,
 .quiz-modal,
 .rpg-modal,
 .ctyper-modal,
 .terminal-widget,
 .boot-screen {
-  --bg: #050c10;
-  --card-bg: #0a1520;
-  --ink: #e8f1f8;
-  --muted: #9ec0d8;
-  --border: #254055;
-  --shadow: #02060a;
-  --c1: var(--c1-dark);
-  --c2: var(--c2-dark);
-  --on-c1: #0c0a08;
-  --on-c2: #0c0a08;
+  --bg: var(--surface-overlay);
+  --card-bg: var(--surface-panel);
+  --ink: var(--overlay-ink);
+  --muted: var(--overlay-muted);
+  --border: var(--overlay-border);
+  --border-strong: var(--overlay-border-strong);
+  --shadow: var(--overlay-shadow);
+  --c1: var(--overlay-c1);
+  --c2: var(--overlay-c2);
+  --on-c1: var(--overlay-on-c1);
+  --on-c2: var(--overlay-on-c2);
+  --status-ok: var(--overlay-ok);
+  --status-err: var(--overlay-err);
+  --status-warn: var(--overlay-warn);
+  --status-gold: var(--overlay-gold);
   color: var(--ink);
 }
 
@@ -137,17 +99,12 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  /* Outer raised Win98 window border */
-  box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset  1px  1px #dfdfdf,
-    inset -2px -2px #808080,
-    inset  2px  2px #fff;
+  box-shadow: var(--chrome-bevel-outer);
 }
 
 /* ── Title bar ── */
 .w98-titlebar {
-  background: linear-gradient(to right, var(--c1), var(--c2));
+  background: linear-gradient(to right, var(--titlebar-start), var(--titlebar-end));
   padding: 3px 4px 3px 6px;
   display: flex;
   align-items: center;
@@ -169,7 +126,7 @@ body {
 .w98-title-text {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  color: var(--on-c1);
+  color: var(--on-titlebar);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -184,17 +141,13 @@ body {
 }
 .w98-ctrl {
   width: 20px; height: 18px;
-  background: #c0c0c0;
+  background: var(--ctrl-bg);
   border: none;
-  box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset  1px  1px #fff,
-    inset -2px -2px #808080,
-    inset  2px  2px #dfdfdf;
+  box-shadow: var(--chrome-bevel-ctrl);
   font-size: 10px;
   font-weight: bold;
   font-family: 'Arial', sans-serif;
-  color: #000;
+  color: var(--ctrl-ink);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -202,31 +155,24 @@ body {
   padding: 0;
   line-height: 1;
 }
+.w98-ctrl:hover { background: var(--ctrl-hover); }
 .w98-ctrl:active {
-  box-shadow:
-    inset  1px  1px #0a0a0a,
-    inset -1px -1px #fff,
-    inset  2px  2px #808080,
-    inset -2px -2px #dfdfdf;
+  box-shadow: var(--chrome-bevel-ctrl-active);
 }
-.w98-close:hover { background: #b91c1c; color: #fff; }
+.w98-close:hover { background: var(--status-err); color: #fff; }
 .w98-theme-ctrl { font-size: 11px; }
 .w98-theme-ctrl:hover { background: var(--c1); color: var(--on-c1); }
 
 /* ── Menu bar ── */
 .w98-menubar {
-  background: #c0c0c0;
-  box-shadow: inset 0 -1px #808080;
+  background: var(--chrome-bg);
+  box-shadow: inset 0 -1px var(--chrome-sep-lo);
   padding: 3px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 34px;
   gap: 0.5rem;
-}
-[data-theme="dark"] .w98-menubar {
-  background: #1a1a2e;
-  box-shadow: inset 0 -1px #000;
 }
 
 .w98-menubar-left {
@@ -246,23 +192,21 @@ body {
 .w98-logo {
   font-family: var(--pixel);
   font-size: 0.72rem;
-  color: #000;
+  color: var(--chrome-ink);
   text-decoration: none;
   padding: 2px 8px;
   white-space: nowrap;
   letter-spacing: 0.05em;
 }
-[data-theme="dark"] .w98-logo { color: var(--ink); }
 
 .w98-sep {
   width: 1px;
   height: 18px;
-  background: #808080;
-  box-shadow: 1px 0 #fff;
+  background: var(--chrome-sep-lo);
+  box-shadow: 1px 0 var(--chrome-sep-hi);
   margin: 0 4px;
   flex-shrink: 0;
 }
-[data-theme="dark"] .w98-sep { background: #333; box-shadow: 1px 0 #222; }
 
 /* Nav items */
 .w98-nav-links {
@@ -275,7 +219,7 @@ body {
 .w98-nav-item {
   font-family: var(--pixel);
   font-size: 0.72rem;
-  color: #000;
+  color: var(--chrome-ink);
   text-decoration: none;
   padding: 3px 9px;
   display: block;
@@ -283,7 +227,6 @@ body {
   letter-spacing: 0.04em;
   transition: background 0.05s, color 0.05s;
 }
-[data-theme="dark"] .w98-nav-item { color: var(--ink); }
 
 .w98-nav-item:hover,
 .w98-nav-item.active {
@@ -302,135 +245,113 @@ body {
   background: none;
   border: none;
   cursor: pointer;
-  color: #000;
+  color: var(--chrome-ink);
   transition: background 0.05s, color 0.05s;
 }
-[data-theme="dark"] .w98-menu-btn { color: var(--ink); }
 .w98-menu-btn:hover { background: var(--c2); color: var(--on-c2); }
 .w98-menu-btn.coin-burst {
   animation: coin-pop 0.7s ease-out forwards;
-  background: #fbbf24;
-  color: #000;
+  background: var(--status-gold);
+  color: var(--bg);
 }
 
 /* System tray clock */
 .w98-tray {
-  background: #c0c0c0;
-  box-shadow:
-    inset -1px -1px #fff,
-    inset  1px  1px #808080;
+  background: var(--chrome-bg);
+  box-shadow: var(--chrome-bevel-inset);
   padding: 2px 6px;
   display: flex;
   align-items: center;
 }
-[data-theme="dark"] .w98-tray {
-  background: #1a1a2e;
-  box-shadow: inset -1px -1px #222, inset 1px 1px #000;
-}
 .w98-tray-time {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  color: #000;
+  color: var(--chrome-ink);
   letter-spacing: 0.05em;
 }
-[data-theme="dark"] .w98-tray-time { color: var(--ink); }
 
 /* Mobile hamburger */
 .w98-hamburger {
   display: none;
-  background: #c0c0c0;
+  background: var(--ctrl-bg);
   border: none;
-  box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset  1px  1px #fff,
-    inset -2px -2px #808080,
-    inset  2px  2px #dfdfdf;
+  box-shadow: var(--chrome-bevel-ctrl);
   padding: 3px 7px;
   cursor: pointer;
   font-size: 0.8rem;
-  color: #000;
+  color: var(--ctrl-ink);
 }
-[data-theme="dark"] .w98-hamburger { background: #1a1a2e; color: var(--ink); }
 
-/* ── Win98 Error Dialog ── */
+/* ── Win98 Dialog ── */
 .w98-dialog-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.48);
   z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0.75rem;
 }
 .w98-dialog {
-  --bg: #f5f0e8;
-  --card-bg: #faf7f2;
-  --ink: #1a1612;
-  --muted: #3f3a32;
-  --border: #808080;
-  --shadow: #555555;
-  --c1: var(--c1-light);
-  --c2: var(--c2-light);
-  --on-c1: #ffffff;
-  --on-c2: #ffffff;
-  background: #c0c0c0;
-  color: var(--ink);
-  box-shadow:
-    inset -2px -2px #0a0a0a,
-    inset  2px  2px #fff,
-    inset -4px -4px #808080,
-    inset  4px  4px #dfdfdf,
-    8px 8px 0 rgba(0,0,0,0.5);
+  background: var(--dialog-bg);
+  color: var(--dialog-ink);
+  box-shadow: var(--chrome-bevel-outer), 8px 8px 0 rgba(0,0,0,0.45);
+  border-radius: var(--radius-sm);
   min-width: min(340px, 92vw);
-  max-width: min(440px, 94vw);
+  max-width: min(460px, 94vw);
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .w98-dialog-titlebar {
-  background: linear-gradient(to right, var(--c1), var(--c2));
+  background: linear-gradient(to right, var(--titlebar-start), var(--titlebar-end));
   padding: 3px 4px 3px 6px;
   display: flex;
   align-items: center;
   gap: 5px;
   height: 26px;
-  color: var(--on-c1);
+  color: var(--on-titlebar);
+  flex-shrink: 0;
 }
 .w98-dialog-icon { font-size: 12px; }
 .w98-dialog-title {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  color: var(--on-c1);
+  color: var(--on-titlebar);
   flex: 1;
 }
 .w98-close-sm {
   width: 20px; height: 18px;
-  background: #c0c0c0;
+  background: var(--ctrl-bg);
   border: none;
-  box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset  1px  1px #fff,
-    inset -2px -2px #808080,
-    inset  2px  2px #dfdfdf;
+  box-shadow: var(--chrome-bevel-ctrl);
   font-size: 10px;
   font-weight: bold;
-  color: #000;
+  color: var(--ctrl-ink);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.w98-close-sm:hover { background: var(--ctrl-hover); }
 .w98-dialog-body {
   display: flex;
   align-items: flex-start;
   gap: 1rem;
   padding: 1rem 1.25rem;
   margin: 8px 8px 0;
-  background: #f5f0e8;
-  box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff;
+  background: var(--dialog-body-bg);
+  color: var(--dialog-ink);
+  box-shadow: var(--chrome-bevel-inset);
+  overflow-y: auto;
 }
 .w98-dialog-big-icon { font-size: 2.5rem; flex-shrink: 0; }
 .w98-dialog-text {
   font-family: 'MS Sans Serif', Tahoma, var(--body), sans-serif;
   font-size: 0.88rem;
-  color: #111;
+  color: var(--dialog-ink);
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -438,38 +359,32 @@ body {
 .w98-dialog-text p { margin: 0; }
 .w98-dialog-sub {
   font-family: var(--body);
-  font-size: 0.8rem !important;
-  color: #262626;
-  margin-top: 0.4rem !important;
+  font-size: 0.8rem;
+  color: var(--dialog-muted);
+  margin-top: 0.4rem;
 }
 .w98-dialog-footer {
   padding: 0.75rem 1.25rem 1rem;
   display: flex;
   justify-content: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 .w98-btn-ok {
   font-family: var(--pixel);
   font-size: 0.69rem;
   padding: 6px 24px;
-  background: #c0c0c0;
+  background: var(--ctrl-bg);
   border: none;
-  box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset  1px  1px #fff,
-    inset -2px -2px #808080,
-    inset  2px  2px #dfdfdf;
+  box-shadow: var(--chrome-bevel-ctrl);
   cursor: pointer;
-  color: #000;
+  color: var(--ctrl-ink);
   letter-spacing: 0.05em;
 }
 .w98-btn-ok:active {
-  box-shadow:
-    inset  1px  1px #0a0a0a,
-    inset -1px -1px #fff,
-    inset  2px  2px #808080,
-    inset -2px -2px #dfdfdf;
+  box-shadow: var(--chrome-bevel-ctrl-active);
 }
-.w98-btn-ok:hover { background: #d4d4d4; }
+.w98-btn-ok:hover { background: var(--ctrl-hover); }
 
 /* Legacy cursor blink (still used in logo) */
 .cursor {
@@ -530,7 +445,7 @@ section {
   max-width: 100%;
 }
 
-/* Horizon reveal — ground gradient that rises from bottom as you scroll */
+/* Horizon reveal — driven by tokens.css Layer 3 */
 .hero-horizon {
   position: absolute;
   bottom: 0; left: 0; right: 0;
@@ -540,27 +455,9 @@ section {
   opacity: 0;
   will-change: opacity, transform;
   background: linear-gradient(to top,
-    rgba(28, 45, 22, 0.82) 0%,
-    rgba(38, 60, 28, 0.45) 30%,
-    rgba(50, 75, 35, 0.15) 60%,
-    transparent 100%);
-}
-/* Warmer horizon tones for dawn/sunset/evening */
-.hero-horizon[data-sky="dawn"],
-.hero-horizon[data-sky="sunset"] {
-  background: linear-gradient(to top,
-    rgba(60, 35, 18, 0.80) 0%,
-    rgba(80, 48, 22, 0.40) 30%,
-    rgba(90, 55, 25, 0.12) 60%,
-    transparent 100%);
-}
-.hero-horizon[data-sky="night"],
-.hero-horizon[data-sky="evening"],
-.hero-horizon[data-sky="storm"] {
-  background: linear-gradient(to top,
-    rgba(10, 14, 28, 0.88) 0%,
-    rgba(15, 20, 40, 0.45) 30%,
-    rgba(20, 28, 50, 0.12) 60%,
+    var(--hero-horizon-2) 0%,
+    var(--hero-horizon-1) 36%,
+    var(--hero-horizon-0) 68%,
     transparent 100%);
 }
 
@@ -568,72 +465,55 @@ section {
 .post-hero-content {
   position: relative;
   z-index: 10;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--texture-image);
+  background-size: var(--texture-size);
   overflow-x: clip;
 }
-
-/* Dawn / sunset / evening: warm or twilight skies that wash out muted text.
-   Force bright white + multi-layer dark halo so every glyph stays readable
-   regardless of which PNG variant is showing through. */
-#hero[data-sky="sunset"]  .hero-eyebrow,
-#hero[data-sky="sunset"]  .hero-name,
-#hero[data-sky="sunset"]  .hero-role,
-#hero[data-sky="sunset"]  .hero-bio,
-#hero[data-sky="dawn"]    .hero-eyebrow,
-#hero[data-sky="dawn"]    .hero-name,
-#hero[data-sky="dawn"]    .hero-role,
-#hero[data-sky="dawn"]    .hero-bio,
-#hero[data-sky="evening"] .hero-eyebrow,
-#hero[data-sky="evening"] .hero-name,
-#hero[data-sky="evening"] .hero-role,
-#hero[data-sky="evening"] .hero-bio {
-  color: #ffffff !important;
-  text-shadow:
-    0 0 2px  rgba(0, 0, 0, 0.95),
-    0 0 6px  rgba(0, 0, 0, 0.85),
-    0 0 14px rgba(0, 0, 0, 0.55),
-    0 1px 2px rgba(0, 0, 0, 0.90),
-     1px  1px 0 rgba(0, 0, 0, 0.55),
-    -1px -1px 0 rgba(0, 0, 0, 0.55);
+/* Dim drafting/LCD texture separately via pseudo-element when active */
+html[data-fx-texture="on"][data-skin="blueprint"] .post-hero-content,
+html[data-fx-texture="on"][data-skin="crt"] .post-hero-content,
+html[data-fx-texture="on"][data-skin="dmg"] .post-hero-content {
+  background-image: none;
+}
+.post-hero-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--texture-image);
+  background-size: var(--texture-size);
+  opacity: var(--texture-opacity);
+  pointer-events: none;
+  z-index: 0;
+}
+.post-hero-content > * {
+  position: relative;
+  z-index: 1;
 }
 
-/* Night/storm — also force white over the dark blue sky for role + bio */
-#hero[data-sky="night"] .hero-role,
-#hero[data-sky="night"] .hero-bio,
-#hero[data-sky="storm"] .hero-role,
-#hero[data-sky="storm"] .hero-bio {
-  color: rgba(255, 255, 255, 0.94) !important;
-  text-shadow:
-    0 0 2px rgba(0, 0, 0, 0.85),
-    0 0 6px rgba(0, 0, 0, 0.65),
-    0 1px 2px rgba(0, 0, 0, 0.80);
+/* Hero atmospheric scrim & token-driven readability (zero !important) */
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hero-scrim);
+  pointer-events: none;
+  z-index: 3;
 }
-
-/* Day/afternoon — boost readability over bright blue/white clouds */
-#hero[data-sky="day"] .hero-eyebrow,
-#hero[data-sky="afternoon"] .hero-eyebrow {
-  color: #064e3b !important;
-  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 255, 255, 0.75);
+#hero .hero-eyebrow {
+  color: var(--hero-eyebrow);
+  text-shadow: var(--hero-halo);
 }
-#hero[data-sky="day"] .hero-role,
-#hero[data-sky="day"] .hero-bio,
-#hero[data-sky="afternoon"] .hero-role,
-#hero[data-sky="afternoon"] .hero-bio {
-  color: #0f172a !important;
-  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.88), 0 0 8px rgba(255, 255, 255, 0.65);
+#hero .hero-name,
+#hero .hero-role,
+#hero .hero-bio {
+  color: var(--hero-ink);
+  text-shadow: var(--hero-halo);
 }
-#hero[data-sky="day"] .btn-outline,
-#hero[data-sky="afternoon"] .btn-outline {
-  background: rgba(255, 255, 255, 0.78);
-  color: #0f172a;
-}
-#hero[data-sky="sunset"] .btn-outline,
-#hero[data-sky="dawn"] .btn-outline,
-#hero[data-sky="evening"] .btn-outline,
-#hero[data-sky="night"] .btn-outline,
-#hero[data-sky="storm"] .btn-outline {
-  background: rgba(10, 14, 24, 0.62);
-  color: #ffffff;
+#hero .btn-outline {
+  background: var(--hero-outline-bg);
+  color: var(--hero-outline-ink);
+  border-color: var(--hero-outline-ink);
 }
 
 /* Crossfading sky PNG stack */
@@ -650,7 +530,8 @@ section {
   background-size: cover;
   background-position: center top;
   image-rendering: pixelated;
-  transition: opacity 2s ease-in-out;
+  filter: var(--scene-filter);
+  transition: opacity 2s ease-in-out, filter 0.3s ease;
 }
 
 /* ── Parallax cloud layers ── */
@@ -660,6 +541,7 @@ section {
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
+  filter: var(--scene-filter);
 }
 .hpc-layer {
   position: absolute;
@@ -1247,6 +1129,13 @@ footer {
   width: 100%;
   height: 580px;
   overflow: hidden;
+  background: var(--footer-sky-gradient);
+}
+.fl-scene-layers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: var(--scene-filter);
 }
 
 .landscape-canvas {
@@ -1289,13 +1178,9 @@ footer {
   width: auto;
   image-rendering: pixelated;
   transform-origin: bottom center;
-  opacity: 0.55;
-  filter: brightness(0.55) saturate(0.4);
-}
-/* Night mode: moonlit silhouette — brighter so they're actually visible */
-[data-theme="dark"] .fl-bg-tree {
   opacity: 0.6;
-  filter: brightness(1.1) saturate(0.3) hue-rotate(190deg) contrast(0.85);
+  filter: var(--footer-bg-tree-filter);
+  transition: filter 0.35s ease;
 }
 
 /* ── Foreground trees — main scene anchors ── */
@@ -1307,6 +1192,8 @@ footer {
   image-rendering: pixelated;
   transform-origin: bottom center;
   z-index: 5;
+  filter: var(--footer-tree-filter);
+  transition: filter 0.35s ease;
 }
 .fl-tree-fore-l { left: 0; }
 /* Right tree: position with right:0 and flip via scaleX(-1) anchored to the right edge */
@@ -1315,11 +1202,6 @@ footer {
   left: auto;
   transform: scaleX(-1);
   transform-origin: 100% 100%;   /* right-bottom corner of the element = right edge of container */
-}
-
-/* Night: moonlit foreground trees — keep colour but dim slightly */
-[data-theme="dark"] .fl-tree-fore {
-  filter: brightness(0.75) saturate(0.65) hue-rotate(180deg);
 }
 
 /* ── Ground sprites row ── */
@@ -1455,12 +1337,12 @@ footer {
   max-width: min(94vw, 860px);
 }
 
-/* ── Cards on the island (default light; dark under [data-theme="dark"] / .dark) ── */
+/* ── Cards on the island (tokenized across all skins & modes) ── */
 .island-card {
-  background: rgba(255, 255, 255, 0.92);
-  border: 2px solid var(--c1);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--c1) 45%, transparent),
-              inset 0 1px 0 rgba(255,255,255,0.2);
+  background: color-mix(in srgb, var(--card-bg) 94%, transparent);
+  border: var(--border-w) solid var(--c1);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c1) 40%, transparent);
   padding: 0.9rem 1.4rem;
   min-width: 0;
   text-align: center;
@@ -1477,14 +1359,7 @@ footer {
 a.island-card { cursor: pointer; }
 a.island-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--c1) 65%, transparent),
-              inset 0 1px 0 rgba(255,255,255,0.1);
-}
-
-[data-theme="dark"] .island-card,
-.island-card.dark {
-  background: rgba(12, 16, 26, 0.9);
-  color: var(--ink);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--c1) 60%, transparent);
 }
 
 .card-icon {
@@ -1518,12 +1393,9 @@ a.island-card:hover {
   right: 18%;
   width: 72px; height: 72px;
   image-rendering: pixelated;
-  opacity: 0.55;
-  filter: brightness(0.6) saturate(0.5);
-}
-[data-theme="dark"] .fl-shrine {
-  opacity: 0.75;
-  filter: brightness(0.9) saturate(0.7) hue-rotate(190deg);
+  opacity: 0.72;
+  filter: var(--footer-shrine-filter);
+  transition: filter 0.35s ease;
 }
 
 /* ── Night candles flanking shrine ── */
@@ -1550,11 +1422,10 @@ a.island-card:hover {
   height: 80px !important;
   width: auto !important;
   image-rendering: pixelated;
-  opacity: 0.7;
+  opacity: 0.72;
   animation: none;
-}
-[data-theme="dark"] .fl-tree-mid {
-  filter: brightness(0.8) saturate(0.4) hue-rotate(185deg);
+  filter: var(--footer-tree-filter);
+  transition: filter 0.35s ease;
 }
 
 /* ── Coffee easter egg ── */
@@ -1827,7 +1698,7 @@ a.island-card:hover {
 .boot-screen {
   position: absolute;
   inset: 0;
-  background: #050a05;
+  background: var(--bg);
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
@@ -1867,15 +1738,15 @@ a.island-card:hover {
   font-family: var(--pixel);
   font-size: 0.69rem;
   line-height: 2.1;
-  color: #a3cca3;
+  color: var(--ink);
   display: block;
   text-shadow: 0 0 6px currentColor;
 }
 .boot-line.c1    { color: var(--c1);  text-shadow: 0 0 8px var(--c1); }
 .boot-line.c2    { color: var(--c2);  text-shadow: 0 0 8px var(--c2); }
-.boot-line.ok    { color: #4ade80;    text-shadow: 0 0 6px #4ade80; }
-.boot-line.muted { color: #8fb38f;    text-shadow: none; }
-.boot-line.err   { color: #f87171;    text-shadow: 0 0 6px #f87171; }
+.boot-line.ok    { color: var(--status-ok); text-shadow: 0 0 6px var(--status-ok); }
+.boot-line.muted { color: var(--muted); text-shadow: none; }
+.boot-line.err   { color: var(--status-err); text-shadow: 0 0 6px var(--status-err); }
 .boot-line.blink { color: var(--c1);  text-shadow: 0 0 8px var(--c1); animation: blink 0.9s step-end infinite; }
 
 /* ── ACHIEVEMENT TOASTS ── */
@@ -1947,7 +1818,7 @@ a.island-card:hover {
   width: 520px;
   max-width: calc(100vw - 3rem);
   height: 350px;
-  background: #080808;
+  background: var(--bg);
   border: 2px solid var(--c1);
   box-shadow: 6px 6px 0 0 var(--c1);
   display: flex;
@@ -1987,7 +1858,7 @@ a.island-card:hover {
   overflow-y: auto;
   padding: 0.75rem 1rem;
   scrollbar-width: thin;
-  scrollbar-color: var(--c1) #111;
+  scrollbar-color: var(--c1) var(--surface-recessed);
 }
 .terminal-output::-webkit-scrollbar { width: 4px; }
 .terminal-output::-webkit-scrollbar-thumb { background: var(--c1); }
@@ -1995,21 +1866,21 @@ a.island-card:hover {
   font-family: 'Courier New', ui-monospace, monospace;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #e5e7eb;
+  color: var(--ink);
   display: block;
   white-space: pre-wrap;
 }
 .terminal-line.cmd   { color: var(--c1); }
 .terminal-line.c1    { color: var(--c1); }
 .terminal-line.c2    { color: var(--c2); }
-.terminal-line.ok    { color: #4ade80; }
-.terminal-line.err   { color: #f87171; }
-.terminal-line.muted { color: #9ca3af; }
+.terminal-line.ok    { color: var(--status-ok); }
+.terminal-line.err   { color: var(--status-err); }
+.terminal-line.muted { color: var(--muted); }
 .terminal-input-row {
   display: flex;
   align-items: center;
   padding: 6px 1rem;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--border);
   gap: 0.5rem;
   flex-shrink: 0;
 }
@@ -2025,10 +1896,10 @@ a.island-card:hover {
   border: none;
   font-family: 'Courier New', ui-monospace, monospace;
   font-size: 16px;
-  color: #fff;
+  color: var(--ink);
   caret-color: var(--c1);
 }
-.terminal-input::placeholder { color: #9ca3af; }
+.terminal-input::placeholder { color: var(--muted); }
 
 /* ══════════════════════════════════════════════════════
    NEW FEATURES
@@ -2060,14 +1931,10 @@ a.island-card:hover {
 }
 .avail-dot {
   width: 8px; height: 8px;
-  background: #15803d;
+  background: var(--status-ok-on-chrome);
   border-radius: 50%;
   animation: dot-pulse 1.8s ease-in-out infinite;
-  box-shadow: 0 0 6px #15803d;
-}
-[data-theme="dark"] .avail-dot {
-  background: #4ade80;
-  box-shadow: 0 0 6px #4ade80;
+  box-shadow: 0 0 6px var(--status-ok-on-chrome);
 }
 @keyframes dot-pulse {
   0%,100% { opacity: 1; transform: scale(1); }
@@ -2076,11 +1943,8 @@ a.island-card:hover {
 .avail-label {
   font-family: var(--pixel);
   font-size: 0.72rem;
-  color: #14532d;
+  color: var(--status-ok-on-chrome);
   letter-spacing: 0.08em;
-}
-[data-theme="dark"] .avail-label {
-  color: #4ade80;
 }
 
 /* ── Resume download button ── */
@@ -2350,7 +2214,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 }
 .snake-modal {
   position: relative;
-  background: #050c10;
+  background: var(--bg);
   border: 3px solid var(--c1);
   box-shadow: 0 0 40px color-mix(in srgb, var(--c1) 40%, transparent);
   padding: 0;
@@ -2379,12 +2243,12 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .snake-close {
   background: none;
   border: none;
-  color: #9ec0d8;
+  color: var(--muted);
   font-family: var(--pixel);
   font-size: 0.72rem;
   cursor: pointer;
 }
-.snake-close:hover { color: #f87171; }
+.snake-close:hover { color: var(--status-err); }
 .snake-canvas { display: block; touch-action: none; max-width: 100%; height: auto; }
 .snake-overlay-msg {
   position: absolute;
@@ -2553,8 +2417,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   box-shadow: 2px 2px 0 0 var(--c2);
   transition: transform 0.15s;
 }
-.coin-star { color: #b45309; font-size: 0.85rem; }
-[data-theme="dark"] .coin-star { color: #facc15; }
+.coin-star { color: var(--status-gold); font-size: 0.85rem; }
 .coin-count { font-size: 0.72rem; color: var(--ink); }
 .coin-label { color: var(--muted); }
 @keyframes coin-bump-anim {
@@ -2684,7 +2547,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
    QUIZ GAME MODAL
    ══════════════════════════════════════════════ */
 .quiz-modal {
-  background: #050c10;
+  background: var(--bg);
   border: 2px solid var(--c1);
   width: min(560px, 95vw);
   max-height: 90vh;
@@ -2703,7 +2566,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 }
 .quiz-progress {
   height: 4px;
-  background: #1a2a30;
+  background: var(--surface-panel-hover);
 }
 .quiz-progress-fill {
   height: 100%;
@@ -2726,9 +2589,9 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: #0a1520;
-  border: 1px solid #264257;
-  color: #e8f1f8;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--ink);
   font-family: var(--body);
   font-size: 0.9rem;
   font-weight: 500;
@@ -2737,9 +2600,9 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
-.quiz-opt:hover { border-color: var(--c1); background: #0d1e2e; }
-.quiz-opt.correct { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 15%, #050c10); color: var(--c2); }
-.quiz-opt.wrong   { border-color: #f87171; background: color-mix(in srgb, #f87171 15%, #050c10); color: #f87171; }
+.quiz-opt:hover { border-color: var(--c1); background: var(--surface-panel-hover); }
+.quiz-opt.correct { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 15%, var(--bg)); color: var(--c2); }
+.quiz-opt.wrong   { border-color: var(--status-err); background: color-mix(in srgb, var(--status-err) 15%, var(--bg)); color: var(--status-err); }
 .quiz-opt-letter {
   font-family: var(--pixel);
   font-size: 0.69rem;
@@ -2761,19 +2624,19 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .quiz-result-score {
   font-family: var(--pixel);
   font-size: 0.72rem;
-  color: #e8f1f8;
+  color: var(--ink);
 }
 .quiz-coins-earned {
   font-family: var(--pixel);
   font-size: 0.72rem;
-  color: #facc15;
+  color: var(--status-gold);
 }
 
 /* ══════════════════════════════════════════════
    RPG BATTLE MODAL
    ══════════════════════════════════════════════ */
 .rpg-modal {
-  background: #050c10;
+  background: var(--bg);
   border: 2px solid var(--c1);
   width: min(620px, 95vw);
   max-height: 92vh;
@@ -2790,19 +2653,19 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   gap: 0.75rem;
 }
 .rpg-combatant {
-  background: #0a1520;
-  border: 1px solid #264257;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
-.rpg-enemy { border-color: #f87171; }
+.rpg-enemy { border-color: var(--status-err); }
 .rpg-player { border-color: var(--c2); }
 .rpg-name {
   font-family: var(--pixel);
   font-size: 0.7rem;
-  color: #e8f1f8;
+  color: var(--ink);
   letter-spacing: 0.06em;
 }
 .rpg-hp-row {
@@ -2813,13 +2676,13 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .rpg-hp-label {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  color: #9ec0d8;
+  color: var(--muted);
   min-width: 2.2rem;
 }
 .rpg-bar-track {
   flex: 1;
   height: 10px;
-  background: #1a2a30;
+  background: var(--surface-panel-hover);
   overflow: hidden;
 }
 .rpg-bar-fill {
@@ -2827,12 +2690,12 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   background: var(--c1);
   transition: width 0.4s ease;
 }
-.rpg-enemy-fill { background: #f87171; }
+.rpg-enemy-fill { background: var(--status-err); }
 .rpg-player-fill { background: var(--c2); }
 .rpg-hp-val {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  color: #9ec0d8;
+  color: var(--muted);
   min-width: 5.5rem;
   text-align: right;
 }
@@ -2842,9 +2705,9 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   gap: 0.5rem;
 }
 .rpg-skill-btn {
-  background: #0a1520;
-  border: 1px solid #264257;
-  color: #e8f1f8;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--ink);
   font-family: var(--body);
   font-size: 0.82rem;
   font-weight: 600;
@@ -2856,7 +2719,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   transition: border-color 0.15s, background 0.15s;
   text-align: left;
 }
-.rpg-skill-btn:hover:not(.disabled) { border-color: var(--c1); background: #0d1e2e; }
+.rpg-skill-btn:hover:not(.disabled) { border-color: var(--c1); background: var(--surface-panel-hover); }
 .rpg-skill-btn.disabled { opacity: 0.45; cursor: not-allowed; }
 .rpg-skill-mp {
   color: var(--c1);
@@ -2865,8 +2728,8 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .rpg-end {
   padding: 1.25rem;
   text-align: center;
-  background: #0a1520;
-  border: 1px solid #264257;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
 }
 .rpg-end-title {
   font-family: var(--pixel);
@@ -2874,16 +2737,16 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   color: var(--c2);
   margin-bottom: 0.5rem;
 }
-.rpg-end-title.rpg-lose { color: #f87171; }
+.rpg-end-title.rpg-lose { color: var(--status-err); }
 .rpg-end-coins {
   font-family: var(--pixel);
   font-size: 0.72rem;
-  color: #facc15;
+  color: var(--status-gold);
   margin-bottom: 0.75rem;
 }
 .rpg-log {
-  background: #020a10;
-  border: 1px solid #162c3e;
+  background: var(--surface-recessed);
+  border: 1px solid var(--border);
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -2894,10 +2757,10 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .rpg-log-line {
   font-family: var(--body);
   font-size: 0.82rem;
-  color: #9ec0d8;
+  color: var(--muted);
   line-height: 1.5;
 }
-.rpg-log-line:first-child { color: #e8f1f8; font-weight: 600; }
+.rpg-log-line:first-child { color: var(--ink); font-weight: 600; }
 
 /* ── RPG SHOP ──────────────────────────────── */
 .rpg-shop {
@@ -2913,7 +2776,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   font-family: var(--pixel);
   font-size: 0.72rem;
   color: var(--c1);
-  border-bottom: 1px solid #264257;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 0.4rem;
 }
 .rpg-shop-enemy {
@@ -2944,22 +2807,22 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #0a1520;
-  border: 1px solid #264257;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0.35rem 0.6rem;
   transition: border-color 0.15s;
 }
 .rpg-shop-item:not(.dimmed):hover { border-color: var(--c1); }
-.rpg-shop-item.dimmed { border-color: #192b3a; background: #07111b; }
-.rpg-shop-item.dimmed .rpg-shop-name { color: #b8d0e0; }
-.rpg-shop-item.dimmed .rpg-shop-desc { color: #9ec0d8; }
+.rpg-shop-item.dimmed { border-color: var(--border); background: var(--surface-recessed); }
+.rpg-shop-item.dimmed .rpg-shop-name { color: var(--ink); opacity: 0.82; }
+.rpg-shop-item.dimmed .rpg-shop-desc { color: var(--muted); }
 .rpg-shop-icon { font-size: 1rem; flex-shrink: 0; }
 .rpg-shop-info { flex: 1; min-width: 0; }
 .rpg-shop-name {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  color: #e8f1f8;
+  color: var(--ink);
   letter-spacing: 0.04em;
 }
 .rpg-shop-desc {
@@ -2978,12 +2841,12 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .rpg-shop-cost {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  color: #facc15;
+  color: var(--status-gold);
 }
 .rpg-shop-btn {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  background: #0d1e2e;
+  background: var(--surface-panel-hover);
   border: 1px solid var(--c1);
   color: var(--c1);
   padding: 0.3rem 0.55rem;
@@ -2992,8 +2855,8 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   letter-spacing: 0.05em;
   transition: background 0.15s;
 }
-.rpg-shop-btn:hover:not(:disabled) { background: #132d40; }
-.rpg-shop-btn:disabled { opacity: 1; cursor: not-allowed; background: #112232; border-color: #3a556a; color: #9ec0d8; }
+.rpg-shop-btn:hover:not(:disabled) { background: var(--c1); color: var(--on-c1); }
+.rpg-shop-btn:disabled { opacity: 1; cursor: not-allowed; background: var(--surface-recessed); border-color: var(--border); color: var(--muted); }
 .rpg-shop-owned {
   font-family: var(--pixel);
   font-size: 0.69rem;
@@ -3004,9 +2867,9 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 .rpg-bag-btn {
   font-family: var(--pixel);
   font-size: 0.69rem;
-  background: #0a1520;
-  border: 1px solid #264257;
-  color: #e8f1f8;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--ink);
   padding: 0.4rem 0.6rem;
   cursor: pointer;
   border-radius: 4px;
@@ -3283,11 +3146,52 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
 
 /* ── Code Typer ── */
 .ctyper-modal { width: min(540px, 96vw); }
-.ctyper-body  { padding: 1rem; background: #0d1117; display: flex; flex-direction: column; gap: 0.75rem; }
+.ctyper-body  { padding: 1rem; background: var(--bg); display: flex; flex-direction: column; gap: 0.75rem; }
 .ctyper-lang  { font-family: var(--pixel); font-size: 0.69rem; color: var(--c2); letter-spacing: 0.15em; }
-.ctyper-code  { font-family: 'Courier New', ui-monospace, monospace; font-size: 0.92rem; line-height: 1.6; white-space: pre; overflow-x: auto; background: #161b22; padding: 0.75rem; border: 1px solid #30363d; min-height: 80px; }
-.ctyper-input { font-family: 'Courier New', ui-monospace, monospace; font-size: 16px; background: #161b22; color: #e6edf3; border: 1px solid var(--c1); padding: 0.5rem; resize: none; width: 100%; box-sizing: border-box; }
+.ctyper-code  { font-family: 'Courier New', ui-monospace, monospace; font-size: 0.92rem; line-height: 1.6; white-space: pre; overflow-x: auto; background: var(--card-bg); padding: 0.75rem; border: 1px solid var(--border); min-height: 80px; }
+.ctyper-input { font-family: 'Courier New', ui-monospace, monospace; font-size: 16px; background: var(--card-bg); color: var(--ink); border: 1px solid var(--c1); padding: 0.5rem; resize: none; width: 100%; box-sizing: border-box; }
 .ctyper-result { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; font-family: var(--pixel); font-size: 0.72rem; color: var(--c1); }
+
+/* ── Global CRT Scanlines Overlay (outside html/body filter scope so position:fixed never breaks) ── */
+.fx-crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9500;
+  opacity: var(--fx-scanline-opacity);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.55) 2px,
+    rgba(0, 0, 0, 0.55) 4px
+  );
+  transition: opacity 0.2s ease;
+}
+
+/* ── Recruiter Clean Focus Mode (?clean=1) ── */
+html[data-mode="clean"] .coin-display,
+html[data-mode="clean"] .hire-xp-bar,
+html[data-mode="clean"] .game-launcher-stack,
+html[data-mode="clean"] .terminal-toggle,
+html[data-mode="clean"] .terminal-widget,
+html[data-mode="clean"] .scroll-walker,
+html[data-mode="clean"] .cursor-trail,
+html[data-mode="clean"] .cursor-sparkle,
+html[data-mode="clean"] .fx-crt-overlay {
+  display: none !important;
+}
+.w98-clean-exit {
+  font-family: var(--pixel);
+  font-size: 0.69rem;
+  padding: 3px 8px;
+  background: var(--c1);
+  color: var(--on-c1);
+  border: 1px solid var(--chrome-sep-lo);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.w98-clean-exit:hover { background: var(--c2); color: var(--on-c2); }
 
 /* ── Leaderboard ── */
 .lb-table { width: 100%; border-collapse: collapse; font-family: var(--pixel); font-size: 0.69rem; }
@@ -3317,7 +3221,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   white-space: nowrap;
 }
 .shop-buy-btn:disabled {
-  background: #524c44; color: #ffffff; cursor: not-allowed; opacity: 1;
+  background: var(--btn-disabled-bg); color: var(--btn-disabled-ink); cursor: not-allowed; opacity: 1;
 }
 .shop-owned {
   font-family: var(--pixel); font-size: 0.69rem;
@@ -3349,12 +3253,11 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
     flex-direction: column;
     position: absolute;
     top: 100%; left: 0; right: 0;
-    background: #c0c0c0;
-    border-bottom: 2px solid #808080;
+    background: var(--chrome-bg);
+    border-bottom: 2px solid var(--chrome-sep-lo);
     padding: 0.5rem 0;
     z-index: 99;
   }
-  [data-theme="dark"] .w98-nav-links { background: #1a1a2e; }
   .w98-nav-links.open { display: flex; }
   .w98-nav-item { padding: 0.75rem 1rem; font-size: 0.75rem; }
   .w98-hamburger {
@@ -3504,6 +3407,7 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   .achievement-toast { animation: none !important; }
   .hero-butterfly-gif,
   .hero-parallax-clouds,
+  .fx-crt-overlay,
   .scroll-walker { display: none !important; }
 }
 
@@ -3537,8 +3441,12 @@ html.konami .post-hero-content { animation: rainbow-hue 1.5s linear infinite !im
   .wab-splat,
   .snake-overlay,
   .w98-dialog-backdrop,
+  .fx-crt-overlay,
+  .skin-preview-bar,
   .theme-flash { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
+  .post-hero-content { background: #fff !important; }
+  .post-hero-content::before { display: none !important; }
   .hero-scroll-space { height: auto !important; }
   #hero { position: static !important; min-height: auto !important; padding: 1rem 0 !important; }
   .section-reveal { opacity: 1 !important; transform: none !important; }

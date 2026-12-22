@@ -18,9 +18,11 @@ import PlayerStats from './components/PlayerStats'
 import CoinDisplay from './components/CoinDisplay'
 import HireMeXP from './components/HireMeXP'
 import ErrorBoundary from './components/ErrorBoundary'
+import SkinPreviewBar from './components/SkinPreviewBar'
 import { useTheme } from './theme/ThemeContext'
 import { useKonami } from './hooks/useKonami'
 import { addCoins } from './utils/coins'
+import { startAmbient, stopAmbient } from './utils/sound'
 import { storageGet, storageSet, sessionGet, sessionSet } from './utils/storage'
 
 const WhackABug = lazy(() => import('./components/WhackABug'))
@@ -34,6 +36,7 @@ const RpgGame = lazy(() => import('./components/RpgGame'))
 const CodeTyper = lazy(() => import('./components/CodeTyper'))
 const Leaderboard = lazy(() => import('./components/Leaderboard'))
 const CoinShop    = lazy(() => import('./components/CoinShop'))
+const DisplayProperties = lazy(() => import('./components/DisplayProperties'))
 
 export default function App() {
   const { cleanMode, transitioning } = useTheme()
@@ -51,8 +54,32 @@ export default function App() {
   const [guestOpen, setGuestOpen] = useState(false)
   const [scoresOpen, setScoresOpen] = useState(false)
   const [shopOpen, setShopOpen]       = useState(false)
+  const [displayTab, setDisplayTab]   = useState(null) // null | 'skin' | 'accent' | 'fx'
+  const [musicOn, setMusicOn]         = useState(false)
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [konamiOn, setKonamiOn]   = useState(false)
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) stopAmbient()
+      else if (musicOn) startAmbient()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      stopAmbient()
+    }
+  }, [musicOn])
+
+  const handleToggleMusic = useCallback(() => {
+    setMusicOn(prev => {
+      const next = !prev
+      if (next) startAmbient()
+      else stopAmbient()
+      storageSet('ambient-music', next ? 'on' : 'off')
+      return next
+    })
+  }, [])
 
   const handleBootDone = useCallback(() => {
     sessionSet('booted', 'true')
@@ -100,6 +127,7 @@ export default function App() {
       setTyperOpen(false)
       setScoresOpen(false)
       setShopOpen(false)
+      setDisplayTab(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -116,6 +144,7 @@ export default function App() {
     setTyperOpen(false)
     setScoresOpen(false)
     setShopOpen(false)
+    setDisplayTab(null)
     setWabActive(false)
   }, [])
 
@@ -131,7 +160,11 @@ export default function App() {
       <Cursor />
       <ScrollWalker />
 
-      <Nav onOpenDisplay={() => {}} />
+      <Nav
+        onOpenDisplay={(tab = 'skin') => setDisplayTab(tab)}
+        musicOn={musicOn}
+        onToggleMusic={handleToggleMusic}
+      />
 
       <main id="main-content">
         <Hero />
@@ -187,8 +220,18 @@ export default function App() {
           {typerOpen    && <CodeTyper     onClose={() => setTyperOpen(false)}    />}
           {scoresOpen   && <Leaderboard   onClose={() => setScoresOpen(false)}   />}
           {shopOpen     && <CoinShop      onClose={() => setShopOpen(false)}     />}
+          {displayTab   && (
+            <DisplayProperties
+              initialTab={displayTab}
+              musicOn={musicOn}
+              onToggleMusic={handleToggleMusic}
+              onClose={() => setDisplayTab(null)}
+            />
+          )}
         </Suspense>
       </ErrorBoundary>
+
+      <SkinPreviewBar />
 
       <HireMeXP />
 

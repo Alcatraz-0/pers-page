@@ -1,26 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
-import { getCoins, spendCoins, getUnlockedPalettes } from '../utils/coins'
-import { PALETTE_COLORS_LIGHT } from '../utils/paletteColors'
+import { useTheme } from '../theme/ThemeContext'
+import {
+  SKINS, LOCKED_SKIN_IDS,
+  PALETTES, LOCKED_PALETTE_IDS,
+  UPGRADES,
+} from '../theme/registry'
+import { getCoins, spendCoins } from '../utils/coins'
 import { playBlip, playSuccess } from '../utils/sound'
-import { storageGet, storageSet, storageSetJSON } from '../utils/storage'
-
-const LOCKED_PALETTES = ['synthwave', 'aurora', 'ember', 'neon', 'teal'].map(id => {
-  const [c1, c2] = PALETTE_COLORS_LIGHT[id]
-  return { id, label: id.toUpperCase(), c1, c2 }
-})
-
-const UPGRADES = [
-  { id: 'cursor-rainbow', label: 'RAINBOW CURSOR', cost: 100, desc: '2× sparkle effects' },
-  { id: 'guestbook-vip',  label: 'VIP BADGE',      cost: 25,  desc: '★VIP on guestbook posts' },
-]
+import { storageGet, storageSet } from '../utils/storage'
 
 export default function CoinShop({ onClose }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
 
+  const {
+    resolved,
+    unlockedSkins,
+    unlockedPalettes,
+    setSkin,
+    purchaseSkin,
+    purchasePalette,
+  } = useTheme()
+
   const [coins, setCoins] = useState(getCoins)
-  const [ownedPalettes, setOwnedPalettes] = useState(getUnlockedPalettes)
   const [ownedUpgrades, setOwnedUpgrades] = useState(() =>
     UPGRADES.filter(u => storageGet(u.id) === '1').map(u => u.id)
   )
@@ -31,20 +34,26 @@ export default function CoinShop({ onClose }) {
     return () => window.removeEventListener('coins-update', sync)
   }, [])
 
-  const buyPalette = (id) => {
-    if (ownedPalettes.includes(id)) return
-    const next = spendCoins(50)
-    if (next === null) {
+  const buySkin = (id) => {
+    const res = purchaseSkin(id)
+    if (res.ok) {
+      setCoins(res.balance)
+      playSuccess()
+    } else {
       setCoins(getCoins())
       playBlip(200)
-      return
     }
-    setCoins(next)
-    const updated = [...ownedPalettes, id]
-    storageSetJSON('unlocked-palettes', updated)
-    setOwnedPalettes(updated)
-    window.dispatchEvent(new Event('palette-unlocked'))
-    playSuccess()
+  }
+
+  const buyPalette = (id) => {
+    const res = purchasePalette(id)
+    if (res.ok) {
+      setCoins(res.balance)
+      playSuccess()
+    } else {
+      setCoins(getCoins())
+      playBlip(200)
+    }
   }
 
   const buyUpgrade = (upgrade) => {
@@ -82,15 +91,45 @@ export default function CoinShop({ onClose }) {
             ★ BALANCE: {coins} COINS
           </p>
 
-          <p className="shop-section-title">PALETTES</p>
-          {LOCKED_PALETTES.map(p => {
-            const owned = ownedPalettes.includes(p.id)
-            const canAfford = coins >= 50
+          <p className="shop-section-title">WORLD SKINS</p>
+          {LOCKED_SKIN_IDS.map(id => {
+            const s = SKINS[id]
+            const owned = unlockedSkins.includes(id)
+            const active = resolved.activeSkinId === id
             return (
-              <div key={p.id} className="shop-row">
+              <div key={id} className="shop-row">
                 <span
                   className="shop-swatch"
-                  style={{ background: `linear-gradient(135deg, ${p.c1} 50%, ${p.c2} 50%)` }}
+                  style={{ background: `linear-gradient(135deg, ${s.previewSwatches[0]} 50%, ${s.previewSwatches[1]} 50%)` }}
+                  aria-hidden="true"
+                />
+                <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.69rem', flex: 1 }}>{s.shortLabel}</span>
+                {owned ? (
+                  active
+                    ? <span className="shop-owned">✓ ACTIVE</span>
+                    : <button type="button" className="dp-btn" onClick={() => setSkin(id)}>EQUIP</button>
+                ) : (
+                  <button
+                    type="button"
+                    className="shop-buy-btn"
+                    disabled={coins < s.cost}
+                    onClick={() => buySkin(id)}
+                  >BUY {s.cost}★</button>
+                )}
+              </div>
+            )
+          })}
+
+          <p className="shop-section-title">PALETTES</p>
+          {LOCKED_PALETTE_IDS.map(id => {
+            const p = PALETTES[id]
+            const tone = p[resolved.effectiveMode]
+            const owned = unlockedPalettes.includes(id)
+            return (
+              <div key={id} className="shop-row">
+                <span
+                  className="shop-swatch"
+                  style={{ background: `linear-gradient(135deg, ${tone.c1} 50%, ${tone.c2} 50%)` }}
                   aria-hidden="true"
                 />
                 <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.69rem', flex: 1 }}>{p.label}</span>
@@ -99,9 +138,9 @@ export default function CoinShop({ onClose }) {
                   : <button
                       type="button"
                       className="shop-buy-btn"
-                      disabled={!canAfford}
-                      onClick={() => buyPalette(p.id)}
-                    >BUY 50★</button>
+                      disabled={coins < p.cost}
+                      onClick={() => buyPalette(id)}
+                    >BUY {p.cost}★</button>
                 }
               </div>
             )
@@ -110,7 +149,6 @@ export default function CoinShop({ onClose }) {
           <p className="shop-section-title">UPGRADES</p>
           {UPGRADES.map(u => {
             const owned = ownedUpgrades.includes(u.id)
-            const canAfford = coins >= u.cost
             return (
               <div key={u.id} className="shop-row">
                 <span style={{ fontFamily: 'var(--body)', fontSize: '0.82rem', fontWeight: 600, flex: 1 }}>
@@ -121,7 +159,7 @@ export default function CoinShop({ onClose }) {
                   : <button
                       type="button"
                       className="shop-buy-btn"
-                      disabled={!canAfford}
+                      disabled={coins < u.cost}
                       onClick={() => buyUpgrade(u)}
                     >BUY {u.cost}★</button>
                 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
+import { useCanvasTheme } from '../theme/ThemeContext'
 import { addCoins } from '../utils/coins'
 import { playEat, playSuccess, playGameOver, playBlip } from '../utils/sound'
 import { storageGetNumber, storageSet } from '../utils/storage'
@@ -8,18 +9,19 @@ const W = 400, H = 300, PW = 28, INV_COLS = 8, INV_ROWS = 4
 const SHIP_TOP = H - PW - 14   // 258
 const SHIP_BOT = H - PW + 4    // 276
 
-function drawBug(ctx, x, y, frame) {
-  ctx.fillStyle = '#ff6644'
+function drawBug(ctx, x, y, frame, bodyColor, eyeColor) {
+  ctx.fillStyle = bodyColor
   ctx.fillRect(x + 2, y + 2, 10, 8)
-  ctx.fillStyle = '#fff'
+  ctx.fillStyle = eyeColor
   ctx.fillRect(x + 3, y + 3, 2, 2); ctx.fillRect(x + 9, y + 3, 2, 2)
-  ctx.fillStyle = '#ff6644'
+  ctx.fillStyle = bodyColor
   if (frame % 2 === 0) { ctx.fillRect(x + 1, y, 2, 3); ctx.fillRect(x + 11, y, 2, 3) }
   else { ctx.fillRect(x, y + 1, 3, 2); ctx.fillRect(x + 11, y + 1, 3, 2) }
   ctx.fillRect(x, y + 7, 3, 2); ctx.fillRect(x + 4, y + 9, 6, 2); ctx.fillRect(x + 11, y + 7, 3, 2)
 }
 
 function GameCanvas({ onClose, onOver }) {
+  const { colorsRef } = useCanvasTheme()
   const canvasRef = useRef(null)
   const [ui, setUi] = useState({ lives: 3, score: 0 })
 
@@ -93,7 +95,8 @@ function GameCanvas({ onClose, onOver }) {
       last = ts
       const step = dt / 16.67
 
-      ctx.fillStyle = '#0a0a14'; ctx.fillRect(0, 0, W, H)
+      const c = colorsRef.current
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H)
 
       if (keys['ArrowLeft'])  playerX = Math.max(0, playerX - 3 * step)
       if (keys['ArrowRight']) playerX = Math.min(W - PW, playerX + 3 * step)
@@ -171,19 +174,19 @@ function GameCanvas({ onClose, onOver }) {
         return true
       })
 
-      inv.forEach(i => { if (i.alive) drawBug(ctx, i.x, i.y, invFrame) })
+      inv.forEach(i => { if (i.alive) drawBug(ctx, i.x, i.y, invFrame, c.invaderBug, c.ink) })
 
-      ctx.fillStyle = '#00ff88'
+      ctx.fillStyle = c.c1
       ctx.fillRect(playerX, H - PW - 8, PW, 12)
       ctx.fillRect(playerX + PW / 2 - 3, SHIP_TOP, 6, 6)
 
-      ctx.fillStyle = '#ffff00'
+      ctx.fillStyle = c.gold
       bullets.forEach(b => ctx.fillRect(b.x - 1, b.y, 3, 8))
 
-      ctx.fillStyle = '#ff4444'
+      ctx.fillStyle = c.err
       bombs.forEach(b => ctx.fillRect(b.x - 1, b.y, 3, 8))
 
-      ctx.fillStyle = '#9ec0d8'; ctx.font = '10px monospace'; ctx.textAlign = 'left'
+      ctx.fillStyle = c.muted; ctx.font = '10px monospace'; ctx.textAlign = 'left'
       ctx.fillText(`♥${lives}  SCORE:${score}  WAVE:${wave}`, 6, 14)
       ctx.fillText('←→ / DRAG MOVE · SPACE / TAP SHOOT', 6, H - 4)
 
@@ -226,7 +229,7 @@ export default function SpaceInvaders({ onClose }) {
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div
         ref={modalRef}
-        className="snake-modal invaders-modal"
+        className="snake-modal invaders-modal arcade-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="invaders-title"

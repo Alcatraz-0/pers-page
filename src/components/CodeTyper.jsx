@@ -112,7 +112,7 @@ export default function CodeTyper({ onClose }) {
 
   const chars = snippet.code.split('').map((ch, i) => {
     let color = 'var(--muted)'
-    if (i < typed.length) color = typed[i] === ch ? '#4ade80' : '#f87171'
+    if (i < typed.length) color = typed[i] === ch ? 'var(--status-ok)' : 'var(--status-err)'
     return <span key={i} style={{ color, whiteSpace: 'pre' }}>{ch}</span>
   })
 
@@ -120,7 +120,7 @@ export default function CodeTyper({ onClose }) {
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div
         ref={modalRef}
-        className="snake-modal ctyper-modal"
+        className="snake-modal ctyper-modal arcade-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ctyper-title"

@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
+import { useTheme } from '../theme/ThemeContext'
+import { TILE_2048_RAMPS } from '../theme/registry'
 import { addCoins } from '../utils/coins'
 import { playSuccess, playGameOver, playEat } from '../utils/sound'
 import { storageGetNumber, storageSet } from '../utils/storage'
@@ -78,25 +80,13 @@ function isGameOver(grid) {
   return true
 }
 
-// WCAG AA >= 5.4:1 verified tile background + text colors
-const TILE_STYLES = {
-  0:    { bg: '#cdc1b4', fg: '#1a1612' },
-  2:    { bg: '#eee4da',     fg: '#1a1612' },
-  4:    { bg: '#ede0c8',     fg: '#1a1612' },
-  8:    { bg: '#f2b179',     fg: '#1a1612' },
-  16:   { bg: '#f59563',     fg: '#1a1612' },
-  32:   { bg: '#c0392b',     fg: '#ffffff' },
-  64:   { bg: '#a91d1d',     fg: '#ffffff' },
-  128:  { bg: '#edcf72',     fg: '#1a1612' },
-  256:  { bg: '#edcc61',     fg: '#1a1612' },
-  512:  { bg: '#edc850',     fg: '#1a1612' },
-  1024: { bg: '#edc53f',     fg: '#1a1612' },
-  2048: { bg: '#edc22e',     fg: '#1a1612' },
-}
+// Skin-aware WCAG AA tile ramps live in src/theme/registry.js (TILE_2048_RAMPS)
 
 export default function Game2048({ onClose }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
+  const { resolved } = useTheme()
+  const tileRamp = TILE_2048_RAMPS[resolved.activeSkinId] ?? TILE_2048_RAMPS.classic
 
   const [grid, setGrid] = useState(newGrid)
   const gridRef = useRef(grid)
@@ -204,7 +194,7 @@ export default function Game2048({ onClose }) {
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div
         ref={modalRef}
-        className="snake-modal game2048-modal"
+        className="snake-modal game2048-modal arcade-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="game2048-title"
@@ -229,7 +219,7 @@ export default function Game2048({ onClose }) {
           )}
           <div ref={boardRef} className="game2048-grid">
             {grid.map((v, i) => {
-              const style = TILE_STYLES[v] || { bg: '#1f2937', fg: '#ffffff' }
+              const style = tileRamp[v] || tileRamp[2048] || { bg: '#1f2937', fg: '#ffffff' }
               return (
                 <div
                   key={i}

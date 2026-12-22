@@ -311,7 +311,7 @@ export default function RpgGame({ onClose }) {
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div
         ref={modalRef}
-        className="rpg-modal"
+        className="rpg-modal arcade-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="rpg-title"
@@ -408,7 +408,7 @@ export default function RpgGame({ onClose }) {
               <div className="rpg-hp-row">
                 <span className="rpg-hp-label">HP</span>
                 <div className="rpg-bar-track">
-                  <div className="rpg-bar-fill rpg-player-fill" style={{ width: `${hpPct}%`, background: hpPct > 50 ? 'var(--c2)' : hpPct > 25 ? '#f97316' : '#f87171' }} />
+                  <div className="rpg-bar-fill rpg-player-fill" style={{ width: `${hpPct}%`, background: hpPct > 50 ? 'var(--c2)' : hpPct > 25 ? 'var(--status-warn)' : 'var(--status-err)' }} />
                 </div>
                 <span className="rpg-hp-val">{gs.playerHp}/{player.maxHp}</span>
               </div>

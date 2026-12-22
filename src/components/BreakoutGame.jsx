@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
+import { useCanvasTheme } from '../theme/ThemeContext'
+import { BREAKOUT_BRICKS } from '../theme/registry'
 import { addCoins } from '../utils/coins'
 import { playEat, playSuccess, playGameOver } from '../utils/sound'
 import { storageGetNumber, storageSet } from '../utils/storage'
 
 const W = 400, H = 320, PW = 60, PH = 8, PAD_Y = H - 20, BALL_R = 4
 const BCOLS = 8, BROWS = 4, BW = 44, BH = 18, BP = 4
-const LABELS = ['var', 'TODO', 'any', 'log()', '!imp', 'goto', 'magic', 'hack']
-const COLORS = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#c084fc', '#1abc9c', '#e74c3c']
 
 function GameInstance({ onClose, onRetry }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
+  const { colorsRef, skinId } = useCanvasTheme()
+  const bricksRef = useRef(BREAKOUT_BRICKS[skinId] ?? BREAKOUT_BRICKS.default)
+  bricksRef.current = BREAKOUT_BRICKS[skinId] ?? BREAKOUT_BRICKS.default
 
   const canvasRef = useRef(null)
   const [info, setInfo] = useState({ lives: 3, score: 0, status: 'idle' })
@@ -95,13 +98,16 @@ function GameInstance({ onClose, onRetry }) {
       last = ts
       const step = dt / 16.67
 
-      ctx.fillStyle = '#1a1612'; ctx.fillRect(0, 0, W, H)
+      const c = colorsRef.current
+      const bricks = bricksRef.current
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H)
       ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'
       bs.forEach(b => {
         if (!b.alive) return
-        ctx.fillStyle = COLORS[b.c % COLORS.length]; ctx.fillRect(b.x, b.y, BW, BH)
-        ctx.fillStyle = '#000'
-        ctx.fillText(LABELS[b.c % LABELS.length], b.x + BW / 2, b.y + 12)
+        const br = bricks[b.c % bricks.length]
+        ctx.fillStyle = br.bg; ctx.fillRect(b.x, b.y, BW, BH)
+        ctx.fillStyle = br.fg
+        ctx.fillText(br.label, b.x + BW / 2, b.y + 12)
       })
 
       // Allow keyboard paddle positioning both before and after launch
@@ -168,9 +174,9 @@ function GameInstance({ onClose, onRetry }) {
         by = PAD_Y - BALL_R - 2
       }
 
-      ctx.fillStyle = '#00ff88'; ctx.fillRect(padX, PAD_Y, PW, PH)
-      ctx.fillStyle = '#fff'; ctx.fillRect(bx - BALL_R, by - BALL_R, BALL_R * 2, BALL_R * 2)
-      ctx.fillStyle = '#9ec0d8'; ctx.font = '10px monospace'; ctx.textAlign = 'left'
+      ctx.fillStyle = c.c1; ctx.fillRect(padX, PAD_Y, PW, PH)
+      ctx.fillStyle = c.ink; ctx.fillRect(bx - BALL_R, by - BALL_R, BALL_R * 2, BALL_R * 2)
+      ctx.fillStyle = c.muted; ctx.font = '10px monospace'; ctx.textAlign = 'left'
       ctx.fillText(`♥${lives} SCORE:${score} LVL:${level}`, 6, 18)
       raf = requestAnimationFrame(loop)
     }
@@ -191,7 +197,7 @@ function GameInstance({ onClose, onRetry }) {
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div
         ref={modalRef}
-        className="snake-modal breakout-modal"
+        className="snake-modal breakout-modal arcade-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="breakout-title"

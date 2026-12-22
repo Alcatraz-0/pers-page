@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
+import { useCanvasTheme } from '../theme/ThemeContext'
 import { addCoins } from '../utils/coins'
 import { storageGetNumber, storageSet } from '../utils/storage'
 
@@ -29,60 +30,54 @@ const initState = () => ({
 export default function SnakeGame({ onClose }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
+  const { colorsRef, skinId } = useCanvasTheme()
 
   const canvasRef = useRef(null)
   const gameRef = useRef(initState())
   const loopRef = useRef(null)
   const coinsPaidRef = useRef(false)
-  const headColorRef = useRef('#2dd4bf')
   const [score, setScore] = useState(0)
   const [best, setBest] = useState(() => storageGetNumber('snake-best', 0, { min: 0 }))
   const bestRef = useRef(best)
   bestRef.current = best
   const [phase, setPhase] = useState('idle') // idle | running | dead | won
 
-  // Cache --c1 outside the rAF loop to avoid per-frame getComputedStyle thrash
-  useEffect(() => {
-    const readColor = () => {
-      const target = modalRef.current || document.documentElement
-      headColorRef.current = getComputedStyle(target).getPropertyValue('--c1').trim() || '#2dd4bf'
-    }
-    readColor()
-    const obs = new MutationObserver(readColor)
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette', 'data-theme'] })
-    return () => obs.disconnect()
-  }, [])
-
   const draw = useCallback(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     const g = gameRef.current
-    const c1 = headColorRef.current
+    const c = colorsRef.current
 
-    ctx.fillStyle = '#050c10'
+    ctx.fillStyle = c.bg
     ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL)
 
     // Grid dots
-    ctx.fillStyle = 'rgba(255,255,255,0.04)'
+    ctx.fillStyle = c.muted
+    ctx.globalAlpha = 0.14
     for (let x = 0; x < COLS; x++)
       for (let y = 0; y < ROWS; y++)
         ctx.fillRect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2)
+    ctx.globalAlpha = 1
 
     // Food — pulsing
     if (g.food) {
       const pulse = 0.7 + 0.3 * Math.sin(Date.now() * 0.008)
-      ctx.fillStyle = `rgba(255,80,80,${pulse})`
+      ctx.fillStyle = c.snakeFood
+      ctx.globalAlpha = pulse
       ctx.fillRect(g.food.x * CELL + 2, g.food.y * CELL + 2, CELL - 4, CELL - 4)
+      ctx.globalAlpha = 1
     }
 
     // Snake — clamp tail alpha >= 0.25 so long snakes stay visible
     g.snake.forEach((seg, i) => {
       const alpha = Math.max(0.25, 0.9 - i * 0.04)
-      ctx.fillStyle = i === 0 ? c1 : `rgba(45,212,191,${alpha})`
+      ctx.fillStyle = i === 0 ? c.c1 : c.snakeBody
+      ctx.globalAlpha = i === 0 ? 1 : alpha
       ctx.fillRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2)
     })
-  }, [])
+    ctx.globalAlpha = 1
+  }, [colorsRef])
 
   const endGame = useCallback((finalScore) => {
     const newBest = Math.max(finalScore, bestRef.current)
@@ -225,13 +220,13 @@ export default function SnakeGame({ onClose }) {
     }
     loopRef.current = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(loopRef.current)
-  }, [phase, tick, draw])
+  }, [phase, tick, draw, skinId])
 
   return (
     <div className="snake-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={modalRef}
-        className="snake-modal"
+        className="snake-modal arcade-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="snake-title"

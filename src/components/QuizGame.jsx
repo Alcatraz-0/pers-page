@@ -122,7 +122,7 @@ export default function QuizGame({ onClose }) {
     <div className="snake-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div
         ref={modalRef}
-        className="quiz-modal"
+        className="quiz-modal arcade-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="quiz-title"

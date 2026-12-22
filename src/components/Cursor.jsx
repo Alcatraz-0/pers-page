@@ -1,18 +1,20 @@
 import { useEffect } from 'react'
+import { useCanvasTheme } from '../theme/ThemeContext'
 import { storageGet } from '../utils/storage'
 
-const SPARKLE_COLORS = ['#00e5cc', '#ffe066', '#ff6eaf', '#88ff88', '#a0c4ff']
 const TRAIL_LEN = 6
 const POOL_SIZE = 24
 
 // Unified, idle-sleeping, reduced-motion-safe pixel cursor trail + pooled sparkle particles
 export default function Cursor() {
+  const { colorsRef, reducedMotion, cleanMode } = useCanvasTheme()
+
   useEffect(() => {
-    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return
+    if (cleanMode) return undefined
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return undefined
 
     document.body.classList.add('custom-cursor')
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reducedMotion) {
       return () => { document.body.classList.remove('custom-cursor') }
     }
@@ -64,9 +66,10 @@ export default function Cursor() {
       p.decay = 0.045 + Math.random() * 0.03
       p.el.style.width = `${size}px`
       p.el.style.height = `${size}px`
+      const pal = colorsRef.current.sparkles
       p.el.style.background = rainbow
-        ? SPARKLE_COLORS[(Math.random() * SPARKLE_COLORS.length) | 0]
-        : (poolIdx % 2 === 0 ? 'var(--c1)' : 'var(--c2)')
+        ? pal[(Math.random() * pal.length) | 0]
+        : (poolIdx % 2 === 0 ? colorsRef.current.c1 : colorsRef.current.c2)
     }
 
     function schedule() {
@@ -147,7 +150,7 @@ export default function Cursor() {
       trails.forEach(el => el.remove())
       pool.forEach(p => p.el.remove())
     }
-  }, [])
+  }, [colorsRef, reducedMotion, cleanMode])
 
   return null
 }

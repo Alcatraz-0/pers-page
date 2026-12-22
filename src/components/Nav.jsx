@@ -3,47 +3,19 @@ import { useActiveSection } from '../hooks/useActiveSection'
 import { useModalA11y } from '../hooks/useModalA11y'
 import { playClick, playGameOver, startAmbient, stopAmbient } from '../utils/sound'
 import { getUnlockedPalettes } from '../utils/coins'
+import { PALETTE_COLORS_LIGHT, PALETTE_COLORS_DARK } from '../utils/paletteColors'
 import { storageSet } from '../utils/storage'
 
 const FREE_PALETTES   = ['hacker', 'arcade', 'cartridge', 'cyberpunk', 'moody', 'ocean', 'seafoam']
 const LOCKED_PALETTES = ['synthwave', 'aurora', 'ember', 'neon', 'teal']
 const ALL_PALETTES    = [...FREE_PALETTES, ...LOCKED_PALETTES]
 
-// Exact WCAG AA palette swatches synced with src/index.css
-const PALETTE_COLORS_LIGHT = {
-  hacker:    ['#1d4ed8', '#166534'],
-  arcade:    ['#1d4ed8', '#b91c1c'],
-  cartridge: ['#166534', '#b91c1c'],
-  cyberpunk: ['#4338ca', '#1d4ed8'],
-  moody:     ['#b91c1c', '#4338ca'],
-  synthwave: ['#be185d', '#6d28d9'],
-  ocean:     ['#0369a1', '#1d4ed8'],
-  neon:      ['#c2410c', '#854d0e'],
-  teal:      ['#0f766e', '#0369a1'],
-  seafoam:   ['#0f766e', '#047857'],
-  aurora:    ['#6d28d9', '#0369a1'],
-  ember:     ['#9a3412', '#92400e'],
-}
-
-const PALETTE_COLORS_DARK = {
-  hacker:    ['#60a5fa', '#4ade80'],
-  arcade:    ['#60a5fa', '#f87171'],
-  cartridge: ['#4ade80', '#f87171'],
-  cyberpunk: ['#a5b4fc', '#60a5fa'],
-  moody:     ['#f87171', '#a5b4fc'],
-  synthwave: ['#f472b6', '#c084fc'],
-  ocean:     ['#22d3ee', '#60a5fa'],
-  neon:      ['#fb923c', '#facc15'],
-  teal:      ['#2dd4bf', '#38bdf8'],
-  seafoam:   ['#2dd4bf', '#5eead4'],
-  aurora:    ['#c4b5fd', '#38bdf8'],
-  ember:     ['#fb923c', '#fbbf24'],
-}
-
 function PalettePicker({ dark, palette, setPalette }) {
   const [unlocked, setUnlocked] = useState(getUnlockedPalettes)
   const [open, setOpen] = useState(false)
   const wrapRef = useRef(null)
+  const menuRef = useRef(null)
+  const triggerRef = useRef(null)
 
   useEffect(() => {
     const refresh = () => setUnlocked(getUnlockedPalettes())
@@ -53,13 +25,34 @@ function PalettePicker({ dark, palette, setPalette }) {
 
   useEffect(() => {
     if (!open) return
+    const items = () =>
+      Array.from(menuRef.current?.querySelectorAll('[role="menuitemradio"]:not([disabled])') || [])
+
+    // Focus the currently checked swatch (or first enabled swatch) on open
+    const enabled = items()
+    const current = enabled.find(b => b.getAttribute('aria-checked') === 'true') || enabled[0]
+    current?.focus({ preventScroll: true })
+
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault()
         e.stopPropagation()
         e.stopImmediatePropagation()
         setOpen(false)
+        triggerRef.current?.focus({ preventScroll: true })
+        return
       }
+      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+      const list = items()
+      if (!list.length) return
+      e.preventDefault()
+      const curIdx = list.indexOf(document.activeElement)
+      let nextIdx = 0
+      if (e.key === 'Home') nextIdx = 0
+      else if (e.key === 'End') nextIdx = list.length - 1
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = curIdx >= 0 ? (curIdx + 1) % list.length : 0
+      else nextIdx = curIdx >= 0 ? (curIdx - 1 + list.length) % list.length : list.length - 1
+      list[nextIdx]?.focus()
     }
     const onClickOut = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false) }
     window.addEventListener('keydown', onKey, true)
@@ -75,17 +68,19 @@ function PalettePicker({ dark, palette, setPalette }) {
   return (
     <div ref={wrapRef} style={{ position: 'relative' }}>
       <button
+        ref={triggerRef}
         type="button"
         className="w98-ctrl"
         title="Change palette"
         aria-label="Choose color palette"
         aria-expanded={open}
-        aria-haspopup="true"
+        aria-haspopup="menu"
         onClick={() => { playClick(); setOpen(o => !o) }}
         style={{ fontSize: '0.72rem', padding: '0 4px', width: '24px', height: '20px' }}
       >🎨</button>
       {open && (
         <div
+          ref={menuRef}
           role="menu"
           aria-label="Color palettes"
           style={{
@@ -391,8 +386,8 @@ export default function Nav({ dark, toggleDark, palette, setPalette }) {
                 <span className="avail-label">OPEN TO WORK</span>
               </div>
               <ResumeBtn />
-              <div className="w98-tray" aria-label="Local time">
-                <span className="w98-tray-time">{time}</span>
+              <div className="w98-tray">
+                <time className="w98-tray-time" title="Local time">{time}</time>
               </div>
               <button
                 type="button"

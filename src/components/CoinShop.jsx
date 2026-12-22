@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
 import { getCoins, spendCoins, getUnlockedPalettes } from '../utils/coins'
+import { PALETTE_COLORS_LIGHT } from '../utils/paletteColors'
 import { playBlip, playSuccess } from '../utils/sound'
 import { storageGet, storageSet, storageSetJSON } from '../utils/storage'
 
-const LOCKED_PALETTES = [
-  { id: 'synthwave', label: 'SYNTHWAVE', c1: '#be185d', c2: '#6d28d9' },
-  { id: 'aurora',    label: 'AURORA',    c1: '#6d28d9', c2: '#0369a1' },
-  { id: 'ember',     label: 'EMBER',     c1: '#9a3412', c2: '#92400e' },
-  { id: 'neon',      label: 'NEON',      c1: '#c2410c', c2: '#854d0e' },
-  { id: 'teal',      label: 'TEAL',      c1: '#0f766e', c2: '#0369a1' },
-]
+const LOCKED_PALETTES = ['synthwave', 'aurora', 'ember', 'neon', 'teal'].map(id => {
+  const [c1, c2] = PALETTE_COLORS_LIGHT[id]
+  return { id, label: id.toUpperCase(), c1, c2 }
+})
 
 const UPGRADES = [
   { id: 'cursor-rainbow', label: 'RAINBOW CURSOR', cost: 100, desc: '2× sparkle effects' },

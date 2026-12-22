@@ -104,7 +104,8 @@ body {
 
 /* ── Title bar ── */
 .w98-titlebar {
-  background: linear-gradient(to right, var(--titlebar-start), var(--titlebar-end));
+  background-color: var(--titlebar-start);
+  background-image: linear-gradient(to right, var(--titlebar-start), var(--titlebar-end));
   padding: 3px 4px 3px 6px;
   display: flex;
   align-items: center;
@@ -306,7 +307,8 @@ body {
   overflow: hidden;
 }
 .w98-dialog-titlebar {
-  background: linear-gradient(to right, var(--titlebar-start), var(--titlebar-end));
+  background-color: var(--titlebar-start);
+  background-image: linear-gradient(to right, var(--titlebar-start), var(--titlebar-end));
   padding: 3px 4px 3px 6px;
   display: flex;
   align-items: center;
@@ -3361,7 +3363,7 @@ html[data-mode="clean"] .fx-crt-overlay {
   position: fixed;
   left: 50%; bottom: 42px;
   transform: translateX(-50%);
-  z-index: 9800;
+  z-index: 10050;
   display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; justify-content: center;
   padding: 0.45rem 0.75rem;
   background: var(--dialog-bg); color: var(--dialog-ink);
@@ -3593,7 +3595,7 @@ html[data-mode="clean"] .fx-crt-overlay {
   .fx-crt-overlay,
   .skin-preview-bar,
   .theme-flash { display: none !important; }
-  body { background: #fff !important; color: #000 !important; }
+  body { background: #fff !important; color: #000 !important; transition: none !important; }
   .post-hero-content { background: #fff !important; }
   .post-hero-content::before { display: none !important; }
   .hero-scroll-space { height: auto !important; }

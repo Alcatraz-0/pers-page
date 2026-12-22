@@ -7,7 +7,10 @@ import {
   UPGRADES,
 } from '../theme/registry'
 import { getCoins, spendCoins } from '../utils/coins'
-import { playBlip, playSuccess, playUnlockChime } from '../utils/sound'
+import {
+  COMPANIONS, getUnlockedCompanions, getActiveCompanion, setActiveCompanion, unlockCompanion,
+} from '../utils/companions'
+import { playBlip, playClick, playSuccess, playUnlockChime } from '../utils/sound'
 import { storageGet, storageSet } from '../utils/storage'
 
 export default function CoinShop({ onClose }) {
@@ -28,6 +31,8 @@ export default function CoinShop({ onClose }) {
   const [ownedUpgrades, setOwnedUpgrades] = useState(() =>
     UPGRADES.filter(u => storageGet(u.id) === '1').map(u => u.id)
   )
+  const [ownedCompanions, setOwnedCompanions] = useState(getUnlockedCompanions)
+  const [activeCompanion, setActiveCompanionState] = useState(getActiveCompanion)
 
   useEffect(() => {
     const sync = (e) => setCoins(typeof e.detail === 'number' ? e.detail : getCoins())
@@ -70,6 +75,28 @@ export default function CoinShop({ onClose }) {
     setOwnedUpgrades(prev => [...prev, upgrade.id])
     window.dispatchEvent(new CustomEvent('upgrade-unlocked', { detail: upgrade.id }))
     playSuccess()
+  }
+
+  const handleCompanion = (comp) => {
+    const owned = comp.cost === 0 || ownedCompanions.includes(comp.id)
+    if (owned) {
+      if (setActiveCompanion(comp.id)) {
+        setActiveCompanionState(comp.id)
+        playClick()
+      }
+      return
+    }
+    const res = unlockCompanion(comp.id)
+    if (res.ok) {
+      setCoins(res.balance)
+      setOwnedCompanions(res.unlocked)
+      setActiveCompanion(comp.id)
+      setActiveCompanionState(comp.id)
+      playUnlockChime()
+    } else {
+      setCoins(getCoins())
+      playBlip(200)
+    }
   }
 
   return (
@@ -156,6 +183,31 @@ export default function CoinShop({ onClose }) {
                     disabled={coins < p.cost}
                     onClick={() => buyPalette(id)}
                   >BUY {p.cost}★</button>
+                )}
+              </div>
+            )
+          })}
+
+          <p className="shop-section-title">WALKER COMPANIONS</p>
+          {COMPANIONS.map(comp => {
+            const owned = comp.cost === 0 || ownedCompanions.includes(comp.id)
+            const active = activeCompanion === comp.id
+            return (
+              <div key={comp.id} className="shop-row">
+                <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.69rem', flex: 1 }}>
+                  {comp.label}
+                </span>
+                {active ? (
+                  <span className="shop-owned">✓ ACTIVE</span>
+                ) : owned ? (
+                  <button type="button" className="dp-btn" onClick={() => handleCompanion(comp)}>EQUIP</button>
+                ) : (
+                  <button
+                    type="button"
+                    className="shop-buy-btn"
+                    disabled={coins < comp.cost}
+                    onClick={() => handleCompanion(comp)}
+                  >BUY {comp.cost}★</button>
                 )}
               </div>
             )

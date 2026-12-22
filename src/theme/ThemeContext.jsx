@@ -3,8 +3,9 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import {
-  SKINS, FREE_SKIN_IDS, PALETTES, FREE_PALETTE_IDS, SKY_MAP, skyIdFromTime,
+  SKINS, FREE_SKIN_IDS, PALETTES, FREE_PALETTE_IDS, SKY_MAP,
 } from './registry'
+import { skyIdFromSolar } from './solarSky'
 import {
   loadInitialThemeState, resolveEffectiveTheme, transitionPreview, computeCanvasTheme,
 } from './resolveTheme'
@@ -46,6 +47,7 @@ export function ThemeProvider({ children }) {
   const [previewSec, setPreviewSec] = useState(0)
   const [transitioning, setTransitioning] = useState(false)
   const [customAccent, setCustomAccentState] = useState(null) // { c1, c2 } | null
+  const [weatherOverride, setWeatherOverride] = useState('auto') // 'auto' | 'snow' | 'aurora' | 'petals' | 'fireflies' | 'storm-rain' | 'clear'
 
   const previewTokenRef = useRef(0)
   const previewTimeoutRef = useRef(null)
@@ -110,7 +112,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     const id = setInterval(() => {
       if (!persistedRef.current.skyAuto) return
-      const nextSky = skyIdFromTime()
+      const nextSky = skyIdFromSolar(new Date())
       const nextDark = SKY_MAP[nextSky].dark
       const nextMode = nextDark ? 'dark' : 'light'
       setPersisted(prev => {
@@ -382,6 +384,7 @@ export function ThemeProvider({ children }) {
     cancelFlash()
     cancelPreview()
     setCustomAccentState(null)
+    setWeatherOverride('auto')
     setPersisted(prev => ({
       ...prev,
       skin: 'classic',
@@ -483,6 +486,8 @@ export function ThemeProvider({ children }) {
     customAccent,
     setCustomAccent,
     clearCustomAccent,
+    weatherOverride,
+    setWeatherOverride,
     getShareUrl,
     setSkin,
     setMode,
@@ -504,7 +509,7 @@ export function ThemeProvider({ children }) {
   }), [
     persisted, resolved, preview, unlockedSkins, unlockedPalettes, reducedMotion,
     cleanMode, cleanFromUrl, transitioning, customAccent, setCustomAccent,
-    clearCustomAccent, getShareUrl, setSkin, setMode, toggleMode, setPalette,
+    clearCustomAccent, weatherOverride, setWeatherOverride, getShareUrl, setSkin, setMode, toggleMode, setPalette,
     setSky, setSkyAuto, setScanlines, setTexture, setSfx, setCleanMode, startPreview,
     cancelPreview, resetClassic, purchaseSkin, purchasePalette, canvasColors,
   ])
@@ -523,16 +528,19 @@ export function useTheme() {
 }
 
 export function useCanvasTheme() {
-  const { canvasColors, canvasColorsRef, resolved, reducedMotion, cleanMode } = useTheme()
+  const { canvasColors, canvasColorsRef, resolved, reducedMotion, cleanMode, weatherOverride } = useTheme()
   const canvasThemeKey = resolved.activeSkinId === 'crt' && resolved.effectivePalette === 'phosphor-amber'
     ? 'crt-amber'
     : resolved.activeSkinId
+  const effectiveWeather = weatherOverride && weatherOverride !== 'auto'
+    ? weatherOverride
+    : canvasColors.skyWeather
   return {
     colors: canvasColors,
     colorsRef: canvasColorsRef,
     canvasThemeKey,
     skyId: resolved.skyId,
-    skyWeather: canvasColors.skyWeather,
+    skyWeather: effectiveWeather,
     skinId: resolved.activeSkinId,
     isDark: resolved.isDark,
     reducedMotion,

@@ -34,6 +34,20 @@ function useFooterWeatherCanvas(skyWeather, colorsRef, reducedMotion) {
         drops = createRainDrops(140, W, H, { minSpeed: 10, maxSpeed: 18, minLen: 5, maxLen: 12, minAlpha: 0.18, maxAlpha: 0.45 })
         particles = []
         nextBolt = time + randInt(90, 220)
+      } else if (skyWeather === 'snow') {
+        drops = []
+        particles = Array.from({ length: 65 }, () => ({
+          x: rand(0, W), y: rand(0, H),
+          vx: rand(-0.35, 0.35), vy: rand(0.55, 1.45),
+          phase: rand(0, Math.PI * 2), r: rand(1.4, 3.0),
+        }))
+      } else if (skyWeather === 'petals') {
+        drops = []
+        particles = Array.from({ length: 34 }, () => ({
+          x: rand(0, W), y: rand(0, H * 0.8),
+          vx: rand(0.35, 0.95), vy: rand(0.4, 1.05),
+          phase: rand(0, Math.PI * 2), r: rand(2.2, 4.0),
+        }))
       } else if (skyWeather === 'fireflies' || skyWeather === 'dawn-mist' || skyWeather === 'sunset-glow') {
         drops = []
         const count = skyWeather === 'fireflies' ? 24 : 14
@@ -54,7 +68,7 @@ function useFooterWeatherCanvas(skyWeather, colorsRef, reducedMotion) {
 
     init()
 
-    if (reducedMotion || skyWeather === 'butterflies' || skyWeather === 'golden') {
+    if (reducedMotion || skyWeather === 'butterflies' || skyWeather === 'golden' || skyWeather === 'clear') {
       ctx.clearRect(0, 0, W, H)
       return undefined
     }
@@ -95,6 +109,49 @@ function useFooterWeatherCanvas(skyWeather, colorsRef, reducedMotion) {
           nextBolt = time + randInt(120, 260)
         }
         drawBolt()
+      } else if (skyWeather === 'snow') {
+        ctx.fillStyle = c.ink
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i]
+          p.x += p.vx + Math.sin(time * 0.025 + p.phase) * 0.45
+          p.y += p.vy
+          if (p.y > H) { p.y = -4; p.x = rand(0, W) }
+          if (p.x < 0) p.x = W
+          if (p.x > W) p.x = 0
+          ctx.globalAlpha = 0.65
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.ceil(p.r), Math.ceil(p.r))
+        }
+        ctx.globalAlpha = 1
+      } else if (skyWeather === 'petals') {
+        ctx.fillStyle = c.c2
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i]
+          p.x += p.vx + Math.sin(time * 0.04 + p.phase) * 0.65
+          p.y += p.vy
+          if (p.y > H * 0.85) { p.y = -6; p.x = rand(-20, W * 0.9) }
+          if (p.x > W + 8) p.x = -6
+          ctx.globalAlpha = 0.72
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.ceil(p.r * 1.4), Math.ceil(p.r * 0.8))
+        }
+        ctx.globalAlpha = 1
+      } else if (skyWeather === 'aurora') {
+        // Subtle undulating upper-sky aurora ribbons (alpha <= 0.16 to protect foreground readability)
+        for (let band = 0; band < 3; band++) {
+          ctx.beginPath()
+          const baseY = H * (0.14 + band * 0.09)
+          ctx.moveTo(0, baseY)
+          for (let x = 0; x <= W; x += 28) {
+            const wave = Math.sin(x * 0.008 + time * 0.025 + band * 1.4) * 22
+            ctx.lineTo(x, baseY + wave)
+          }
+          ctx.lineTo(W, baseY + 56)
+          ctx.lineTo(0, baseY + 56)
+          ctx.closePath()
+          ctx.fillStyle = band % 2 === 0 ? c.c1 : c.c2
+          ctx.globalAlpha = 0.13 - band * 0.02
+          ctx.fill()
+        }
+        ctx.globalAlpha = 1
       } else {
         const glowColor = skyWeather === 'sunset-glow' ? '#fbbf24' : (skyWeather === 'dawn-mist' ? '#fbcfe8' : c.firefly)
         const baseAlpha = skyWeather === 'dawn-mist' ? 0.35 : 0.72

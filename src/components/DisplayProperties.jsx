@@ -7,6 +7,7 @@ import {
   SKY_STATES,
 } from '../theme/registry'
 import { contrastRatio, autoFixToAA } from '../theme/contrast'
+import { WEATHER_MODES } from '../theme/solarSky'
 import { getCoins } from '../utils/coins'
 import { playBlip, playClick, playSuccess, playUnlockChime } from '../utils/sound'
 
@@ -88,6 +89,8 @@ export default function DisplayProperties({
     customAccent,
     setCustomAccent,
     clearCustomAccent,
+    weatherOverride,
+    setWeatherOverride,
     getShareUrl,
   } = useTheme()
 
@@ -498,6 +501,26 @@ export default function DisplayProperties({
                 >
                   {persisted.fx.sfx !== false ? 'ON' : 'OFF'}
                 </button>
+              </div>
+
+              <div className="dp-fx-row">
+                <div>
+                  <div className="dp-fx-title">WORLD WEATHER FX</div>
+                  <div className="dp-fx-desc">Override footer sky atmosphere (snow, aurora, petals, rain, fireflies).</div>
+                </div>
+                <div className="dp-seg-group" role="group" aria-label="World weather mode">
+                  {WEATHER_MODES.map(w => (
+                    <button
+                      key={w.id}
+                      type="button"
+                      className={`dp-btn${weatherOverride === w.id ? ' dp-btn-on' : ''}`}
+                      aria-pressed={weatherOverride === w.id}
+                      onClick={() => { playClick(); setWeatherOverride(w.id) }}
+                    >
+                      {w.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="dp-fx-row">

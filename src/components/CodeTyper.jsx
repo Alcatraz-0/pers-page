@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
 import { addCoins } from '../utils/coins'
-import { playSuccess, playGameOver, playBlip } from '../utils/sound'
-import { storageGetNumber, storageSet } from '../utils/storage'
+import { playSuccess, playGameOver, playBlip, playClick } from '../utils/sound'
+import { storageGet, storageGetNumber, storageSet } from '../utils/storage'
+import { getUtcDayKey, pickDailyIndex } from '../utils/dailySeed'
 
 const SNIPPETS = [
   { lang: 'PYTHON', code: `def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b` },
@@ -17,20 +18,26 @@ export default function CodeTyper({ onClose }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
 
+  const [mode, setMode] = useState('classic') // 'classic' | 'daily'
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * SNIPPETS.length))
   const [typed, setTyped] = useState('')
   const [timeLeft, setTimeLeft] = useState(30)
   const [status, setStatus] = useState('idle') // idle | playing | won | lost
   const [wpm, setWpm] = useState(0)
-  const coinsEarned = Math.max(1, Math.min(25, Math.floor(wpm / 10)))
+  const [dailyBonusHit, setDailyBonusHit] = useState(false)
+  const dayKey = getUtcDayKey()
+  const dailyDone = storageGet(`ctyper-daily-${dayKey}`) === '1'
+  const coinsEarned = Math.max(1, Math.min(25, Math.floor(wpm / 10))) + (dailyBonusHit ? 30 : 0)
   const inputRef = useRef(null)
   const startRef = useRef(null)
-  const snippet = SNIPPETS[idx]
+  const activeIdx = mode === 'daily' ? pickDailyIndex(SNIPPETS.length) : idx
+  const snippet = SNIPPETS[activeIdx]
 
   const start = useCallback(() => {
     setTyped('')
     setTimeLeft(30)
     setWpm(0)
+    setDailyBonusHit(false)
     startRef.current = Date.now()
     setStatus('playing')
   }, [])
@@ -67,8 +74,14 @@ export default function CodeTyper({ onClose }) {
     setWpm(calcWpm)
     const prevBest = storageGetNumber('ctyper-best', 0, { min: 0 })
     if (calcWpm > prevBest) storageSet('ctyper-best', calcWpm)
+    let bonus = 0
+    if (mode === 'daily' && storageGet(`ctyper-daily-${dayKey}`) !== '1') {
+      storageSet(`ctyper-daily-${dayKey}`, '1')
+      bonus = 30
+      setDailyBonusHit(true)
+    }
     setStatus('won')
-    addCoins(Math.max(1, Math.min(25, Math.floor(calcWpm / 10))))
+    addCoins(Math.max(1, Math.min(25, Math.floor(calcWpm / 10))) + bonus)
     playSuccess()
   }
 
@@ -134,7 +147,23 @@ export default function CodeTyper({ onClose }) {
           <button type="button" className="snake-close" onClick={onClose} aria-label="Close code typer">✕</button>
         </div>
         <div className="ctyper-body">
-          <div className="ctyper-lang">{snippet.lang}</div>
+          <div className="ctyper-mode-row">
+            <span className="ctyper-lang">{snippet.lang}{mode === 'daily' ? ` · DAILY (${dayKey})` : ''}</span>
+            <div className="dp-seg-group" role="group" aria-label="Code Typer mode">
+              <button
+                type="button"
+                className={`dp-btn${mode === 'classic' ? ' dp-btn-on' : ''}`}
+                aria-pressed={mode === 'classic'}
+                onClick={() => { playClick(); setMode('classic'); setStatus('idle'); setTyped('') }}
+              >CLASSIC</button>
+              <button
+                type="button"
+                className={`dp-btn${mode === 'daily' ? ' dp-btn-on' : ''}`}
+                aria-pressed={mode === 'daily'}
+                onClick={() => { playClick(); setMode('daily'); setStatus('idle'); setTyped('') }}
+              >{dailyDone ? '✓ DAILY' : '★ DAILY +30★'}</button>
+            </div>
+          </div>
           <div className="ctyper-code">{chars}</div>
           {status === 'idle' && (
             <button type="button" className="w98-btn-ok" onClick={start}>START</button>

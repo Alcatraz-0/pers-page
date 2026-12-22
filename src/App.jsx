@@ -43,6 +43,8 @@ const ShortcutOverlay   = lazy(() => import('./components/ShortcutOverlay'))
 const OplexaRouterDemo  = lazy(() => import('./components/demos/OplexaRouterDemo'))
 const SamplQstDemo      = lazy(() => import('./components/demos/SamplQstDemo'))
 const SecRagDemo        = lazy(() => import('./components/demos/SecRagDemo'))
+const AnandAmp          = lazy(() => import('./components/AnandAmp'))
+const CartridgeShelf    = lazy(() => import('./components/CartridgeShelf'))
 
 export default function App() {
   const { cleanMode, transitioning } = useTheme()
@@ -64,6 +66,8 @@ export default function App() {
   const [displayTab, setDisplayTab]   = useState(null) // null | 'skin' | 'accent' | 'fx'
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [activeDemo, setActiveDemo]   = useState(null) // null | 'oplexa' | 'sampl' | 'sec-rag'
+  const [shelfOpen, setShelfOpen]     = useState(false)
+  const [ampOpen, setAmpOpen]         = useState(false)
   const [musicOn, setMusicOn]         = useState(false)
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [konamiOn, setKonamiOn]   = useState(false)
@@ -83,12 +87,21 @@ export default function App() {
   const handleToggleMusic = useCallback(() => {
     setMusicOn(prev => {
       const next = !prev
-      if (next) startAmbient()
+      if (next) { startAmbient(); setAmpOpen(true) }
       else stopAmbient()
       storageSet('ambient-music', next ? 'on' : 'off')
       return next
     })
   }, [])
+
+  // Stop ambient music and close AnandAmp when entering Recruiter Clean Mode
+  useEffect(() => {
+    if (cleanMode) {
+      stopAmbient()
+      setMusicOn(false)
+      setAmpOpen(false)
+    }
+  }, [cleanMode])
 
   const handleBootDone = useCallback(() => {
     sessionSet('booted', 'true')
@@ -147,6 +160,7 @@ export default function App() {
       setDisplayTab(null)
       setShortcutsOpen(false)
       setActiveDemo(null)
+      setShelfOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -189,6 +203,7 @@ export default function App() {
     setDisplayTab(null)
     setShortcutsOpen(false)
     setActiveDemo(null)
+    setShelfOpen(false)
     setWabActive(false)
   }, [])
 
@@ -282,6 +297,14 @@ export default function App() {
           {activeDemo === 'oplexa'  && <OplexaRouterDemo onClose={() => setActiveDemo(null)} />}
           {activeDemo === 'sampl'   && <SamplQstDemo     onClose={() => setActiveDemo(null)} />}
           {activeDemo === 'sec-rag' && <SecRagDemo       onClose={() => setActiveDemo(null)} />}
+          {shelfOpen && <CartridgeShelf onClose={() => setShelfOpen(false)} />}
+          {ampOpen && !cleanMode && (
+            <AnandAmp
+              musicOn={musicOn}
+              onToggleMusic={handleToggleMusic}
+              onClose={() => setAmpOpen(false)}
+            />
+          )}
         </Suspense>
       </ErrorBoundary>
 
@@ -324,6 +347,8 @@ export default function App() {
             <button type="button" className="snake-launcher" onClick={() => setTyperOpen(true)}>⌨ TYPE</button>
             <button type="button" className="snake-launcher" onClick={() => setInvadersOpen(true)}>👾 INVADE</button>
             <button type="button" className="snake-launcher" onClick={() => setScoresOpen(true)}>⬛ SCORES</button>
+            <button type="button" className="snake-launcher" onClick={() => setShelfOpen(true)}>🎮 SHELF</button>
+            <button type="button" className="snake-launcher" onClick={() => setAmpOpen(o => !o)}>♪ AMP</button>
             <button type="button" className="snake-launcher" onClick={() => setShopOpen(true)}>☆ SHOP</button>
           </div>
         )}

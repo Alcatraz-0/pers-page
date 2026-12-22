@@ -3217,6 +3217,7 @@ html[data-mode="clean"] .terminal-widget,
 html[data-mode="clean"] .scroll-walker,
 html[data-mode="clean"] .cursor-trail,
 html[data-mode="clean"] .cursor-sparkle,
+html[data-mode="clean"] .anandamp,
 html[data-mode="clean"] .fx-crt-overlay {
   display: none !important;
 }
@@ -3538,6 +3539,78 @@ html[data-mode="clean"] .fx-crt-overlay {
 }
 .demo-metric-val { font-family: var(--pixel); font-size: 0.8rem; color: var(--c1); }
 
+/* ── CodeTyper Daily Mode Row ── */
+.ctyper-mode-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+}
+
+/* ── AnandAmp Floating Win98 Chiptune Synth ── */
+.anandamp {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 5.25rem;
+  width: min(276px, calc(100vw - 24px));
+  z-index: 950;
+  background: var(--dialog-bg);
+  color: var(--dialog-ink);
+  border: 2px solid var(--c1);
+  box-shadow: var(--chrome-bevel-outer), 4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+.anandamp-titlebar {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
+  padding: 3px 5px;
+  background: linear-gradient(to right, var(--titlebar-start), var(--titlebar-end));
+  color: var(--on-titlebar);
+  font-family: var(--pixel); font-size: 0.69rem;
+}
+.anandamp-brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anandamp-win-ctrls { display: flex; gap: 3px; }
+.anandamp-body { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.55rem; }
+.anandamp-lcd {
+  background: var(--bg); border: 1px solid var(--border-strong);
+  padding: 0.4rem; display: flex; flex-direction: column; gap: 0.25rem;
+}
+.anandamp-canvas { width: 100%; height: 38px; display: block; image-rendering: pixelated; }
+.anandamp-track { font-family: var(--pixel); font-size: 0.69rem; color: var(--c1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anandamp-meta { font-family: var(--body); font-size: 0.74rem; color: var(--muted); }
+.anandamp-controls { display: flex; gap: 0.35rem; justify-content: space-between; }
+.anandamp-controls .dp-btn { flex: 1; text-align: center; }
+.anandamp-vol {
+  display: flex; align-items: center; gap: 0.4rem;
+  font-family: var(--pixel); font-size: 0.69rem; color: var(--dialog-ink);
+}
+.anandamp-vol input[type="range"] { flex: 1; accent-color: var(--c1); }
+
+/* ── Cartridge Shelf & Save Code Dialog ── */
+.shelf-dialog { width: min(620px, 95vw); max-width: min(620px, 95vw); max-height: 90dvh; }
+.shelf-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 0.9rem;
+}
+.shelf-progress-row { display: flex; flex-direction: column; gap: 0.35rem; }
+.shelf-bar-track { height: 10px; background: var(--surface-sunken); border: 1px solid var(--border-strong); overflow: hidden; }
+.shelf-bar-fill { height: 100%; background: var(--c1); transition: width 0.25s ease; }
+.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.5rem; }
+.cartridge-card {
+  background: var(--card-bg); border: 2px solid var(--border);
+  border-top: 5px solid var(--c1);
+  padding: 0.5rem 0.6rem; display: flex; flex-direction: column; gap: 0.25rem;
+}
+.cartridge-card.locked { opacity: 0.72; border-top-color: var(--border-strong); background: var(--surface-sunken); }
+.cartridge-grip { height: 3px; width: 42%; background: var(--border); margin-bottom: 2px; }
+.cartridge-title { font-family: var(--pixel); font-size: 0.69rem; color: var(--ink); line-height: 1.4; }
+.cartridge-desc { font-family: var(--body); font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+.shelf-save-box {
+  background: var(--card-bg); border: 1px solid var(--border-strong);
+  padding: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;
+}
+.shelf-save-input {
+  width: 100%; box-sizing: border-box; font-family: 'Courier New', ui-monospace, monospace;
+  font-size: 16px; padding: 0.45rem 0.55rem;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--c1);
+}
+.shelf-status { margin: 0; font-family: var(--body); font-size: 0.82rem; color: var(--c2); font-weight: 600; }
+
 /* ── Floating 10s Skin Preview Bar ── */
 .skin-preview-bar {
   position: fixed;
@@ -3568,7 +3641,7 @@ html[data-mode="clean"] .fx-crt-overlay {
   .stat-card { padding: 0.75rem 0.95rem; }
 }
 
-@media (max-height: 780px) and (min-width: 481px) {
+@media (max-height: 860px) and (min-width: 481px) {
   .launcher-panel {
     display: grid;
     grid-template-columns: repeat(2, auto);
@@ -3792,6 +3865,7 @@ html[data-mode="clean"] .fx-crt-overlay {
   .w98-dialog-backdrop,
   .fx-crt-overlay,
   .skin-preview-bar,
+  .anandamp,
   .theme-flash,
   .role-lens-bar { display: none !important; }
   :root,

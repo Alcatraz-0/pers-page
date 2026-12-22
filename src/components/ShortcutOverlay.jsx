@@ -6,6 +6,7 @@ const SHORTCUTS = [
   { keys: '?',       desc: 'Toggle this keyboard shortcuts sheet' },
   { keys: 'T / `',   desc: 'Toggle interactive Anand_OS Terminal' },
   { keys: 'D',       desc: 'Open Win98 Display Properties studio' },
+  { keys: 'O',       desc: 'Launch opt-in Win98 Multi-Window OS Mode' },
   { keys: 'ESC',     desc: 'Close topmost dialog, game, or terminal' },
   { keys: '← / →',   desc: 'Navigate Display Properties tabs & sky stops' },
   { keys: 'TAB',     desc: 'Autocomplete commands & VFS paths in Terminal' },

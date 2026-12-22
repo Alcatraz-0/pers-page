@@ -45,6 +45,7 @@ const SamplQstDemo      = lazy(() => import('./components/demos/SamplQstDemo'))
 const SecRagDemo        = lazy(() => import('./components/demos/SecRagDemo'))
 const AnandAmp          = lazy(() => import('./components/AnandAmp'))
 const CartridgeShelf    = lazy(() => import('./components/CartridgeShelf'))
+const DesktopShell      = lazy(() => import('./components/os/DesktopShell'))
 
 export default function App() {
   const { cleanMode, transitioning } = useTheme()
@@ -68,6 +69,7 @@ export default function App() {
   const [activeDemo, setActiveDemo]   = useState(null) // null | 'oplexa' | 'sampl' | 'sec-rag'
   const [shelfOpen, setShelfOpen]     = useState(false)
   const [ampOpen, setAmpOpen]         = useState(false)
+  const [osOpen, setOsOpen]           = useState(false)
   const [musicOn, setMusicOn]         = useState(false)
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [konamiOn, setKonamiOn]   = useState(false)
@@ -100,6 +102,7 @@ export default function App() {
       stopAmbient()
       setMusicOn(false)
       setAmpOpen(false)
+      setOsOpen(false)
     }
   }, [cleanMode])
 
@@ -161,6 +164,7 @@ export default function App() {
       setShortcutsOpen(false)
       setActiveDemo(null)
       setShelfOpen(false)
+      setOsOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -183,6 +187,9 @@ export default function App() {
       } else if (e.key === 'd' || e.key === 'D') {
         e.preventDefault()
         setDisplayTab(tab => (tab ? null : 'skin'))
+      } else if ((e.key === 'o' || e.key === 'O') && !cleanMode) {
+        e.preventDefault()
+        setOsOpen(o => !o)
       }
     }
     window.addEventListener('keydown', onShortcut)
@@ -204,6 +211,7 @@ export default function App() {
     setShortcutsOpen(false)
     setActiveDemo(null)
     setShelfOpen(false)
+    setOsOpen(false)
     setWabActive(false)
   }, [])
 
@@ -298,6 +306,14 @@ export default function App() {
           {activeDemo === 'sampl'   && <SamplQstDemo     onClose={() => setActiveDemo(null)} />}
           {activeDemo === 'sec-rag' && <SecRagDemo       onClose={() => setActiveDemo(null)} />}
           {shelfOpen && <CartridgeShelf onClose={() => setShelfOpen(false)} />}
+          {osOpen && !cleanMode && (
+            <DesktopShell
+              onClose={() => setOsOpen(false)}
+              onOpenTerminal={() => { setOsOpen(false); setTermOpen(true) }}
+              onOpenDisplay={() => { setOsOpen(false); setDisplayTab('skin') }}
+              onLaunchDemo={(id) => { setOsOpen(false); setActiveDemo(id) }}
+            />
+          )}
           {ampOpen && !cleanMode && (
             <AnandAmp
               musicOn={musicOn}
@@ -349,6 +365,7 @@ export default function App() {
             <button type="button" className="snake-launcher" onClick={() => setScoresOpen(true)}>⬛ SCORES</button>
             <button type="button" className="snake-launcher" onClick={() => setShelfOpen(true)}>🎮 SHELF</button>
             <button type="button" className="snake-launcher" onClick={() => setAmpOpen(o => !o)}>♪ AMP</button>
+            <button type="button" className="snake-launcher" onClick={() => setOsOpen(true)}>⊞ OS MODE</button>
             <button type="button" className="snake-launcher" onClick={() => setShopOpen(true)}>☆ SHOP</button>
           </div>
         )}

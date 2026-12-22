@@ -1,0 +1,18 @@
+{
+  "name": "Anand Meena — Software Engineer Portfolio",
+  "short_name": "Anand Meena",
+  "description": "Software Engineer & ML Systems portfolio of Anand Meena (MS CS, University of Illinois Chicago — 4.0 GPA).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a1612",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

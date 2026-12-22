@@ -7,6 +7,7 @@
     "theme:build": "node scripts/build-theme-css.mjs",
     "verify:contrast": "node scripts/verify-contrast.mjs",
     "verify:dom": "node scripts/verify-contrast-dom.mjs",
+    "test": "node scripts/test-css-contracts.mjs && node scripts/test-theme-core.mjs && node scripts/test-theme-resolver.mjs && node scripts/test-terminal-commands.mjs && node scripts/test-sound-profiles.mjs && node scripts/test-vfs.mjs && node scripts/test-roles.mjs",
     "predev": "npm run theme:build",
     "prebuild": "npm run theme:build && npm run verify:contrast",
     "dev": "vite",

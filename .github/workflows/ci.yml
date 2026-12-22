@@ -1,0 +1,38 @@
+name: CI — Build, Contrast, Unit & Live-DOM Suite
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check theme token / FOUC bootstrap sync
+        run: |
+          npm run theme:build
+          git diff --exit-code src/theme/tokens.css public/theme-init.js
+
+      - name: Run unit & CSS contract test suite
+        run: npm test
+
+      - name: Build production bundle & verify 343-state WCAG AA contrast
+        run: npm run build
+
+      - name: Run Tier-2 Puppeteer live-DOM verification suite
+        run: npm run verify:dom

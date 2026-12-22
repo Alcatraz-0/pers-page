@@ -34,5 +34,8 @@ jobs:
       - name: Build production bundle & verify 343-state WCAG AA contrast
         run: npm run build
 
+      - name: Enforce bundle-size gzip budgets
+        run: npm run verify:budget
+
       - name: Run Tier-2 Puppeteer live-DOM verification suite
         run: npm run verify:dom

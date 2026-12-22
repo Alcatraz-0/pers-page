@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "theme:build": "node scripts/build-theme-css.mjs",
+    "og:build": "node scripts/build-og-cards.mjs",
     "resume:build": "node scripts/build-resume.mjs",
     "verify:contrast": "node scripts/verify-contrast.mjs",
+    "verify:budget": "node scripts/check-bundle-budget.mjs",
     "verify:dom": "node scripts/verify-contrast-dom.mjs",
-    "test": "node scripts/test-css-contracts.mjs && node scripts/test-theme-core.mjs && node scripts/test-theme-resolver.mjs && node scripts/test-terminal-commands.mjs && node scripts/test-sound-profiles.mjs && node scripts/test-sound-tracks.mjs && node scripts/test-solar-sky.mjs && node scripts/test-vfs.mjs && node scripts/test-roles.mjs && node scripts/test-contrast-and-share.mjs && node scripts/test-daily-save.mjs && node scripts/test-window-reducer.mjs && node scripts/test-companions.mjs && node scripts/test-pwa-and-resume.mjs && node scripts/check-data-sync.mjs",
+    "test": "node scripts/test-css-contracts.mjs && node scripts/test-theme-core.mjs && node scripts/test-theme-resolver.mjs && node scripts/test-terminal-commands.mjs && node scripts/test-sound-profiles.mjs && node scripts/test-sound-tracks.mjs && node scripts/test-solar-sky.mjs && node scripts/test-vfs.mjs && node scripts/test-roles.mjs && node scripts/test-contrast-and-share.mjs && node scripts/test-daily-save.mjs && node scripts/test-window-reducer.mjs && node scripts/test-companions.mjs && node scripts/test-pwa-and-resume.mjs && node scripts/test-og-and-routes.mjs && node scripts/check-data-sync.mjs",
     "predev": "npm run theme:build",
     "prebuild": "npm run theme:build && npm run verify:contrast",
     "dev": "vite",

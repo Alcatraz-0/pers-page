@@ -1,6 +1,8 @@
-import { storageGetJSON, storageGetNumber, storageSet } from './storage'
+import { storageGetJSON, storageGetNumber, storageSet, storageSetJSON } from './storage'
 
 const KEY = 'portfolio-coins'
+const PALETTES_KEY = 'unlocked-palettes'
+const SKINS_KEY = 'unlocked-skins'
 
 export const getCoins = () => storageGetNumber(KEY, 0, { min: 0 })
 
@@ -24,4 +26,29 @@ export const spendCoins = (cost) => {
 }
 
 export const getUnlockedPalettes = () =>
-  storageGetJSON('unlocked-palettes', [], Array.isArray).filter(x => typeof x === 'string')
+  storageGetJSON(PALETTES_KEY, [], Array.isArray).filter(x => typeof x === 'string')
+
+export const getUnlockedSkins = () =>
+  storageGetJSON(SKINS_KEY, [], Array.isArray).filter(x => typeof x === 'string')
+
+export const unlockPalette = (id, cost = 50) => {
+  const existing = getUnlockedPalettes()
+  if (existing.includes(id)) return { ok: true, balance: getCoins(), unlocked: existing }
+  const next = spendCoins(cost)
+  if (next === null) return { ok: false, balance: getCoins(), unlocked: existing }
+  const updated = [...existing, id]
+  storageSetJSON(PALETTES_KEY, updated)
+  window.dispatchEvent(new Event('palette-unlocked'))
+  return { ok: true, balance: next, unlocked: updated }
+}
+
+export const unlockSkin = (id, cost = 50) => {
+  const existing = getUnlockedSkins()
+  if (existing.includes(id)) return { ok: true, balance: getCoins(), unlocked: existing }
+  const next = spendCoins(cost)
+  if (next === null) return { ok: false, balance: getCoins(), unlocked: existing }
+  const updated = [...existing, id]
+  storageSetJSON(SKINS_KEY, updated)
+  window.dispatchEvent(new Event('skin-unlocked'))
+  return { ok: true, balance: next, unlocked: updated }
+}

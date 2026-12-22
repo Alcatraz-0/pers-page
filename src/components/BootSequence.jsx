@@ -21,24 +21,39 @@ const LINES = [
 const CRT_DURATION  = 750
 const LINE_INTERVAL = 80
 
+function prefersReducedMotion() {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
 export default function BootSequence({ onDone }) {
-  const [powered, setPowered]       = useState(false)
-  const [visibleCount, setVisibleCount] = useState(0)
-  const [fading, setFading]         = useState(false)
-  const [gone, setGone]             = useState(false)
+  const reduced = prefersReducedMotion()
+  const [powered, setPowered]         = useState(() => reduced)
+  const [visibleCount, setVisibleCount] = useState(() => (reduced ? LINES.length : 0))
+  const [fading, setFading]           = useState(false)
+  const [gone, setGone]               = useState(false)
 
   const dismiss = useCallback(() => {
     if (fading || gone) return
+    if (reduced) {
+      setGone(true)
+      onDone()
+      return
+    }
     setFading(true)
     setTimeout(() => setGone(true), 550)
     setTimeout(onDone, 550)
-  }, [fading, gone, onDone])
+  }, [fading, gone, onDone, reduced])
 
-  // CRT unblank — wait for expand animation, then start text
+  // CRT unblank — wait for expand animation (skipped under reduced motion)
   useEffect(() => {
+    if (reduced) return undefined
     const t = setTimeout(() => setPowered(true), CRT_DURATION)
     return () => clearTimeout(t)
-  }, [])
+  }, [reduced])
 
   // Advance lines one by one (only after CRT animation)
   useEffect(() => {

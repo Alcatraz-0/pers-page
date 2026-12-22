@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useIsDark } from '../hooks/useIsDark'
+import { useTheme } from '../theme/ThemeContext'
 import { CONTACT_ITEMS } from '../data/index'
 import PixelSprite from './PixelSprite'
 import { addCoins } from '../utils/coins'
@@ -119,7 +119,7 @@ function ContactIsland({ dark }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function FooterLandscape() {
-  const dark = useIsDark()
+  const { resolved: { isDark: dark } } = useTheme()
   const fireflyRef = useFireflyCanvas(dark)
   const [catBubble, setCatBubble] = useState(false)
 

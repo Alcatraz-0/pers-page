@@ -1,0 +1,419 @@
+import {
+  createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
+} from 'react'
+import {
+  SKINS, FREE_SKIN_IDS, PALETTES, FREE_PALETTE_IDS, SKY_MAP, skyIdFromTime,
+} from './registry'
+import {
+  loadInitialThemeState, resolveEffectiveTheme, transitionPreview, computeCanvasTheme,
+} from './resolveTheme'
+import { storageGet, storageSetJSON, sessionGet, sessionSet } from '../utils/storage'
+import { getUnlockedPalettes, getUnlockedSkins, unlockPalette, unlockSkin } from '../utils/coins'
+
+const ThemeContext = createContext(null)
+const PREVIEW_DURATION_SEC = 10
+
+function getInitialReducedMotion() {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
+export function ThemeProvider({ children }) {
+  const initialRef = useRef(null)
+  if (initialRef.current === null) {
+    initialRef.current = loadInitialThemeState({
+      readLocal: storageGet,
+      readSession: sessionGet,
+      search: typeof window !== 'undefined' ? window.location.search : '',
+      now: new Date(),
+    })
+  }
+
+  const [persisted, setPersisted] = useState(initialRef.current.persisted)
+  const [cleanMode, setCleanModeState] = useState(initialRef.current.cleanMode)
+  const [cleanFromUrl, setCleanFromUrl] = useState(initialRef.current.cleanFromUrl)
+  const [unlockedSkins, setUnlockedSkins] = useState(getUnlockedSkins)
+  const [unlockedPalettes, setUnlockedPalettes] = useState(getUnlockedPalettes)
+  const [reducedMotion, setReducedMotion] = useState(getInitialReducedMotion)
+  const [previewState, setPreviewState] = useState(null) // { skin, token } | null
+  const [previewSec, setPreviewSec] = useState(0)
+  const [transitioning, setTransitioning] = useState(false)
+
+  const previewTokenRef = useRef(0)
+  const previewTimeoutRef = useRef(null)
+  const previewTickRef = useRef(null)
+  const flashTimerRef = useRef(null)
+  const persistedRef = useRef(persisted)
+  persistedRef.current = persisted
+  const reducedRef = useRef(reducedMotion)
+  reducedRef.current = reducedMotion
+  const cleanRef = useRef(cleanMode)
+  cleanRef.current = cleanMode
+
+  const clearPreviewTimers = useCallback(() => {
+    clearTimeout(previewTimeoutRef.current)
+    clearInterval(previewTickRef.current)
+    previewTimeoutRef.current = null
+    previewTickRef.current = null
+  }, [])
+
+  useEffect(() => () => {
+    clearPreviewTimers()
+    clearTimeout(flashTimerRef.current)
+  }, [clearPreviewTimers])
+
+  // Track live prefers-reduced-motion changes
+  useEffect(() => {
+    let mq
+    try {
+      mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    } catch {
+      return undefined
+    }
+    const onChange = (e) => setReducedMotion(e.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [])
+
+  // Sync unlock lists when updated externally (e.g. CoinShop / DisplayProperties)
+  useEffect(() => {
+    const syncSkins = () => setUnlockedSkins(getUnlockedSkins())
+    const syncPals = () => setUnlockedPalettes(getUnlockedPalettes())
+    window.addEventListener('skin-unlocked', syncSkins)
+    window.addEventListener('palette-unlocked', syncPals)
+    return () => {
+      window.removeEventListener('skin-unlocked', syncSkins)
+      window.removeEventListener('palette-unlocked', syncPals)
+    }
+  }, [])
+
+  // Persist theme-v2 whenever persisted state changes (never writes ?clean=1 or preview)
+  const isFirstPersist = useRef(true)
+  useEffect(() => {
+    if (isFirstPersist.current) {
+      isFirstPersist.current = false
+      return
+    }
+    storageSetJSON('theme-v2', persisted)
+  }, [persisted])
+
+  // 60s clock tick — single source of truth for skyAuto across Hero & Footer
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!persistedRef.current.skyAuto) return
+      const nextSky = skyIdFromTime()
+      const nextMode = SKY_MAP[nextSky].dark ? 'dark' : 'light'
+      setPersisted(prev => {
+        if (!prev.skyAuto || (prev.skyId === nextSky && prev.mode === nextMode)) return prev
+        return { ...prev, skyId: nextSky, mode: nextMode }
+      })
+    }, 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  const resolved = useMemo(
+    () => resolveEffectiveTheme(persisted, {
+      unlockedSkins,
+      unlockedPalettes,
+      previewSkin: previewState?.skin ?? null,
+      cleanMode,
+      reducedMotion,
+    }),
+    [persisted, unlockedSkins, unlockedPalettes, previewState, cleanMode, reducedMotion],
+  )
+
+  const canvasColors = useMemo(() => computeCanvasTheme(resolved), [resolved])
+  const canvasColorsRef = useRef(canvasColors)
+  canvasColorsRef.current = canvasColors
+
+  // Sync all 7 data-* attributes before paint
+  useLayoutEffect(() => {
+    const el = document.documentElement
+    el.setAttribute('data-skin', resolved.activeSkinId)
+    el.setAttribute('data-theme', resolved.effectiveMode)
+    el.setAttribute('data-palette', resolved.effectivePalette)
+    el.setAttribute('data-sky', resolved.skyId)
+    el.setAttribute('data-fx-scanlines', resolved.effectiveScanlines)
+    el.setAttribute('data-fx-texture', resolved.effectiveTexture ? 'on' : 'off')
+    el.setAttribute('data-mode', cleanMode ? 'clean' : 'normal')
+    canvasColorsRef.current = canvasColors
+  }, [resolved, cleanMode, canvasColors])
+
+  const cancelPreview = useCallback(() => {
+    clearPreviewTimers()
+    setPreviewState(prev => transitionPreview(prev, { type: 'cancel' }))
+    setPreviewSec(0)
+  }, [clearPreviewTimers])
+
+  const startPreview = useCallback((skinId) => {
+    if (!Object.hasOwn(SKINS, skinId)) return
+    clearPreviewTimers()
+    const token = ++previewTokenRef.current
+    setPreviewState(prev => transitionPreview(prev, { type: 'start', skin: skinId, token }))
+    setPreviewSec(PREVIEW_DURATION_SEC)
+    previewTickRef.current = setInterval(() => {
+      setPreviewSec(sec => (sec > 1 ? sec - 1 : 0))
+    }, 1000)
+    previewTimeoutRef.current = setTimeout(() => {
+      clearPreviewTimers()
+      setPreviewState(prev => transitionPreview(prev, { type: 'expire', token }))
+      setPreviewSec(0)
+    }, PREVIEW_DURATION_SEC * 1000)
+  }, [clearPreviewTimers])
+
+  const runFlash = useCallback((apply) => {
+    clearTimeout(flashTimerRef.current)
+    if (reducedRef.current || cleanRef.current) {
+      setTransitioning(false)
+      apply()
+      return
+    }
+    setTransitioning(true)
+    flashTimerRef.current = setTimeout(() => {
+      apply()
+      setTransitioning(false)
+    }, 180)
+  }, [])
+
+  const setSkin = useCallback((skinId) => {
+    if (!Object.hasOwn(SKINS, skinId)) return false
+    const owned = FREE_SKIN_IDS.includes(skinId) || getUnlockedSkins().includes(skinId)
+    if (!owned) return false
+    clearPreviewTimers()
+    setPreviewState(prev => transitionPreview(prev, { type: 'unlock', skin: skinId }))
+    setPreviewSec(0)
+    setPersisted(prev => ({
+      ...prev,
+      skin: skinId,
+      mode: SKINS[skinId].modes.includes(prev.mode) ? prev.mode : SKINS[skinId].modes[0],
+    }))
+    return true
+  }, [clearPreviewTimers])
+
+  const setMode = useCallback((nextMode, opts = {}) => {
+    if (nextMode !== 'light' && nextMode !== 'dark') return
+    const persistSky = opts.persist !== false
+    clearTimeout(flashTimerRef.current)
+    setTransitioning(false)
+    setPersisted(prev => {
+      const nextSky = nextMode === 'dark' ? prev.lastDarkSky : prev.lastLightSky
+      return {
+        ...prev,
+        mode: nextMode,
+        skyAuto: persistSky ? false : prev.skyAuto,
+        skyId: persistSky ? nextSky : prev.skyId,
+      }
+    })
+  }, [])
+
+  const toggleMode = useCallback(() => {
+    if (resolved.isSingleModeSkin) return
+    runFlash(() => {
+      setPersisted(prev => {
+        const nextMode = prev.mode === 'dark' ? 'light' : 'dark'
+        return {
+          ...prev,
+          mode: nextMode,
+          skyAuto: false,
+          skyId: nextMode === 'dark' ? prev.lastDarkSky : prev.lastLightSky,
+        }
+      })
+    })
+  }, [resolved.isSingleModeSkin, runFlash])
+
+  const setPalette = useCallback((id) => {
+    if (!Object.hasOwn(PALETTES, id)) return false
+    const curSkin = previewState?.skin ?? persistedRef.current.skin
+    const skinSpec = SKINS[curSkin] ?? SKINS.classic
+    if (skinSpec.palettePolicy === 'locked') return false
+
+    if (curSkin === 'crt') {
+      if (!skinSpec.allowedPalettes.includes(id)) return false
+      setPersisted(prev => ({ ...prev, crtPhosphor: id }))
+      return true
+    }
+    if (curSkin === 'synthwave') {
+      if (!skinSpec.allowedPalettes.includes(id)) return false
+      const unlocked = id === 'synthwave' || id === 'cyberpunk' || getUnlockedPalettes().includes(id)
+      if (!unlocked) return false
+      setPersisted(prev => ({ ...prev, synthPalette: id }))
+      return true
+    }
+    // Mixable skin (classic / blueprint)
+    if (!PALETTES[id].mixable) return false
+    const unlocked = FREE_PALETTE_IDS.includes(id) || getUnlockedPalettes().includes(id)
+    if (!unlocked) return false
+    const isDark = resolved.effectiveMode === 'dark'
+    setPersisted(prev => isDark ? { ...prev, paletteDark: id } : { ...prev, paletteLight: id })
+    return true
+  }, [previewState, resolved.effectiveMode])
+
+  const setSky = useCallback((skyId) => {
+    if (!Object.hasOwn(SKY_MAP, skyId)) return
+    const isSkyDark = SKY_MAP[skyId].dark
+    setPersisted(prev => ({
+      ...prev,
+      skyAuto: false,
+      skyId,
+      mode: isSkyDark ? 'dark' : 'light',
+      lastDarkSky: isSkyDark ? skyId : prev.lastDarkSky,
+      lastLightSky: !isSkyDark ? skyId : prev.lastLightSky,
+    }))
+  }, [])
+
+  const setSkyAuto = useCallback((enabled) => {
+    const next = Boolean(enabled)
+    setPersisted(prev => {
+      if (!next) return { ...prev, skyAuto: false }
+      const timed = skyIdFromTime()
+      const timedDark = SKY_MAP[timed].dark
+      return {
+        ...prev,
+        skyAuto: true,
+        skyId: timed,
+        mode: timedDark ? 'dark' : 'light',
+      }
+    })
+  }, [])
+
+  const setScanlines = useCallback((pref) => {
+    if (!['auto', 'off', 'subtle', 'retro'].includes(pref)) return
+    setPersisted(prev => ({ ...prev, fx: { ...prev.fx, scanlines: pref } }))
+  }, [])
+
+  const setTexture = useCallback((on) => {
+    setPersisted(prev => ({ ...prev, fx: { ...prev.fx, texture: Boolean(on) } }))
+  }, [])
+
+  const setSfx = useCallback((on) => {
+    setPersisted(prev => ({ ...prev, fx: { ...prev.fx, sfx: Boolean(on) } }))
+  }, [])
+
+  const setCleanMode = useCallback((on) => {
+    const next = Boolean(on)
+    if (next) {
+      clearPreviewTimers()
+      setPreviewState(prev => transitionPreview(prev, { type: 'clean' }))
+      setPreviewSec(0)
+    }
+    setCleanModeState(next)
+    sessionSet('clean-mode', next ? '1' : '0')
+    if (!next && cleanFromUrl) {
+      setCleanFromUrl(false)
+      try {
+        const url = new URL(window.location.href)
+        url.searchParams.delete('clean')
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+      } catch {
+        // Ignore History API errors
+      }
+    }
+  }, [cleanFromUrl, clearPreviewTimers])
+
+  const resetClassic = useCallback(() => {
+    cancelPreview()
+    setPersisted(prev => ({
+      ...prev,
+      skin: 'classic',
+      paletteLight: 'seafoam',
+      paletteDark: 'ocean',
+      fx: { ...prev.fx, scanlines: 'auto', texture: true },
+    }))
+  }, [cancelPreview])
+
+  const purchaseSkin = useCallback((skinId) => {
+    const spec = SKINS[skinId]
+    if (!spec) return { ok: false }
+    const res = unlockSkin(skinId, spec.cost)
+    if (res.ok) {
+      setUnlockedSkins(res.unlocked)
+      clearPreviewTimers()
+      setPreviewState(prev => transitionPreview(prev, { type: 'unlock', skin: skinId }))
+      setPreviewSec(0)
+      setPersisted(prev => ({
+        ...prev,
+        skin: skinId,
+        mode: spec.modes.includes(prev.mode) ? prev.mode : spec.modes[0],
+      }))
+    }
+    return res
+  }, [clearPreviewTimers])
+
+  const purchasePalette = useCallback((palId) => {
+    const spec = PALETTES[palId]
+    if (!spec) return { ok: false }
+    const res = unlockPalette(palId, spec.cost)
+    if (res.ok) {
+      setUnlockedPalettes(res.unlocked)
+    }
+    return res
+  }, [])
+
+  const preview = useMemo(
+    () => (previewState ? { skin: previewState.skin, remainingSec: previewSec } : null),
+    [previewState, previewSec],
+  )
+
+  const value = useMemo(() => ({
+    persisted,
+    resolved,
+    preview,
+    unlockedSkins,
+    unlockedPalettes,
+    reducedMotion,
+    cleanMode,
+    cleanFromUrl,
+    transitioning,
+    setSkin,
+    setMode,
+    toggleMode,
+    setPalette,
+    setSky,
+    setSkyAuto,
+    setScanlines,
+    setTexture,
+    setSfx,
+    setCleanMode,
+    startPreview,
+    cancelPreview,
+    resetClassic,
+    purchaseSkin,
+    purchasePalette,
+    canvasColors,
+    canvasColorsRef,
+  }), [
+    persisted, resolved, preview, unlockedSkins, unlockedPalettes, reducedMotion,
+    cleanMode, cleanFromUrl, transitioning, setSkin, setMode, toggleMode, setPalette,
+    setSky, setSkyAuto, setScanlines, setTexture, setSfx, setCleanMode, startPreview,
+    cancelPreview, resetClassic, purchaseSkin, purchasePalette, canvasColors,
+  ])
+
+  return (
+    <ThemeContext.Provider value={value}>
+      {children}
+    </ThemeContext.Provider>
+  )
+}
+
+export function useTheme() {
+  const ctx = useContext(ThemeContext)
+  if (!ctx) throw new Error('useTheme must be used inside <ThemeProvider>')
+  return ctx
+}
+
+export function useCanvasTheme() {
+  const { canvasColors, canvasColorsRef, resolved, reducedMotion, cleanMode } = useTheme()
+  return {
+    colors: canvasColors,
+    colorsRef: canvasColorsRef,
+    skyId: resolved.skyId,
+    skyWeather: canvasColors.skyWeather,
+    skinId: resolved.activeSkinId,
+    isDark: resolved.isDark,
+    reducedMotion,
+    cleanMode,
+  }
+}

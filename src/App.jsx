@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import Nav from './components/Nav'
-import Hero, { SKY_STATES, skyIdxFromTime } from './components/Hero'
+import Hero from './components/Hero'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
 import Contact from './components/Contact'
@@ -18,6 +18,7 @@ import PlayerStats from './components/PlayerStats'
 import CoinDisplay from './components/CoinDisplay'
 import HireMeXP from './components/HireMeXP'
 import ErrorBoundary from './components/ErrorBoundary'
+import { useTheme } from './theme/ThemeContext'
 import { useKonami } from './hooks/useKonami'
 import { addCoins } from './utils/coins'
 import { storageGet, storageSet, sessionGet, sessionSet } from './utils/storage'
@@ -34,27 +35,17 @@ const CodeTyper = lazy(() => import('./components/CodeTyper'))
 const Leaderboard = lazy(() => import('./components/Leaderboard'))
 const CoinShop    = lazy(() => import('./components/CoinShop'))
 
-function getInitialTheme() {
-  const saved = storageGet('theme')
-  if (saved === 'dark') return { dark: true, saved: true }
-  if (saved === 'light') return { dark: false, saved: true }
-  return { dark: SKY_STATES[skyIdxFromTime()].dark, saved: false }
-}
-
 export default function App() {
-  const initialTheme = useRef(null)
-  if (initialTheme.current === null) initialTheme.current = getInitialTheme()
+  const {
+    persisted,
+    resolved,
+    cleanMode,
+    transitioning,
+    toggleMode,
+    setMode,
+    setPalette,
+  } = useTheme()
 
-  const [dark, setDark] = useState(initialTheme.current.dark)
-  const darkRef = useRef(dark)
-  darkRef.current = dark
-  const [hasSavedTheme, setHasSavedTheme] = useState(initialTheme.current.saved)
-  const [lightPalette, setLightPalette] = useState(
-    () => storageGet('palette-light', 'seafoam')
-  )
-  const [darkPalette, setDarkPalette] = useState(
-    () => storageGet('palette-dark', 'ocean')
-  )
   const [booted, setBooted]       = useState(() => sessionGet('booted') === 'true')
   const [termOpen, setTermOpen]   = useState(false)
   const [snakeOpen, setSnakeOpen] = useState(false)
@@ -70,57 +61,15 @@ export default function App() {
   const [shopOpen, setShopOpen]       = useState(false)
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [konamiOn, setKonamiOn]   = useState(false)
-  const [transitioning, setTransitioning] = useState(false)
-  const darkTimerRef = useRef(null)
-
-  const palette = dark ? darkPalette : lightPalette
-
-  const setPalette = (id) => {
-    if (dark) { setDarkPalette(id);  storageSet('palette-dark',  id) }
-    else      { setLightPalette(id); storageSet('palette-light', id) }
-  }
 
   const handleBootDone = useCallback(() => {
     sessionSet('booted', 'true')
     setBooted(true)
   }, [])
 
-  const toggleDark = useCallback(() => {
-    clearTimeout(darkTimerRef.current)
-    setTransitioning(true)
-    darkTimerRef.current = setTimeout(() => {
-      const next = !darkRef.current
-      darkRef.current = next
-      setDark(next)
-      storageSet('theme', next ? 'dark' : 'light')
-      setHasSavedTheme(true)
-      setTransitioning(false)
-    }, 180)
-  }, [])
-
   const handleSkyThemeChange = useCallback((nextDark, persist = true) => {
-    clearTimeout(darkTimerRef.current)
-    setTransitioning(false)
-    darkRef.current = nextDark
-    setDark(nextDark)
-    if (persist) {
-      setHasSavedTheme(true)
-      storageSet('theme', nextDark ? 'dark' : 'light')
-    }
-  }, [])
-
-  useEffect(() => () => clearTimeout(darkTimerRef.current), [])
-
-  useEffect(() => {
-    const next = dark ? 'dark' : 'light'
-    if (document.documentElement.getAttribute('data-theme') !== next) {
-      document.documentElement.setAttribute('data-theme', next)
-    }
-  }, [dark])
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-palette', palette)
-  }, [palette])
+    setMode(nextDark ? 'dark' : 'light', { persist })
+  }, [setMode])
 
   useEffect(() => {
     if (storageGet('first-visit-gift')) return
@@ -186,17 +135,27 @@ export default function App() {
     <>
       <a href="#main-content" className="skip-link">Skip to content</a>
 
-      {!booted && <BootSequence onDone={handleBootDone} />}
+      {!booted && !cleanMode && <BootSequence onDone={handleBootDone} />}
       {transitioning && <div className="theme-flash" aria-hidden="true" />}
+      <div className="fx-crt-overlay" aria-hidden="true" />
 
       <ScrollProgress />
       <Cursor />
       <ScrollWalker />
 
-      <Nav dark={dark} toggleDark={toggleDark} palette={palette} setPalette={setPalette} />
+      <Nav
+        dark={resolved.isDark}
+        toggleDark={toggleMode}
+        palette={resolved.effectivePalette}
+        setPalette={setPalette}
+      />
 
       <main id="main-content">
-        <Hero dark={dark} hasSavedTheme={hasSavedTheme} onSkyThemeChange={handleSkyThemeChange} />
+        <Hero
+          dark={resolved.isDark}
+          hasSavedTheme={!persisted.skyAuto}
+          onSkyThemeChange={handleSkyThemeChange}
+        />
         <div className="post-hero-content">
           <hr className="divider" />
           <Now />

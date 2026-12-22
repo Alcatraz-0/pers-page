@@ -16,18 +16,8 @@ const SceneCanvas = forwardRef(function SceneCanvas({ mode = 'night' }, ref) {
   const { colorsRef, reducedMotion } = useCanvasTheme()
   const canvasRef       = useRef(null)
   const modeRef         = useRef(mode)
-  const reinitRef       = useRef(false)
+  modeRef.current = mode
   const meteorShowerRef = useRef(false)
-  const restartDrawRef  = useRef(null)
-
-  useEffect(() => {
-    if (modeRef.current !== mode) {
-      const wasIdle = modeRef.current === 'none'
-      modeRef.current = mode
-      reinitRef.current = true
-      if (wasIdle && mode !== 'none') restartDrawRef.current?.()
-    }
-  }, [mode])
 
   useImperativeHandle(ref, () => ({
     triggerMeteorShower() {
@@ -224,8 +214,6 @@ const SceneCanvas = forwardRef(function SceneCanvas({ mode = 'night' }, ref) {
       if (ts - lastFrame < FRAME_MS) { raf = requestAnimationFrame(draw); return }
       lastFrame = ts
 
-      if (reinitRef.current) { reinitRef.current = false; init() }
-
       if (meteorShowerRef.current) {
         meteorShowerRef.current = false
         if (modeRef.current === 'night' || modeRef.current === 'evening') {
@@ -272,18 +260,12 @@ const SceneCanvas = forwardRef(function SceneCanvas({ mode = 'night' }, ref) {
       else init()
     }
 
-    restartDrawRef.current = () => {
-      if (reducedMotion) { drawStatic(); return }
-      if (visible && !document.hidden && !raf) raf = requestAnimationFrame(draw)
-    }
-
     const resizeObs = new ResizeObserver(resize)
     resizeObs.observe(canvas)
     resize()
 
     if (reducedMotion) {
       return () => {
-        restartDrawRef.current = null
         resizeObs.disconnect()
       }
     }
@@ -306,7 +288,7 @@ const SceneCanvas = forwardRef(function SceneCanvas({ mode = 'night' }, ref) {
 
     return () => {
       if (raf) cancelAnimationFrame(raf)
-      raf = null; restartDrawRef.current = null
+      raf = null
       document.removeEventListener('visibilitychange', onVisibility)
       io.disconnect(); resizeObs.disconnect()
     }

@@ -204,11 +204,22 @@ export default function FooterLandscape() {
   const { colorsRef, skyId, skyWeather, reducedMotion } = useCanvasTheme()
   const weatherRef = useFooterWeatherCanvas(skyWeather, colorsRef, reducedMotion)
   const [catBubble, setCatBubble] = useState(false)
+  const catTimerRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(catTimerRef.current), [])
 
   const handleCatClick = () => {
     if (catBubble) return
     playSuccess(); addCoins(5); setCatBubble(true)
-    setTimeout(() => setCatBubble(false), 1800)
+    clearTimeout(catTimerRef.current)
+    catTimerRef.current = setTimeout(() => setCatBubble(false), 1800)
+  }
+
+  const handleCatKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      handleCatClick()
+    }
   }
 
   const isDayFlora = skyWeather === 'butterflies' || skyWeather === 'golden'
@@ -265,8 +276,15 @@ export default function FooterLandscape() {
       <div className="fl-ground-sprites">
         <img src={`${S}animated_frog_2_idle_48x48.gif`} alt="" className="fl-sprite fl-frog fl-frog-sm" />
         <img src={`${S}animated_frog_idle_48x48.gif`}   alt="" className="fl-sprite fl-frog fl-frog-md" />
-        <div className="fl-cat-wrap" onClick={handleCatClick}>
-          <img src={`${S}animated_cat_48x48.gif`} alt="cat" className="fl-sprite fl-cat" />
+        <div
+          className="fl-cat-wrap"
+          role="button"
+          tabIndex={0}
+          aria-label="Pet the cat for 5 coins"
+          onClick={handleCatClick}
+          onKeyDown={handleCatKeyDown}
+        >
+          <img src={`${S}animated_cat_48x48.gif`} alt="" className="fl-sprite fl-cat" />
           {catBubble && <span className="cat-bubble">MEOW! +5 🪙</span>}
         </div>
         <img src={`${S}animated_frog_3_idle_48x48.gif`} alt="" className="fl-sprite fl-frog fl-frog-md" />

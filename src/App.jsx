@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Projects from './components/Projects'
@@ -96,11 +96,19 @@ export default function App() {
     return () => clearTimeout(t)
   }, [])
 
+  const konamiTimerRef = useRef(null)
+
+  useEffect(() => () => {
+    clearTimeout(konamiTimerRef.current)
+    document.documentElement.classList.remove('konami')
+  }, [])
+
   const activateKonami = useCallback(() => {
     addCoins(50)
     setKonamiOn(true)
     document.documentElement.classList.add('konami')
-    setTimeout(() => {
+    clearTimeout(konamiTimerRef.current)
+    konamiTimerRef.current = setTimeout(() => {
       document.documentElement.classList.remove('konami')
       setKonamiOn(false)
     }, 6000)

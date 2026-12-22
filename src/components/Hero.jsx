@@ -65,7 +65,7 @@ export default function Hero() {
   const sliderRef     = useRef(null)
   const horizonRef    = useRef(null)
   const sceneRef      = useRef(null)
-  const scrollYRef    = useRef(0)
+  const scrollYRef    = useRef(typeof window !== 'undefined' ? window.scrollY : 0)
   const mouseOffRef   = useRef({ x: 0, y: 0 })
   const cloudFarRef   = useRef(null)
   const cloudMidRef   = useRef(null)
@@ -138,7 +138,12 @@ export default function Hero() {
       }
 
       const slider = sliderRef.current
-      if (slider) slider.style.opacity = String(Math.max(0, 1 - prog * 2.5))
+      if (slider) {
+        const sOp = Math.max(0, 1 - prog * 2.5)
+        slider.style.opacity = String(sOp)
+        slider.style.pointerEvents = sOp <= 0.05 ? 'none' : 'auto'
+        slider.style.visibility = sOp <= 0.01 ? 'hidden' : 'visible'
+      }
 
       const horizon = horizonRef.current
       if (horizon) {

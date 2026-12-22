@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 
 const LINES = [
   { text: 'ANAND_OS v2026.12 BIOS', cls: 'c1' },
@@ -35,17 +35,26 @@ export default function BootSequence({ onDone }) {
   const [visibleCount, setVisibleCount] = useState(() => (reduced ? LINES.length : 0))
   const [fading, setFading]           = useState(false)
   const [gone, setGone]               = useState(false)
+  const dismissingRef = useRef(false)
+  const fadeTimerRef = useRef(null)
+  const doneTimerRef = useRef(null)
+
+  useEffect(() => () => {
+    clearTimeout(fadeTimerRef.current)
+    clearTimeout(doneTimerRef.current)
+  }, [])
 
   const dismiss = useCallback(() => {
-    if (fading || gone) return
+    if (dismissingRef.current || fading || gone) return
+    dismissingRef.current = true
     if (reduced) {
       setGone(true)
       onDone()
       return
     }
     setFading(true)
-    setTimeout(() => setGone(true), 550)
-    setTimeout(onDone, 550)
+    fadeTimerRef.current = setTimeout(() => setGone(true), 550)
+    doneTimerRef.current = setTimeout(onDone, 550)
   }, [fading, gone, onDone, reduced])
 
   // CRT unblank — wait for expand animation (skipped under reduced motion)

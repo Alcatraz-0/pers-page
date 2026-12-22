@@ -53,7 +53,7 @@ export default function PixelSprite() {
     canvas.height = rows * PX
 
     if (reducedMotion) {
-      paintFrame(ctx, canvas, 0, colors.c1)
+      paintFrame(ctx, canvas, 0, colorsRef.current.c1)
       return undefined
     }
 
@@ -98,7 +98,13 @@ export default function PixelSprite() {
       document.removeEventListener('visibilitychange', onVisibility)
       io.disconnect()
     }
-  }, [colors.c1, colorsRef, reducedMotion])
+  }, [colorsRef, reducedMotion])
+
+  // Repaint static frame cleanly when accent changes under reduced motion
+  useEffect(() => {
+    if (!reducedMotion || !ref.current) return
+    paintFrame(ref.current.getContext('2d'), ref.current, 0, colors.c1)
+  }, [colors.c1, reducedMotion])
 
   return (
     <canvas

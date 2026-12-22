@@ -86,9 +86,15 @@ export default function ScrollWalker() {
     }
 
     write()
+    const bodyRo = new ResizeObserver(() => {
+      recompute()
+      onScroll()
+    })
+    bodyRo.observe(document.body)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', recompute)
     return () => {
+      bodyRo.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', recompute)
       if (rafId) cancelAnimationFrame(rafId)

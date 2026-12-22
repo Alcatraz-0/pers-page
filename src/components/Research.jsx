@@ -1,5 +1,6 @@
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { RESEARCH } from '../data/index'
+import { playClick } from '../utils/sound'
 
 const S = '/sprites/'
 const L = '/scenes/library/'
@@ -11,7 +12,7 @@ const LIB_POSITIONS = [
   [78,2],[78,14],[78,72],[78,86],[78,96],[78,98],
 ]
 
-export default function Research() {
+export default function Research({ onLaunchDemo }) {
   const [ref, visible] = useScrollReveal()
 
   return (
@@ -52,6 +53,15 @@ export default function Research() {
             <p className="research-venue">{r.venue}</p>
             <p className="research-abstract">{r.abstract}</p>
             <div className="research-actions">
+              {i === 1 && onLaunchDemo && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => { playClick(); onLaunchDemo('sampl') }}
+                >
+                  ▶ LIVE QST / FPGA DEMO
+                </button>
+              )}
               {r.actions.map(a =>
                 a.href ? (
                   <a

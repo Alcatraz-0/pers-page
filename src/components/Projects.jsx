@@ -4,8 +4,14 @@ import { PROJECTS, PROJECT_FILTERS } from '../data/index'
 import { ROLE_LENSES, sortProjectsForRole, isProjectHighlighted } from '../data/roles'
 import { playClick } from '../utils/sound'
 
-function FlipCard({ p, highlighted }) {
+const DEMO_BY_PROJECT = {
+  '001': 'sec-rag',
+  '006': 'oplexa',
+}
+
+function FlipCard({ p, highlighted, onLaunchDemo }) {
   const [flipped, setFlipped] = useState(false)
+  const demoId = DEMO_BY_PROJECT[p.id] || null
   const toggleFlip = () => {
     setFlipped(f => !f)
     playClick()
@@ -26,6 +32,16 @@ function FlipCard({ p, highlighted }) {
             {p.tech.map(t => <span key={t} className="tech-tag">{t}</span>)}
           </div>
           <div className="flip-card-footer">
+            {demoId && onLaunchDemo && (
+              <button
+                type="button"
+                className="flip-demo-btn"
+                onClick={() => { playClick(); onLaunchDemo(demoId) }}
+                tabIndex={flipped ? -1 : 0}
+              >
+                ▶ LIVE DEMO
+              </button>
+            )}
             {p.github && (
               <a
                 href={p.github}
@@ -71,6 +87,16 @@ function FlipCard({ p, highlighted }) {
           </div>
 
           <div className="flip-card-footer">
+            {demoId && onLaunchDemo && (
+              <button
+                type="button"
+                className="flip-demo-btn"
+                onClick={() => { playClick(); onLaunchDemo(demoId) }}
+                tabIndex={flipped ? -1 : 0}
+              >
+                ▶ LIVE DEMO
+              </button>
+            )}
             {p.github && (
               <a
                 href={p.github}
@@ -98,7 +124,7 @@ function FlipCard({ p, highlighted }) {
   )
 }
 
-export default function Projects({ roleId = 'all', lens, onSelectRole }) {
+export default function Projects({ roleId = 'all', lens, onSelectRole, onLaunchDemo }) {
   const [ref, visible] = useScrollReveal()
   const [filter, setFilter] = useState('all')
 
@@ -148,7 +174,7 @@ export default function Projects({ roleId = 'all', lens, onSelectRole }) {
 
       <div className="projects-grid">
         {filtered.map(p => (
-          <FlipCard key={p.id} p={p} highlighted={isProjectHighlighted(p.id, roleId)} />
+          <FlipCard key={p.id} p={p} highlighted={isProjectHighlighted(p.id, roleId)} onLaunchDemo={onLaunchDemo} />
         ))}
       </div>
     </section>

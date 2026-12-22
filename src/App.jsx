@@ -40,6 +40,9 @@ const Leaderboard = lazy(() => import('./components/Leaderboard'))
 const CoinShop    = lazy(() => import('./components/CoinShop'))
 const DisplayProperties = lazy(() => import('./components/DisplayProperties'))
 const ShortcutOverlay   = lazy(() => import('./components/ShortcutOverlay'))
+const OplexaRouterDemo  = lazy(() => import('./components/demos/OplexaRouterDemo'))
+const SamplQstDemo      = lazy(() => import('./components/demos/SamplQstDemo'))
+const SecRagDemo        = lazy(() => import('./components/demos/SecRagDemo'))
 
 export default function App() {
   const { cleanMode, transitioning } = useTheme()
@@ -60,6 +63,7 @@ export default function App() {
   const [shopOpen, setShopOpen]       = useState(false)
   const [displayTab, setDisplayTab]   = useState(null) // null | 'skin' | 'accent' | 'fx'
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [activeDemo, setActiveDemo]   = useState(null) // null | 'oplexa' | 'sampl' | 'sec-rag'
   const [musicOn, setMusicOn]         = useState(false)
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [konamiOn, setKonamiOn]   = useState(false)
@@ -142,6 +146,7 @@ export default function App() {
       setShopOpen(false)
       setDisplayTab(null)
       setShortcutsOpen(false)
+      setActiveDemo(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -183,6 +188,7 @@ export default function App() {
     setShopOpen(false)
     setDisplayTab(null)
     setShortcutsOpen(false)
+    setActiveDemo(null)
     setWabActive(false)
   }, [])
 
@@ -214,9 +220,9 @@ export default function App() {
           <hr className="divider" />
           <PlayerStats />
           <hr className="divider" />
-          <Projects roleId={roleId} lens={lens} onSelectRole={setRoleId} />
+          <Projects roleId={roleId} lens={lens} onSelectRole={setRoleId} onLaunchDemo={setActiveDemo} />
           <hr className="divider" />
-          <Research />
+          <Research onLaunchDemo={setActiveDemo} />
           <hr className="divider" />
           <Skills roleId={roleId} />
           <hr className="divider" />
@@ -273,6 +279,9 @@ export default function App() {
               onOpenDisplay={() => setDisplayTab('skin')}
             />
           )}
+          {activeDemo === 'oplexa'  && <OplexaRouterDemo onClose={() => setActiveDemo(null)} />}
+          {activeDemo === 'sampl'   && <SamplQstDemo     onClose={() => setActiveDemo(null)} />}
+          {activeDemo === 'sec-rag' && <SecRagDemo       onClose={() => setActiveDemo(null)} />}
         </Suspense>
       </ErrorBoundary>
 

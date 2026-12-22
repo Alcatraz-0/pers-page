@@ -7,7 +7,7 @@ import {
   UPGRADES,
 } from '../theme/registry'
 import { getCoins, spendCoins } from '../utils/coins'
-import { playBlip, playSuccess } from '../utils/sound'
+import { playBlip, playSuccess, playUnlockChime } from '../utils/sound'
 import { storageGet, storageSet } from '../utils/storage'
 
 export default function CoinShop({ onClose }) {
@@ -38,7 +38,7 @@ export default function CoinShop({ onClose }) {
     const res = purchaseSkin(id)
     if (res.ok) {
       setCoins(res.balance)
-      playSuccess()
+      playUnlockChime()
     } else {
       setCoins(getCoins())
       playBlip(200)
@@ -49,7 +49,7 @@ export default function CoinShop({ onClose }) {
     const res = purchasePalette(id)
     if (res.ok) {
       setCoins(res.balance)
-      playSuccess()
+      playUnlockChime()
     } else {
       setCoins(getCoins())
       playBlip(200)

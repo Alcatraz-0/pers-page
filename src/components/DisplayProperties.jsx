@@ -7,7 +7,7 @@ import {
   SKY_STATES,
 } from '../theme/registry'
 import { getCoins } from '../utils/coins'
-import { playBlip, playClick, playSuccess } from '../utils/sound'
+import { playBlip, playClick, playSuccess, playUnlockChime } from '../utils/sound'
 
 const TABS = [
   { id: 'skin',   label: 'WORLD SKIN' },
@@ -116,7 +116,7 @@ export default function DisplayProperties({
     const res = purchaseSkin(id)
     if (res.ok) {
       setCoins(res.balance)
-      playSuccess()
+      playUnlockChime()
     } else {
       setCoins(getCoins())
       playBlip(200)

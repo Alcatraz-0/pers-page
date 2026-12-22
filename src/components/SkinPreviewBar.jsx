@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTheme } from '../theme/ThemeContext'
 import { SKINS } from '../theme/registry'
 import { getCoins } from '../utils/coins'
-import { playBlip, playClick, playSuccess } from '../utils/sound'
+import { playBlip, playClick, playUnlockChime } from '../utils/sound'
 
 export default function SkinPreviewBar() {
   const { preview, cancelPreview, purchaseSkin } = useTheme()
@@ -22,7 +22,7 @@ export default function SkinPreviewBar() {
     const res = purchaseSkin(preview.skin)
     if (res.ok) {
       setCoins(res.balance)
-      playSuccess()
+      playUnlockChime()
     } else {
       setCoins(getCoins())
       playBlip(200)

@@ -9,6 +9,7 @@ import {
 } from './resolveTheme'
 import { storageGet, storageSetJSON, sessionGet, sessionSet } from '../utils/storage'
 import { getUnlockedPalettes, getUnlockedSkins, unlockPalette, unlockSkin } from '../utils/coins'
+import { setAudioProfile } from '../utils/sound'
 
 const ThemeContext = createContext(null)
 const PREVIEW_DURATION_SEC = 10
@@ -141,6 +142,15 @@ export function ThemeProvider({ children }) {
     el.setAttribute('data-mode', cleanMode ? 'clean' : 'normal')
     canvasColorsRef.current = canvasColors
   }, [resolved, cleanMode, canvasColors])
+
+  // Sync procedural Web Audio profile without ever autoplaying ambient music
+  useEffect(() => {
+    setAudioProfile({
+      skin: resolved.activeSkinId,
+      skyId: resolved.skyId,
+      sfxEnabled: resolved.effectiveSfx,
+    })
+  }, [resolved.activeSkinId, resolved.skyId, resolved.effectiveSfx])
 
   const cancelPreview = useCallback(() => {
     clearPreviewTimers()

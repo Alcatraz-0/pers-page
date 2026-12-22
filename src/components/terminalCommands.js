@@ -1,6 +1,7 @@
 // Pure interactive terminal command dispatcher (safe Object.hasOwn lookup, zero DOM globals)
 import { PROJECTS, RESEARCH, SKILL_GROUPS, CONTACT_ITEMS, EXPERIENCE } from '../data/index.js'
 import { ACHIEVEMENT_CATALOG } from '../utils/achievements.js'
+import { VFS_HOME, resolvePath, getNode, listDir, readFile, buildTree } from '../os/vfs.js'
 import {
   SKINS, SKIN_IDS, FREE_SKIN_IDS, LOCKED_SKIN_IDS,
   PALETTES, MIXABLE_PALETTE_IDS, FREE_PALETTE_IDS, LOCKED_PALETTE_IDS,
@@ -45,6 +46,9 @@ const COMMANDS = {
     { text: '  sky [id]     set sky (night..storm | auto)' },
     { text: '  crt [mode]   scanlines (auto | off | subtle | retro | on)' },
     { text: '  clean [m]    recruiter clean mode (on | off)' },
+    { text: '  ls [-a] [p]  list virtual filesystem (try ls -a)' },
+    { text: '  cd / cat     browse files (cd projects, cat about.txt)' },
+    { text: '  tree / open  inspect file tree or open link/resume' },
     { text: '  coins        check your coin balance' },
     { text: '  shop         browse skins, palettes & upgrades' },
     { text: '  scores       view game high scores' },
@@ -261,8 +265,55 @@ const COMMANDS = {
     }
     return [{ text: `Invalid option: ${target}. Use on|off`, cls: 'err' }]
   },
-  ls: () => [{ text: 'projects/  skills/  research/  contact/' }],
-  pwd: () => [{ text: '/home/anand/portfolio', cls: 'ok' }],
+  ls: (args, _themeApi, envApi) => {
+    const cwd = envApi?.getCwd?.() || VFS_HOME
+    let showAll = false
+    let target = ''
+    for (const a of args) {
+      if (a === '-a' || a === '-la' || a === '-al') showAll = true
+      else if (!target) target = a
+    }
+    const res = listDir(cwd, target, { all: showAll })
+    if (!res.ok) return [{ text: res.error, cls: 'err' }]
+    if (res.entries.length === 0) return [{ text: '(empty directory)', cls: 'muted' }]
+    return [{
+      text: res.entries.map(e => (e.type === 'dir' ? `${e.name}/` : e.name)).join('  '),
+      cls: 'ok',
+    }]
+  },
+  cd: (args, _themeApi, envApi) => {
+    const cwd = envApi?.getCwd?.() || VFS_HOME
+    const target = args[0] || '~'
+    const abs = resolvePath(cwd, target)
+    const node = getNode(abs)
+    if (!node) return [{ text: `cd: ${target}: No such file or directory`, cls: 'err' }]
+    if (node.type !== 'dir') return [{ text: `cd: ${target}: Not a directory`, cls: 'err' }]
+    envApi?.setCwd?.(abs)
+    return [{ text: abs, cls: 'muted' }]
+  },
+  cat: (args, _themeApi, envApi) => {
+    const cwd = envApi?.getCwd?.() || VFS_HOME
+    const res = readFile(cwd, args[0])
+    if (!res.ok) return [{ text: res.error, cls: 'err' }]
+    return res.content.split('\n').map((line, i) => ({
+      text: line || ' ',
+      cls: i === 0 && line.startsWith('#') ? 'c1' : '',
+    }))
+  },
+  tree: (args, _themeApi, envApi) => {
+    const cwd = envApi?.getCwd?.() || VFS_HOME
+    const res = buildTree(cwd, args[0] || '')
+    if (!res.ok) return [{ text: res.error, cls: 'err' }]
+    return res.lines.map((line, i) => ({ text: line, cls: i === 0 ? 'c2' : '' }))
+  },
+  open: (args, _themeApi, envApi) => {
+    const cwd = envApi?.getCwd?.() || VFS_HOME
+    const res = readFile(cwd, args[0])
+    if (!res.ok) return [{ text: res.error.replace(/^cat:/, 'open:'), cls: 'err' }]
+    if (!res.href) return [{ text: `open: ${args[0]} has no associated link. Use "cat ${args[0]}".`, cls: 'muted' }]
+    return `__OPEN__:${res.href}`
+  },
+  pwd: (_args, _themeApi, envApi) => [{ text: envApi?.getCwd?.() || VFS_HOME, cls: 'ok' }],
   date: () => [{ text: new Date().toDateString().toUpperCase(), cls: 'c1' }],
   clear: () => '__CLEAR__',
   exit:  () => '__EXIT__',
@@ -322,6 +373,8 @@ const COMMANDS = {
     { text: `  ${TIPS[Math.floor(Math.random() * TIPS.length)]}` },
   ],
 }
+
+export const TERMINAL_COMMAND_NAMES = Object.keys(COMMANDS).sort()
 
 export function executeTerminalCommand(rawCmd, themeApi, envApi) {
   const trimmed = String(rawCmd || '').trim().toLowerCase()

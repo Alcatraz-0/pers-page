@@ -101,4 +101,31 @@ for (const bad of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnPro
   assert.ok(rPalList[0].text.includes('PALETTES'), 'palette list should list palettes')
 }
 
+// 9. VFS navigation (ls -a, cd, pwd, cat, tree, open)
+{
+  let cwd = '/home/anand'
+  const { themeApi, envApi } = makeEnv()
+  const vfsEnv = { ...envApi, getCwd: () => cwd, setCwd: (p) => { cwd = p } }
+
+  const lsA = executeTerminalCommand('ls -a', themeApi, vfsEnv)
+  assert.ok(lsA[0].text.includes('.secret'), 'ls -a should list .secret')
+
+  executeTerminalCommand('cd projects', themeApi, vfsEnv)
+  assert.equal(cwd, '/home/anand/projects')
+  const pwdOut = executeTerminalCommand('pwd', themeApi, vfsEnv)
+  assert.equal(pwdOut[0].text, '/home/anand/projects')
+
+  executeTerminalCommand('cd ..', themeApi, vfsEnv)
+  assert.equal(cwd, '/home/anand')
+
+  const catOut = executeTerminalCommand('cat about.txt', themeApi, vfsEnv)
+  assert.ok(catOut.some(l => l.text.includes('ANAND MEENA')))
+
+  const openRes = executeTerminalCommand('open resume.txt', themeApi, vfsEnv)
+  assert.equal(openRes, '__OPEN__:/resume.pdf')
+
+  const treeOut = executeTerminalCommand('tree', themeApi, vfsEnv)
+  assert.ok(treeOut.some(l => l.text.includes('projects/')))
+}
+
 console.log('test-terminal-commands: ALL PASS')

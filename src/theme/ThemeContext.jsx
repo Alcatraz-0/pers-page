@@ -1,6 +1,7 @@
 import {
   createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import {
   SKINS, FREE_SKIN_IDS, PALETTES, FREE_PALETTE_IDS, SKY_MAP, skyIdFromTime,
 } from './registry'
@@ -47,6 +48,7 @@ export function ThemeProvider({ children }) {
   const previewTimeoutRef = useRef(null)
   const previewTickRef = useRef(null)
   const flashTimerRef = useRef(null)
+  const viewTransitionRef = useRef(null)
   const persistedRef = useRef(persisted)
   persistedRef.current = persisted
   const reducedRef = useRef(reducedMotion)
@@ -184,15 +186,30 @@ export function ThemeProvider({ children }) {
   const cancelFlash = useCallback(() => {
     clearTimeout(flashTimerRef.current)
     flashTimerRef.current = null
+    try { viewTransitionRef.current?.skipTransition?.() } catch { /* noop */ }
+    viewTransitionRef.current = null
     setTransitioning(false)
   }, [])
 
   const runFlash = useCallback((apply) => {
-    clearTimeout(flashTimerRef.current)
+    cancelFlash()
     if (reducedRef.current || cleanRef.current) {
-      setTransitioning(false)
       apply()
       return
+    }
+    if (typeof document !== 'undefined' && typeof document.startViewTransition === 'function') {
+      try {
+        const vt = document.startViewTransition(() => {
+          flushSync(() => apply())
+        })
+        viewTransitionRef.current = vt
+        vt.ready?.catch(() => {})
+        vt.updateCallbackDone?.catch(() => {})
+        vt.finished?.catch(() => {}).finally(() => {
+          if (viewTransitionRef.current === vt) viewTransitionRef.current = null
+        })
+        return
+      } catch { /* fall back to classic flash */ }
     }
     setTransitioning(true)
     flashTimerRef.current = setTimeout(() => {
@@ -200,23 +217,24 @@ export function ThemeProvider({ children }) {
       apply()
       setTransitioning(false)
     }, 180)
-  }, [])
+  }, [cancelFlash])
 
   const setSkin = useCallback((skinId) => {
     if (!Object.hasOwn(SKINS, skinId)) return false
     const owned = FREE_SKIN_IDS.includes(skinId) || getUnlockedSkins().includes(skinId)
     if (!owned) return false
-    cancelFlash()
     clearPreviewTimers()
-    setPreviewState(prev => transitionPreview(prev, { type: 'unlock', skin: skinId }))
-    setPreviewSec(0)
-    setPersisted(prev => ({
-      ...prev,
-      skin: skinId,
-      mode: SKINS[skinId].modes.includes(prev.mode) ? prev.mode : SKINS[skinId].modes[0],
-    }))
+    runFlash(() => {
+      setPreviewState(prev => transitionPreview(prev, { type: 'unlock', skin: skinId }))
+      setPreviewSec(0)
+      setPersisted(prev => ({
+        ...prev,
+        skin: skinId,
+        mode: SKINS[skinId].modes.includes(prev.mode) ? prev.mode : SKINS[skinId].modes[0],
+      }))
+    })
     return true
-  }, [cancelFlash, clearPreviewTimers])
+  }, [runFlash, clearPreviewTimers])
 
   const setMode = useCallback((nextMode, opts = {}) => {
     if (nextMode !== 'light' && nextMode !== 'dark') return

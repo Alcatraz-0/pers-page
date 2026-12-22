@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useCanvasTheme } from '../theme/ThemeContext'
 
 const FRAMES = [
   [
@@ -27,12 +28,23 @@ const PX = 4
 const FPS = 12
 const FRAME_MS = 1000 / FPS
 
+function paintFrame(ctx, canvas, frameIdx, fill) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = fill
+  FRAMES[frameIdx].forEach((row, y) => {
+    row.forEach((on, x) => {
+      if (on) ctx.fillRect(x * PX, y * PX, PX, PX)
+    })
+  })
+}
+
 export default function PixelSprite() {
+  const { colors, colorsRef, reducedMotion } = useCanvasTheme()
   const ref = useRef(null)
 
   useEffect(() => {
     const canvas = ref.current
-    if (!canvas) return
+    if (!canvas) return undefined
     const ctx = canvas.getContext('2d')
 
     const cols = FRAMES[0][0].length
@@ -40,34 +52,23 @@ export default function PixelSprite() {
     canvas.width = cols * PX
     canvas.height = rows * PX
 
+    if (reducedMotion) {
+      paintFrame(ctx, canvas, 0, colors.c1)
+      return undefined
+    }
+
     let frame = 0
     let tick = 0
     let raf = null
     let visible = true
     let lastFrame = 0
 
-    // Read once, update only when palette changes
-    let c1 = getComputedStyle(document.documentElement).getPropertyValue('--c1').trim() || '#2563eb'
-    const attrObs = new MutationObserver(() => {
-      c1 = getComputedStyle(document.documentElement).getPropertyValue('--c1').trim() || '#2563eb'
-    })
-    attrObs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-palette'],
-    })
-
     function draw(ts) {
-      if (!visible) { raf = null; return }
+      if (!visible || document.hidden) { raf = null; return }
       if (ts - lastFrame < FRAME_MS) { raf = requestAnimationFrame(draw); return }
       lastFrame = ts
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-      ctx.fillStyle = c1
-      FRAMES[frame].forEach((row, y) => {
-        row.forEach((on, x) => {
-          if (on) ctx.fillRect(x * PX, y * PX, PX, PX)
-        })
-      })
+      paintFrame(ctx, canvas, frame, colorsRef.current.c1)
 
       tick++
       if (tick % 4 === 0) frame = (frame + 1) % 2
@@ -76,19 +77,28 @@ export default function PixelSprite() {
 
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible && !raf) raf = requestAnimationFrame(draw)
+      if (visible && !document.hidden && !raf) raf = requestAnimationFrame(draw)
     }, { threshold: 0 })
     io.observe(canvas)
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (raf) { cancelAnimationFrame(raf); raf = null }
+      } else if (visible && !raf) {
+        raf = requestAnimationFrame(draw)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
 
     raf = requestAnimationFrame(draw)
 
     return () => {
       if (raf) cancelAnimationFrame(raf)
       raf = null
+      document.removeEventListener('visibilitychange', onVisibility)
       io.disconnect()
-      attrObs.disconnect()
     }
-  }, [])
+  }, [colors.c1, colorsRef, reducedMotion])
 
   return (
     <canvas

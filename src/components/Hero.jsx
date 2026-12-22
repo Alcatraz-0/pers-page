@@ -1,7 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useTypewriter } from '../hooks/useTypewriter'
 import { STATS } from '../data/index'
+import { SKY_STATES, skyIdxFromTime } from '../theme/registry'
+import { useTheme } from '../theme/ThemeContext'
 import SceneCanvas from './SceneCanvas'
+
+// Re-export for backward compatibility
+export { SKY_STATES, skyIdxFromTime }
 
 const ROLES = [
   'SOFTWARE ENGINEER · ML & CLOUD INFRA',
@@ -10,43 +15,8 @@ const ROLES = [
 ]
 
 const HERO_TAGS = ['PYTHON', 'PYTORCH', 'AWS', 'KUBERNETES', 'DOCKER', 'RAG / LLM', 'FPGA / HLS4ML', 'REACT / THREE.JS']
-
-export const SKY_STATES = [
-  { id: 'night',     label: 'NIGHT',     icon: '◐', dark: true,  canvas: 'night',
-    variants: ['/sky/night.png', '/sky/night_2.png', '/sky/night_3.png'] },
-  { id: 'dawn',      label: 'DAWN',      icon: '◑', dark: true,  canvas: 'none',
-    variants: ['/sky/dawn.png', '/sky/dawn_2.png', '/sky/dawn_3.png', '/sky/dawn_4.png'] },
-  { id: 'day',       label: 'DAY',       icon: '○', dark: false, canvas: 'none',
-    variants: ['/sky/day.png', '/sky/day_2.png', '/sky/day_3.png', '/sky/day_4.png'] },
-  { id: 'afternoon', label: 'AFTERNOON', icon: '◔', dark: false, canvas: 'none',
-    variants: ['/sky/afternoon.png', '/sky/afternoon_2.png', '/sky/afternoon_3.png', '/sky/afternoon_4.png'] },
-  { id: 'sunset',    label: 'SUNSET',    icon: '◕', dark: true,  canvas: 'none',
-    variants: ['/sky/sunset.png', '/sky/sunset_2.png', '/sky/sunset_3.png', '/sky/sunset_4.png'] },
-  { id: 'evening',   label: 'EVENING',   icon: '●', dark: true,  canvas: 'evening',
-    variants: ['/sky/evening.png', '/sky/evening_2.png', '/sky/evening_3.png', '/sky/evening_4.png'] },
-  { id: 'storm',     label: 'STORM',     icon: '⚡', dark: true,  canvas: 'storm',
-    variants: ['/sky/storm.png', '/sky/storm_2.png'] },
-]
-
 const N = SKY_STATES.length
 const SCROLL_ROOM_VH = 0.5  // extra scroll room as fraction of hero height
-
-export function skyIdxFromTime() {
-  const h = new Date().getHours()
-  if (h < 5)  return 0
-  if (h < 7)  return 1
-  if (h < 16) return 2
-  if (h < 18) return 3
-  if (h < 20) return 4
-  if (h < 22) return 5
-  return 0
-}
-
-function initialSkyIdx(dark) {
-  const timed = skyIdxFromTime()
-  if (SKY_STATES[timed].dark === dark) return timed
-  return dark ? 0 : 2
-}
 
 // 3 butterflies instead of 6 — each animated GIF burns CPU on decode.
 const BUTTERFLIES = [
@@ -77,15 +47,17 @@ function HeroRole() {
   )
 }
 
-export default function Hero({ dark, hasSavedTheme, onSkyThemeChange }) {
-  const [skyIdx, setSkyIdx] = useState(() => initialSkyIdx(dark))
-  const [variantIdx, setVariantIdx] = useState(() => randVariant(initialSkyIdx(dark)))
+export default function Hero() {
+  const { resolved, reducedMotion, setSky } = useTheme()
+  const skyIdx = Math.max(0, SKY_STATES.findIndex(s => s.id === resolved.skyId))
+  const sky = SKY_STATES[skyIdx]
+
+  const [variantIdx, setVariantIdx] = useState(() => randVariant(skyIdx))
   const [variantFading, setVariantFading] = useState(false)
 
   const heroVisibleRef = useRef(true)
   const skyIdxRef      = useRef(skyIdx)
   const variantIdxRef  = useRef(variantIdx)
-  const manualRef      = useRef(Boolean(hasSavedTheme))
   const fadeTimerRef   = useRef(null)
   const heroRef       = useRef(null)
   const skyStackRef   = useRef(null)
@@ -99,22 +71,17 @@ export default function Hero({ dark, hasSavedTheme, onSkyThemeChange }) {
   const cloudMidRef   = useRef(null)
   const cloudNearRef  = useRef(null)
 
-  const sky = SKY_STATES[skyIdx]
   const currentBg = sky.variants[variantIdx % sky.variants.length]
 
-  useEffect(() => { skyIdxRef.current = skyIdx }, [skyIdx])
-  useEffect(() => { variantIdxRef.current = variantIdx }, [variantIdx])
-  useEffect(() => { if (hasSavedTheme) manualRef.current = true }, [hasSavedTheme])
-  useEffect(() => () => clearTimeout(fadeTimerRef.current), [])
-
-  // Sync sky when App's dark theme changes externally (e.g. Nav theme button)
   useEffect(() => {
-    if (SKY_STATES[skyIdxRef.current].dark === dark) return
-    manualRef.current = true
-    const nextIdx = dark ? 0 : 2
-    setSkyIdx(nextIdx)
-    setVariantIdx(randVariant(nextIdx))
-  }, [dark])
+    if (skyIdxRef.current !== skyIdx) {
+      skyIdxRef.current = skyIdx
+      setVariantIdx(randVariant(skyIdx))
+      setVariantFading(false)
+    }
+  }, [skyIdx])
+  useEffect(() => { variantIdxRef.current = variantIdx }, [variantIdx])
+  useEffect(() => () => clearTimeout(fadeTimerRef.current), [])
 
   // Lazy-preload only the active sky state's next variant instead of all 25 PNGs on mount
   useEffect(() => {
@@ -123,24 +90,19 @@ export default function Hero({ dark, hasSavedTheme, onSkyThemeChange }) {
     img.src = SKY_STATES[skyIdx].variants[nextIdx]
   }, [skyIdx, variantIdx])
 
-  // 60s tick — cycle variant; advance sky state by clock only when user has not chosen a theme
+  // 60s variant-only cycle while Hero is visible (clock sky advancement lives in ThemeProvider)
   useEffect(() => {
-    const tick = () => {
-      const target = manualRef.current ? skyIdxRef.current : skyIdxFromTime()
-      setSkyIdx(target)
-      setVariantIdx(nextVariant(target, variantIdxRef.current))
-      if (!manualRef.current) {
-        onSkyThemeChange?.(SKY_STATES[target].dark, false)
-      }
-    }
-    const id = setInterval(tick, 60_000)
+    if (reducedMotion) return undefined
+    const id = setInterval(() => {
+      if (!heroVisibleRef.current || document.hidden) return
+      setVariantIdx(nextVariant(skyIdxRef.current, variantIdxRef.current))
+    }, 60_000)
     return () => clearInterval(id)
-  }, [onSkyThemeChange])
+  }, [reducedMotion])
 
   // Parallax — event-driven (no continuous rAF). Sleeps completely when idle, off-screen, or tab hidden.
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return
+    if (reducedMotion) return undefined
 
     const hero = heroRef.current
     const hasFinePointer = window.matchMedia('(pointer: fine)').matches
@@ -231,25 +193,26 @@ export default function Hero({ dark, hasSavedTheme, onSkyThemeChange }) {
       if (raf) cancelAnimationFrame(raf)
       heroObs.disconnect()
     }
-  }, [])
+  }, [reducedMotion])
 
   const handleManualSelect = (i) => {
-    manualRef.current = true
     clearTimeout(fadeTimerRef.current)
     if (i === skyIdx) {
+      if (reducedMotion) {
+        setVariantIdx(v => nextVariant(i, v))
+        return
+      }
       setVariantFading(true)
       fadeTimerRef.current = setTimeout(() => {
         setVariantIdx(v => nextVariant(i, v))
         setVariantFading(false)
       }, 260)
     } else {
-      setSkyIdx(i)
-      setVariantIdx(randVariant(i))
-      onSkyThemeChange?.(SKY_STATES[i].dark, true)
+      setSky(SKY_STATES[i].id)
     }
   }
 
-  const showButterflies = skyIdx === 2 || skyIdx === 3
+  const showButterflies = !reducedMotion && (skyIdx === 2 || skyIdx === 3)
   const showMoon = sky.id === 'night' || sky.id === 'evening'
   const cloudSet = sky.id
 
@@ -268,7 +231,7 @@ export default function Hero({ dark, hasSavedTheme, onSkyThemeChange }) {
             style={{
               backgroundImage: `url('${currentBg}')`,
               opacity: variantFading ? 0 : 1,
-              transition: variantFading ? 'opacity 0.26s ease' : 'opacity 0.8s ease-in-out',
+              transition: reducedMotion ? 'none' : (variantFading ? 'opacity 0.26s ease' : 'opacity 0.8s ease-in-out'),
             }}
           />
         </div>
@@ -287,7 +250,7 @@ export default function Hero({ dark, hasSavedTheme, onSkyThemeChange }) {
         <div className="hero-horizon" ref={horizonRef} data-sky={sky.id} aria-hidden="true" />
 
         {/* Stars / fireflies / rain canvas */}
-        <SceneCanvas ref={sceneRef} mode={sky.canvas} />
+        <SceneCanvas ref={sceneRef} mode={sky.heroCanvas} />
 
         {/* Clickable moon — night and evening only */}
         {showMoon && (

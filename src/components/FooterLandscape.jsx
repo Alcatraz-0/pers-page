@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { useTheme } from '../theme/ThemeContext'
+import { useCanvasTheme } from '../theme/ThemeContext'
 import { CONTACT_ITEMS } from '../data/index'
 import PixelSprite from './PixelSprite'
 import { addCoins } from '../utils/coins'
 import { playSuccess } from '../utils/sound'
+import { createRainDrops, drawRainDrops } from '../utils/canvasRain'
 
 const FPS = 24
 const FRAME_MS = 1000 / FPS
@@ -11,48 +12,113 @@ const S = '/sprites/'
 const T = '/tiles/'
 
 function rand(min, max) { return min + Math.random() * (max - min) }
+function randInt(min, max) { return Math.floor(rand(min, max + 1)) }
 
-// ── Firefly canvas ────────────────────────────────────────────────────────────
-function useFireflyCanvas(dark) {
+// ── 7-Sky Footer Weather Canvas (zero per-frame DOM reads; halts under reduced motion) ──
+function useFooterWeatherCanvas(skyWeather, colorsRef, reducedMotion) {
   const ref = useRef(null)
   useEffect(() => {
     const canvas = ref.current
-    if (!canvas) return
+    if (!canvas) return undefined
     const ctx = canvas.getContext('2d')
     let W = canvas.offsetWidth, H = canvas.offsetHeight
     canvas.width = W; canvas.height = H
 
-    let raf = null, lastFrame = 0, time = 0, visible = true, flies = []
+    let raf = null, lastFrame = 0, time = 0, visible = true
+    let particles = [], drops = [], bolt = null, nextBolt = 0
 
     function init() {
-      if (!dark) { flies = []; return }
-      flies = Array.from({ length: 26 }, () => ({
-        x: rand(W * 0.08, W * 0.92), y: rand(H * 0.05, H * 0.65),
-        vx: rand(-0.14, 0.14), vy: rand(-0.08, -0.01),
-        phase: rand(0, Math.PI * 2), speed: rand(0.03, 0.08), r: rand(1.5, 2.8),
-      }))
+      bolt = null
+      if (skyWeather === 'storm-rain') {
+        drops = createRainDrops(140, W, H, { minSpeed: 10, maxSpeed: 18, minLen: 5, maxLen: 12, minAlpha: 0.18, maxAlpha: 0.45 })
+        particles = []
+        nextBolt = time + randInt(90, 220)
+      } else if (skyWeather === 'fireflies' || skyWeather === 'dawn-mist' || skyWeather === 'sunset-glow') {
+        drops = []
+        const count = skyWeather === 'fireflies' ? 24 : 14
+        particles = Array.from({ length: count }, () => ({
+          x: rand(W * 0.08, W * 0.92),
+          y: rand(H * 0.08, H * 0.65),
+          vx: rand(-0.14, 0.14),
+          vy: rand(-0.08, -0.01),
+          phase: rand(0, Math.PI * 2),
+          speed: rand(0.03, 0.07),
+          r: skyWeather === 'sunset-glow' ? rand(1.4, 2.4) : rand(1.5, 2.8),
+        }))
+      } else {
+        drops = []
+        particles = []
+      }
+    }
+
+    init()
+
+    if (reducedMotion || skyWeather === 'butterflies' || skyWeather === 'golden') {
+      ctx.clearRect(0, 0, W, H)
+      return undefined
+    }
+
+    function drawBolt() {
+      if (!bolt) return
+      bolt.life++
+      const alpha = bolt.life < 3 ? bolt.life / 3 : Math.max(0, 1 - (bolt.life - 3) / 10)
+      if (alpha <= 0) { bolt = null; return }
+      ctx.fillStyle = colorsRef.current.lightningFlash
+      ctx.fillRect(0, 0, W, H)
+      ctx.beginPath()
+      let cx = bolt.x, cy = 0
+      ctx.moveTo(cx, cy)
+      for (let i = 0; i < 8; i++) {
+        cx += rand(-20, 20)
+        cy += (H * 0.55) / 8
+        ctx.lineTo(cx, cy)
+      }
+      ctx.strokeStyle = colorsRef.current.lightning
+      ctx.globalAlpha = alpha * 0.65
+      ctx.lineWidth = 1.5
+      ctx.stroke()
+      ctx.globalAlpha = 1
     }
 
     function draw(ts) {
-      if (!visible) { raf = null; return }
+      if (!visible || document.hidden) { raf = null; return }
       if (ts - lastFrame < FRAME_MS) { raf = requestAnimationFrame(draw); return }
       lastFrame = ts
       ctx.clearRect(0, 0, W, H)
-      flies.forEach(f => {
-        f.x += f.vx + 0.22 * Math.sin(time * 0.018 + f.phase)
-        f.y += f.vy + 0.12 * Math.cos(time * 0.014 + f.phase)
-        if (f.x < W * 0.05) f.x = W * 0.88
-        if (f.x > W * 0.95) f.x = W * 0.12
-        if (f.y < H * 0.04) f.y = H * 0.6
-        if (f.y > H * 0.7)  f.y = H * 0.2
-        const g = 0.45 + 0.55 * Math.sin(time * f.speed + f.phase)
-        ctx.save()
-        ctx.shadowBlur = 9 + g * 13; ctx.shadowColor = '#aaff55'
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(170,255,80,${0.4 + 0.6 * g})`; ctx.fill()
-        ctx.restore()
-      })
-      time++; raf = requestAnimationFrame(draw)
+      const c = colorsRef.current
+
+      if (skyWeather === 'storm-rain') {
+        drawRainDrops(ctx, drops, W, H, 0.16, c.rain)
+        if (time >= nextBolt) {
+          bolt = { x: rand(W * 0.15, W * 0.85), life: 0 }
+          nextBolt = time + randInt(120, 260)
+        }
+        drawBolt()
+      } else {
+        const glowColor = skyWeather === 'sunset-glow' ? '#fbbf24' : (skyWeather === 'dawn-mist' ? '#fbcfe8' : c.firefly)
+        const baseAlpha = skyWeather === 'dawn-mist' ? 0.35 : 0.72
+        for (let i = 0; i < particles.length; i++) {
+          const f = particles[i]
+          f.x += f.vx + 0.2 * Math.sin(time * 0.018 + f.phase)
+          f.y += f.vy + 0.1 * Math.cos(time * 0.014 + f.phase)
+          if (f.x < W * 0.05) f.x = W * 0.88
+          if (f.x > W * 0.95) f.x = W * 0.12
+          if (f.y < H * 0.04) f.y = H * 0.6
+          if (f.y > H * 0.7) f.y = H * 0.2
+          const g = 0.45 + 0.55 * Math.sin(time * f.speed + f.phase)
+          ctx.save()
+          ctx.globalAlpha = baseAlpha * (0.4 + 0.6 * g)
+          ctx.shadowBlur = 9 + g * 10
+          ctx.shadowColor = glowColor
+          ctx.beginPath()
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
+          ctx.fillStyle = glowColor
+          ctx.fill()
+          ctx.restore()
+        }
+      }
+      time++
+      raf = requestAnimationFrame(draw)
     }
 
     function resize() {
@@ -65,16 +131,32 @@ function useFireflyCanvas(dark) {
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
-      if (visible && !raf) raf = requestAnimationFrame(draw)
+      if (visible && !document.hidden && !raf) raf = requestAnimationFrame(draw)
     }, { threshold: 0 })
-    io.observe(canvas); raf = requestAnimationFrame(draw)
-    return () => { if (raf) cancelAnimationFrame(raf); io.disconnect(); ro.disconnect() }
-  }, [dark])
+    io.observe(canvas)
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (raf) { cancelAnimationFrame(raf); raf = null }
+      } else if (visible && !raf) {
+        raf = requestAnimationFrame(draw)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+
+    raf = requestAnimationFrame(draw)
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      document.removeEventListener('visibilitychange', onVisibility)
+      io.disconnect()
+      ro.disconnect()
+    }
+  }, [skyWeather, colorsRef, reducedMotion])
   return ref
 }
 
-// ── Contact island ────────────────────────────────────────────────────────────
-function ContactIsland({ dark }) {
+// ── Contact island (kept outside .fl-scene-layers so text stays sharp/unfiltered) ──
+function ContactIsland() {
   return (
     <div className="contact-island">
       <div className="island-frame">
@@ -95,7 +177,7 @@ function ContactIsland({ dark }) {
                 <a
                   key={item.label}
                   href={item.href}
-                  className={`island-card${dark ? ' dark' : ''}`}
+                  className="island-card"
                   target={isExternal ? '_blank' : undefined}
                   rel={isExternal ? 'noopener noreferrer' : undefined}
                 >
@@ -104,7 +186,7 @@ function ContactIsland({ dark }) {
               )
             }
             return (
-              <div key={item.label} className={`island-card${dark ? ' dark' : ''}`}>{inner}</div>
+              <div key={item.label} className="island-card">{inner}</div>
             )
           })}
         </div>
@@ -119,8 +201,8 @@ function ContactIsland({ dark }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function FooterLandscape() {
-  const { resolved: { isDark: dark } } = useTheme()
-  const fireflyRef = useFireflyCanvas(dark)
+  const { colorsRef, skyId, skyWeather, reducedMotion } = useCanvasTheme()
+  const weatherRef = useFooterWeatherCanvas(skyWeather, colorsRef, reducedMotion)
   const [catBubble, setCatBubble] = useState(false)
 
   const handleCatClick = () => {
@@ -129,49 +211,56 @@ export default function FooterLandscape() {
     setTimeout(() => setCatBubble(false), 1800)
   }
 
-  const skyBg = dark
-    ? 'linear-gradient(to bottom, #020810 0%, #04101e 50%, #081828 100%)'
-    : 'linear-gradient(to bottom, #87ceeb 0%, #b0d8f0 50%, #c8e8fb 100%)'
+  const isDayFlora = skyWeather === 'butterflies' || skyWeather === 'golden'
+  const showCandles = skyWeather === 'fireflies' || skyWeather === 'sunset-glow' || skyWeather === 'dawn-mist'
+  const showButterflies = isDayFlora && !reducedMotion
 
-  // Tree selection: day=Cherry Blossom + Cedar, night=Dragonwood + Crystal Birch
-  const treeL = dark ? `${T}Dragonwood Tree stage 5.png`       : `${T}Cherry Blossom Tree stage 6.png`
-  const treeR = dark ? `${T}Crystal Birch Tree stage 5.png`    : `${T}Cedar Tree stage 6.png`
-  const treeBgA = dark ? `${T}Fir Tree stage 5.png`            : `${T}Birch Tree 1 stage 5.png`
-  const treeBgB = dark ? `${T}Birch Tree 1 stage 5.png`        : `${T}Hazel Tree stage 5.png`
-  const treeBgC = dark ? `${T}Cedar Tree stage 5.png`          : `${T}Fir Tree stage 5.png`
+  // Tree selection adapts to daylight vs twilight/storm skies
+  const treeL = !isDayFlora ? `${T}Dragonwood Tree stage 5.png`    : `${T}Cherry Blossom Tree stage 6.png`
+  const treeR = !isDayFlora ? `${T}Crystal Birch Tree stage 5.png` : `${T}Cedar Tree stage 6.png`
+  const treeBgA = !isDayFlora ? `${T}Fir Tree stage 5.png`         : `${T}Birch Tree 1 stage 5.png`
+  const treeBgB = !isDayFlora ? `${T}Birch Tree 1 stage 5.png`     : `${T}Hazel Tree stage 5.png`
+  const treeBgC = !isDayFlora ? `${T}Cedar Tree stage 5.png`       : `${T}Fir Tree stage 5.png`
 
-  // Midground trees — smaller stage 4, create depth between bg and foreground
-  const treeMidA = dark ? `${T}Oak Tree stage 4.png`           : `${T}Apple Tree stage 4.png`
-  const treeMidB = dark ? `${T}Willow Tree stage 4.png`        : `${T}Oak Tree stage 4.png`
-  const treeMidC = dark ? `${T}Apple Tree stage 4.png`         : `${T}Willow Tree stage 4.png`
+  const treeMidA = !isDayFlora ? `${T}Oak Tree stage 4.png`        : `${T}Apple Tree stage 4.png`
+  const treeMidB = !isDayFlora ? `${T}Willow Tree stage 4.png`     : `${T}Oak Tree stage 4.png`
+  const treeMidC = !isDayFlora ? `${T}Apple Tree stage 4.png`      : `${T}Willow Tree stage 4.png`
 
   return (
-    <div className="footer-landscape" style={{ background: skyBg }}>
+    <div className="footer-landscape" data-sky={skyId}>
+      <canvas ref={weatherRef} className="landscape-canvas" aria-hidden="true" />
+      {skyId === 'dawn' && <div className="dawn-fog" aria-hidden="true" />}
 
-      <canvas ref={fireflyRef} className="landscape-canvas" />
+      {/* Atmospheric scene wrapper receives --scene-filter without blurring ContactIsland */}
+      <div className="fl-scene-layers" aria-hidden="true">
+        <div className="fl-bg-trees">
+          <img src={treeBgA} alt="" className="fl-bg-tree" style={{ left: '10%' }} loading="lazy" decoding="async" />
+          <img src={treeBgC} alt="" className="fl-bg-tree" style={{ left: '28%' }} loading="lazy" decoding="async" />
+          <img src={treeBgB} alt="" className="fl-bg-tree" style={{ right: '26%' }} loading="lazy" decoding="async" />
+          <img src={treeBgA} alt="" className="fl-bg-tree" style={{ right: '8%', transform: 'scaleX(-1) translateX(0)' }} loading="lazy" decoding="async" />
+          <img src={`${S}animated_japanese_shrine_48x48.gif`} alt="" className="fl-shrine" />
+          {showCandles && <>
+            <img src={`${S}animated_candle_48x48.gif`}      alt="" className="fl-candle fl-candle-l" />
+            <img src={`${S}animated_wall_candle_48x48.gif`} alt="" className="fl-candle fl-candle-r" />
+          </>}
+        </div>
 
-      <div className="fl-bg-trees" aria-hidden="true">
-        <img src={treeBgA} alt="" className="fl-bg-tree" style={{ left: '10%' }} loading="lazy" decoding="async" />
-        <img src={treeBgC} alt="" className="fl-bg-tree" style={{ left: '28%' }} loading="lazy" decoding="async" />
-        <img src={treeBgB} alt="" className="fl-bg-tree" style={{ right: '26%' }} loading="lazy" decoding="async" />
-        <img src={treeBgA} alt="" className="fl-bg-tree" style={{ right: '8%', transform: 'scaleX(-1) translateX(0)' }} loading="lazy" decoding="async" />
-        <img src={`${S}animated_japanese_shrine_48x48.gif`} alt="" className="fl-shrine" />
-        {dark && <>
-          <img src={`${S}animated_candle_48x48.gif`}      alt="" className="fl-candle fl-candle-l" />
-          <img src={`${S}animated_wall_candle_48x48.gif`} alt="" className="fl-candle fl-candle-r" />
-        </>}
+        <div className="fl-midground">
+          <img src={treeMidA} className="fl-sprite fl-tree-mid" alt="" style={{ left: '18%' }} />
+          <img src={treeMidB} className="fl-sprite fl-tree-mid" alt="" style={{ left: '50%', transform: 'translateX(-50%)' }} />
+          <img src={treeMidC} className="fl-sprite fl-tree-mid" alt="" style={{ right: '16%' }} />
+        </div>
+
+        <img src={treeL} alt="" className="fl-tree-fore fl-tree-fore-l" />
+        <img src={treeR} alt="" className="fl-tree-fore fl-tree-fore-r" />
+
+        <div className="fl-ground">
+          <div className="fl-grass-edge" />
+          <div className="fl-dirt" />
+        </div>
       </div>
 
-      <div className="fl-midground" aria-hidden="true">
-        <img src={treeMidA} className="fl-sprite fl-tree-mid" alt="" style={{ left: '18%' }} />
-        <img src={treeMidB} className="fl-sprite fl-tree-mid" alt="" style={{ left: '50%', transform: 'translateX(-50%)' }} />
-        <img src={treeMidC} className="fl-sprite fl-tree-mid" alt="" style={{ right: '16%' }} />
-      </div>
-
-      <ContactIsland dark={dark} />
-
-      <img src={treeL} alt="" className="fl-tree-fore fl-tree-fore-l" />
-      <img src={treeR} alt="" className="fl-tree-fore fl-tree-fore-r" />
+      <ContactIsland />
 
       <div className="fl-ground-sprites">
         <img src={`${S}animated_frog_2_idle_48x48.gif`} alt="" className="fl-sprite fl-frog fl-frog-sm" />
@@ -182,18 +271,18 @@ export default function FooterLandscape() {
         </div>
         <img src={`${S}animated_frog_3_idle_48x48.gif`} alt="" className="fl-sprite fl-frog fl-frog-md" />
         <img src={`${S}animated_frog_4_idle_48x48.gif`} alt="" className="fl-sprite fl-frog fl-frog-sm" />
-        {!dark ? <>
+        {isDayFlora ? <>
           <img src={`${S}animated_sprout_48x48.gif`}      alt="" className="fl-sprite fl-frog-sm" style={{ opacity: 0.85 }} />
           <img src={`${S}animated_butterfly_48x48.gif`}   alt="" className="fl-sprite fl-frog-sm" title="Butterfly" />
           <img src={`${S}animated_butterfly_4_48x48.gif`} alt="" className="fl-sprite fl-frog-sm" title="Butterfly" />
-        </> : <>
+        </> : showCandles ? <>
           <img src={`${S}animated_candle_48x48.gif`}      alt="" className="fl-sprite fl-frog-sm" title="Candle"      style={{ opacity: 0.9 }} />
           <img src={`${S}animated_wall_candle_48x48.gif`} alt="" className="fl-sprite fl-frog-sm" title="Wall candle" style={{ opacity: 0.9 }} />
-        </>}
+        </> : null}
         <img src={`${S}animated_coffee_48x48.gif`} alt="" className="fl-sprite fl-coffee" title="☕ Coffee break" />
       </div>
 
-      {!dark && (
+      {showButterflies && (
         <div className="fl-butterflies" aria-hidden="true">
           <img src={`${S}animated_butterfly_3_48x48.gif`} alt="" className="fl-butterfly" style={{ left: '24%',  animationDuration: '14s' }} />
           <img src={`${S}animated_butterfly_5_48x48.gif`} alt="" className="fl-butterfly" style={{ left: '50%',  animationDuration: '18s', animationDelay: '-5s'  }} />
@@ -201,15 +290,9 @@ export default function FooterLandscape() {
         </div>
       )}
 
-      <div className="fl-ground">
-        <div className="fl-grass-edge" />
-        <div className="fl-dirt" />
-      </div>
-
       <div className="footer-sprite">
         <div className="sprite-walker"><PixelSprite /></div>
       </div>
-
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
-import { addCoins, getCoins } from '../utils/coins'
+import { addCoins, getCoins, spendCoins } from '../utils/coins'
 import { playClick, playSuccess, playGameOver, playEat, playBlip } from '../utils/sound'
 import { storageGetJSON, storageGetNumber, storageSet, storageSetJSON } from '../utils/storage'
 
@@ -118,8 +118,9 @@ export default function RpgGame({ onClose }) {
     const coins = getCoins()
     if (coins < item.cost) { playBlip(200); return }
 
+    const nextCoins = spendCoins(item.cost)
+    if (nextCoins === null) { playBlip(200); return }
     playSuccess()
-    const nextCoins = addCoins(-item.cost)
     setShopCoins(nextCoins)
 
     if (isEquip) {

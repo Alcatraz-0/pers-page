@@ -12,9 +12,9 @@ const BCOLS = 8, BROWS = 4, BW = 44, BH = 18, BP = 4
 function GameInstance({ onClose, onRetry }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
-  const { colorsRef, skinId } = useCanvasTheme()
-  const bricksRef = useRef(BREAKOUT_BRICKS[skinId] ?? BREAKOUT_BRICKS.default)
-  bricksRef.current = BREAKOUT_BRICKS[skinId] ?? BREAKOUT_BRICKS.default
+  const { colorsRef, canvasThemeKey } = useCanvasTheme()
+  const bricksRef = useRef(BREAKOUT_BRICKS[canvasThemeKey] ?? BREAKOUT_BRICKS.default)
+  bricksRef.current = BREAKOUT_BRICKS[canvasThemeKey] ?? BREAKOUT_BRICKS.default
 
   const canvasRef = useRef(null)
   const [info, setInfo] = useState({ lives: 3, score: 0, status: 'idle' })
@@ -73,8 +73,11 @@ function GameInstance({ onClose, onRetry }) {
       const scale = W / r.width
       padX = Math.min(W - PW, Math.max(0, (t.clientX - r.left) * scale - PW / 2))
     }
+    const onBlur = () => { Object.keys(keys).forEach(k => { keys[k] = false }) }
     window.addEventListener('keydown', onKey)
     window.addEventListener('keyup', onKey)
+    window.addEventListener('blur', onBlur)
+    document.addEventListener('visibilitychange', onBlur)
     canvas.addEventListener('mousemove', onMouseMove)
     canvas.addEventListener('click', onClick)
     canvas.addEventListener('touchstart', onTouchStart, { passive: false })
@@ -186,6 +189,8 @@ function GameInstance({ onClose, onRetry }) {
       if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('keyup', onKey)
+      window.removeEventListener('blur', onBlur)
+      document.removeEventListener('visibilitychange', onBlur)
       canvas.removeEventListener('mousemove', onMouseMove)
       canvas.removeEventListener('click', onClick)
       canvas.removeEventListener('touchstart', onTouchStart)

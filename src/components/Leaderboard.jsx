@@ -1,7 +1,7 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
 import { getCoins } from '../utils/coins'
-import { storageGet } from '../utils/storage'
+import { storageGetNumber } from '../utils/storage'
 
 const GAMES = [
   { label: 'SNAKE',       key: 'snake-best',    unit: 'pts'  },
@@ -17,7 +17,13 @@ const GAMES = [
 export default function Leaderboard({ onClose }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
-  const coins = getCoins()
+  const [coins, setCoins] = useState(getCoins)
+
+  useEffect(() => {
+    const sync = (e) => setCoins(typeof e.detail === 'number' ? e.detail : getCoins())
+    window.addEventListener('coins-update', sync)
+    return () => window.removeEventListener('coins-update', sync)
+  }, [])
 
   return (
     <div className="w98-dialog-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -37,12 +43,12 @@ export default function Leaderboard({ onClose }) {
           <table className="lb-table">
             <tbody>
               {GAMES.map(({ label, key, unit }) => {
-                const val = storageGet(key)
+                const val = storageGetNumber(key, null, { min: 0 })
                 return (
                   <tr key={key} className="lb-row">
                     <td className="lb-cell">{label}</td>
                     <td className="lb-cell">
-                      {val != null
+                      {val !== null
                         ? <span className="lb-score">{val}</span>
                         : <span className="lb-empty">---</span>}
                     </td>

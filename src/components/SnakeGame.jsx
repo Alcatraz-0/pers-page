@@ -69,9 +69,9 @@ export default function SnakeGame({ onClose }) {
       ctx.globalAlpha = 1
     }
 
-    // Snake — clamp tail alpha >= 0.25 so long snakes stay visible
+    // Snake — clamp tail alpha >= 0.42 so long snakes stay crisp on DMG & CRT
     g.snake.forEach((seg, i) => {
-      const alpha = Math.max(0.25, 0.9 - i * 0.04)
+      const alpha = Math.max(0.42, 0.95 - i * 0.04)
       ctx.fillStyle = i === 0 ? c.c1 : c.snakeBody
       ctx.globalAlpha = i === 0 ? 1 : alpha
       ctx.fillRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2)

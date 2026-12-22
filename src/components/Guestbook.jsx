@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useModalA11y } from '../hooks/useModalA11y'
 import { playClick, playSuccess } from '../utils/sound'
 import { storageGet, storageGetJSON, storageSetJSON } from '../utils/storage'
@@ -20,6 +20,9 @@ export default function Guestbook({ onClose }) {
   const [name, setName] = useState('')
   const [msg, setMsg] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const timerRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -37,7 +40,8 @@ export default function Guestbook({ onClose }) {
     setMsg('')
     setSubmitted(true)
     playSuccess()
-    setTimeout(() => setSubmitted(false), 2000)
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => setSubmitted(false), 2000)
   }
 
   return (

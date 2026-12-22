@@ -1,18 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getCoins } from '../utils/coins'
 
 export default function CoinDisplay() {
   const [coins, setCoins] = useState(getCoins)
   const [bump, setBump]   = useState(false)
+  const timerRef = useRef(null)
 
   useEffect(() => {
     const handler = (e) => {
       setCoins(e.detail)
       setBump(true)
-      setTimeout(() => setBump(false), 400)
+      clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => setBump(false), 400)
     }
     window.addEventListener('coins-update', handler)
-    return () => window.removeEventListener('coins-update', handler)
+    return () => {
+      window.removeEventListener('coins-update', handler)
+      clearTimeout(timerRef.current)
+    }
   }, [])
 
   return (

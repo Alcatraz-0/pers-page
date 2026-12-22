@@ -86,7 +86,10 @@ export default function Game2048({ onClose }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose)
   const { resolved } = useTheme()
-  const tileRamp = TILE_2048_RAMPS[resolved.activeSkinId] ?? TILE_2048_RAMPS.classic
+  const canvasKey = resolved.activeSkinId === 'crt' && resolved.effectivePalette === 'phosphor-amber'
+    ? 'crt-amber'
+    : resolved.activeSkinId
+  const tileRamp = TILE_2048_RAMPS[canvasKey] ?? TILE_2048_RAMPS.classic
 
   const [grid, setGrid] = useState(newGrid)
   const gridRef = useRef(grid)

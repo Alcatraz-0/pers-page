@@ -43,11 +43,6 @@ export default function Terminal({ onClose }) {
   }
 
   const onKey = (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      onClose()
-      return
-    }
     if (e.key === 'Enter') {
       run(input)
       setInput('')

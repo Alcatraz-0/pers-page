@@ -19,6 +19,7 @@ export default function CoinShop({ onClose }) {
     unlockedSkins,
     unlockedPalettes,
     setSkin,
+    setPalette,
     purchaseSkin,
     purchasePalette,
   } = useTheme()
@@ -121,10 +122,17 @@ export default function CoinShop({ onClose }) {
           })}
 
           <p className="shop-section-title">PALETTES</p>
+          {!resolved.canMixPalettes && (
+            <p className="dp-fx-desc" style={{ margin: '0 0 0.25rem' }}>
+              Switch to Classic or Blueprint to mix unlocked palettes.
+            </p>
+          )}
           {LOCKED_PALETTE_IDS.map(id => {
             const p = PALETTES[id]
             const tone = p[resolved.effectiveMode]
+            const freeViaSynth = resolved.activeSkinId === 'synthwave' && id === 'synthwave'
             const owned = unlockedPalettes.includes(id)
+            const active = resolved.effectivePalette === id
             return (
               <div key={id} className="shop-row">
                 <span
@@ -133,15 +141,22 @@ export default function CoinShop({ onClose }) {
                   aria-hidden="true"
                 />
                 <span style={{ fontFamily: 'var(--pixel)', fontSize: '0.69rem', flex: 1 }}>{p.label}</span>
-                {owned
-                  ? <span className="shop-owned">✓ OWNED</span>
-                  : <button
-                      type="button"
-                      className="shop-buy-btn"
-                      disabled={coins < p.cost}
-                      onClick={() => buyPalette(id)}
-                    >BUY {p.cost}★</button>
-                }
+                {active ? (
+                  <span className="shop-owned">{freeViaSynth && !owned ? '✓ INCLUDED' : '✓ ACTIVE'}</span>
+                ) : owned ? (
+                  resolved.canMixPalettes
+                    ? <button type="button" className="dp-btn" onClick={() => setPalette(id)}>USE</button>
+                    : <span className="shop-owned">✓ OWNED</span>
+                ) : freeViaSynth ? (
+                  <span className="shop-owned">✓ INCLUDED</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="shop-buy-btn"
+                    disabled={coins < p.cost}
+                    onClick={() => buyPalette(id)}
+                  >BUY {p.cost}★</button>
+                )}
               </div>
             )
           })}

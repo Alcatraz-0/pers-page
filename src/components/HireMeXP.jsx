@@ -52,7 +52,7 @@ export default function HireMeXP() {
       </div>
       <span className="hire-xp-pct">{xp}/100</span>
       {done && (
-        <button className="hire-xp-cta" onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>
+        <button type="button" className="hire-xp-cta" onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>
           ★ HIRE ME?
         </button>
       )}

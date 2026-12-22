@@ -53,8 +53,11 @@ function GameCanvas({ onClose, onOver }) {
       keys[e.key] = e.type === 'keydown'
       if (e.key === ' ' && e.type === 'keydown') fireBullet()
     }
+    const onBlur = () => { Object.keys(keys).forEach(k => { keys[k] = false }) }
     window.addEventListener('keydown', onKey)
     window.addEventListener('keyup', onKey)
+    window.addEventListener('blur', onBlur)
+    document.addEventListener('visibilitychange', onBlur)
 
     let touchStartX = 0, touchStartY = 0, touchMoved = false
     const onTouchStart = e => {
@@ -174,7 +177,7 @@ function GameCanvas({ onClose, onOver }) {
         return true
       })
 
-      inv.forEach(i => { if (i.alive) drawBug(ctx, i.x, i.y, invFrame, c.invaderBug, c.ink) })
+      inv.forEach(i => { if (i.alive) drawBug(ctx, i.x, i.y, invFrame, c.invaderBug, c.invaderBug === c.ink ? c.bg : c.ink) })
 
       ctx.fillStyle = c.c1
       ctx.fillRect(playerX, H - PW - 8, PW, 12)
@@ -198,6 +201,8 @@ function GameCanvas({ onClose, onOver }) {
       cancelAnimationFrame(raf)
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('keyup', onKey)
+      window.removeEventListener('blur', onBlur)
+      document.removeEventListener('visibilitychange', onBlur)
       canvas.removeEventListener('touchstart', onTouchStart)
       canvas.removeEventListener('touchmove',  onTouchMove)
       canvas.removeEventListener('touchend',   onTouchEnd)

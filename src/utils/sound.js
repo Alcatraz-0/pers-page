@@ -20,7 +20,7 @@ function getCtx() {
     masterFilter.frequency.value = AUDIO_PROFILES[profile.skin]?.filterHz ?? 1800
     masterFilter.connect(actx.destination)
   }
-  if (actx.state === 'suspended') actx.resume()
+  if (actx.state === 'suspended') actx.resume().catch(() => {})
   return actx
 }
 
@@ -104,7 +104,7 @@ function note(freq, waveOverride, dur, vol = 0.05, when = 0) {
 export const playClick    = () => note(660, null, 0.06, 0.04)
 export const playCoin     = () => { note(523, null, 0.08, 0.05, 0); note(659, null, 0.1, 0.05, 0.09); note(784, null, 0.14, 0.05, 0.18) }
 export const playSuccess  = () => [523, 659, 784, 1047].forEach((f, i) => note(f, null, 0.1, 0.05, i * 0.08))
-export const playGameOver = () => [440, 392, 349, 294].forEach((f, i) => note(f, 'sawtooth', 0.18, 0.05, i * 0.11))
+export const playGameOver = () => [440, 392, 349, 294].forEach((f, i) => note(f, null, 0.18, 0.05, i * 0.11))
 export const playEat      = () => note(880, null, 0.04, 0.035)
 export const playBlip     = (freq = 440) => note(freq, null, 0.05, 0.035)
 
@@ -147,6 +147,7 @@ function playAmbientNote(freq, dur, when, p) {
     applyWave(oscA, ac, p.wave)
     oscA.frequency.value = freq
     oscA.connect(gain)
+    oscA.onended = () => { ambientNodes = ambientNodes.filter(n => n !== oscA) }
     oscA.start(t)
     oscA.stop(t + dur + 0.02)
     ambientNodes.push(oscA)
@@ -156,6 +157,7 @@ function playAmbientNote(freq, dur, when, p) {
       oscB.type = 'sawtooth'
       oscB.frequency.value = freq * 1.005
       oscB.connect(gain)
+      oscB.onended = () => { ambientNodes = ambientNodes.filter(n => n !== oscB) }
       oscB.start(t)
       oscB.stop(t + dur + 0.02)
       ambientNodes.push(oscB)
@@ -165,7 +167,6 @@ function playAmbientNote(freq, dur, when, p) {
 
 function scheduleLoop() {
   if (!ambientActive) return
-  ambientNodes = []
   const p = resolveProfileState(profile)
   const beat = 60 / p.bpm
   const dur = beat * 0.8

@@ -432,6 +432,13 @@ section {
   height: 150dvh;
 }
 
+html[data-skin="classic"][data-sky="day"] #hero,
+html[data-skin="classic"][data-sky="afternoon"] #hero,
+html[data-skin="blueprint"][data-sky="day"] #hero,
+html[data-skin="blueprint"][data-sky="afternoon"] #hero {
+  background-color: #b7dcf4;
+}
+
 #hero {
   position: sticky;
   top: 0;
@@ -921,10 +928,10 @@ section {
   border-radius: 1px;
   cursor: default;
 }
-.heatmap-l0 { background: var(--border); }
-.heatmap-l1 { background: color-mix(in srgb, var(--c1) 25%, var(--border)); }
-.heatmap-l2 { background: color-mix(in srgb, var(--c1) 50%, var(--border)); }
-.heatmap-l3 { background: color-mix(in srgb, var(--c1) 75%, var(--border)); }
+.heatmap-l0 { background: var(--surface-sunken); border: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
+.heatmap-l1 { background: color-mix(in srgb, var(--c1) 28%, var(--surface-sunken)); }
+.heatmap-l2 { background: color-mix(in srgb, var(--c1) 52%, var(--surface-sunken)); }
+.heatmap-l3 { background: color-mix(in srgb, var(--c1) 76%, var(--surface-sunken)); }
 .heatmap-l4 { background: var(--c1); }
 .heatmap-tooltip {
   position: fixed;
@@ -1247,6 +1254,7 @@ footer {
 .fl-butterflies {
   position: absolute; inset: 0;
   pointer-events: none; z-index: 7;
+  filter: var(--scene-filter);
 }
 .fl-butterfly {
   position: absolute;
@@ -1273,7 +1281,7 @@ footer {
 .fl-dirt {
   /* dirt fill — 32×32 tile, repeat both axes to fill height */
   height: calc(var(--fl-gh) - 20px);
-  background: url('/tiles/dirt_center.png') repeat left top;
+  background: #5b3b24 url('/tiles/dirt_center.png') repeat left top;
   background-size: 32px 32px;
   image-rendering: pixelated;
 }
@@ -1332,9 +1340,9 @@ footer {
 }
 
 .island-interior {
-  background: url('/tiles/dirt_fill.png') repeat;
-  background-size: 16px 16px;
-  image-rendering: pixelated;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-sunken);
   padding: 1.25rem 1.5rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1342,9 +1350,22 @@ footer {
   align-items: stretch;
   max-width: min(94vw, 860px);
 }
+.island-interior::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/tiles/dirt_fill.png') repeat;
+  background-size: 16px 16px;
+  image-rendering: pixelated;
+  filter: var(--scene-filter);
+  pointer-events: none;
+  z-index: 0;
+}
 
 /* ── Cards on the island (tokenized across all skins & modes) ── */
 .island-card {
+  position: relative;
+  z-index: 1;
   background: color-mix(in srgb, var(--card-bg) 94%, transparent);
   border: var(--border-w) solid var(--c1);
   border-radius: var(--radius-sm);
@@ -1758,8 +1779,8 @@ a.island-card:hover {
 /* ── ACHIEVEMENT TOASTS ── */
 .achievement-stack {
   position: fixed;
-  bottom: 5rem;
-  right: 1.5rem;
+  bottom: 6.25rem;
+  right: 4.5rem;
   z-index: 1000;
   display: flex;
   flex-direction: column;
@@ -2364,7 +2385,7 @@ html.konami #skills .heatmap-wrap { animation: rainbow-hue 1.5s linear infinite 
    ══════════════════════════════════════════════ */
 .game-launcher-stack {
   position: fixed;
-  bottom: 1.5rem;
+  bottom: 2.5rem;
   right: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -3405,6 +3426,15 @@ html[data-mode="clean"] .fx-crt-overlay {
   .stat-card { padding: 0.75rem 0.95rem; }
 }
 
+@media (max-height: 780px) and (min-width: 481px) {
+  .launcher-panel {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-items: stretch;
+  }
+  .launcher-panel .snake-launcher { text-align: center; }
+}
+
 @media (max-width: 768px) {
   .scroll-walker,
   .hero-butterfly-gif,
@@ -3440,7 +3470,10 @@ html[data-mode="clean"] .fx-crt-overlay {
   .dp-skin-actions { flex-direction: row; width: 100%; justify-content: flex-end; }
   .w98-dialog-backdrop:has(.dp-dialog) { padding-bottom: 92px; }
   .dp-dialog { max-height: calc(100dvh - 110px); }
-  .skin-preview-bar { bottom: 10px; }
+  .skin-preview-bar { bottom: 92px; }
+  body:has(.dp-dialog) .skin-preview-bar { bottom: 10px; }
+  .coin-display { z-index: 90; }
+  body:has(.w98-nav-links.open) .coin-display { opacity: 0; pointer-events: none; }
 
   /* Section content — single-column grids */
   .projects-grid { grid-template-columns: 1fr; }
@@ -3497,14 +3530,16 @@ html[data-mode="clean"] .fx-crt-overlay {
   .snake-title, .snake-scores { font-size: 0.69rem; }
   .snake-close { padding: 4px 8px; min-width: 32px; min-height: 32px; }
 
-  /* Footer landscape — shrink sprites and side padding */
+  /* Footer landscape — hide redundant ContactIsland (full Contact section sits right above) & clear HUDs */
+  .contact-island { display: none; }
+  footer { padding-bottom: 5.5rem; }
   .fl-ground-sprites { padding: 0 12px; gap: 0.6rem; }
   .fl-sprite { width: 56px; height: 56px; }
   .fl-tree-fore { height: 200px; }
   .footer-landscape { height: 420px; }
 
-  /* Sky slider — slightly more compact on tablets */
-  .sky-slider-wrap { bottom: 1rem; width: min(440px, 94vw); }
+  /* Sky slider — slightly more compact on tablets and clear of HireMeXP */
+  .sky-slider-wrap { bottom: 3.5rem; width: min(440px, 94vw); }
   .sky-stop-icon { font-size: 0.9rem; }
 }
 
@@ -3527,7 +3562,8 @@ html[data-mode="clean"] .fx-crt-overlay {
   .resume-dl-btn { font-size: 0.69rem; padding: 4px 6px; min-height: 32px; }
   .w98-tray { display: none; }
 
-  /* Footer even more compact */
+  /* Footer even more compact & extra clearance for GAMES + XP bar */
+  footer { padding-bottom: 6.5rem; }
   .fl-ground-sprites { padding: 0 8px; gap: 0.35rem; }
   .fl-sprite { width: 44px; height: 44px; }
   .footer-landscape { height: 360px; }
@@ -3615,11 +3651,38 @@ html[data-mode="clean"] .fx-crt-overlay {
   .fx-crt-overlay,
   .skin-preview-bar,
   .theme-flash { display: none !important; }
+  :root,
+  html[data-theme="dark"],
+  html[data-skin] {
+    --bg: #ffffff !important;
+    --card-bg: #ffffff !important;
+    --surface-card: #ffffff !important;
+    --surface-elevated: #ffffff !important;
+    --surface-sunken: #f4f4f4 !important;
+    --ink: #000000 !important;
+    --muted: #333333 !important;
+    --c1: #000000 !important;
+    --c2: #222222 !important;
+    --on-c1: #ffffff !important;
+    --on-c2: #ffffff !important;
+    --border: #bbbbbb !important;
+    --border-strong: #666666 !important;
+    --shadow: transparent !important;
+    --card-shadow: none !important;
+    --hero-ink: #000000 !important;
+    --hero-eyebrow: #222222 !important;
+    --hero-halo: none !important;
+    --hero-scrim: transparent !important;
+    --hero-outline-bg: #ffffff !important;
+    --hero-outline-ink: #000000 !important;
+  }
   body { background: #fff !important; color: #000 !important; transition: none !important; }
   .post-hero-content { background: #fff !important; }
   .post-hero-content::before { display: none !important; }
   .hero-scroll-space { height: auto !important; }
-  #hero { position: static !important; min-height: auto !important; padding: 1rem 0 !important; }
+  #hero { position: static !important; min-height: auto !important; padding: 1rem 0 !important; background: #fff !important; }
+  .hero-inner { opacity: 1 !important; transform: none !important; }
   .section-reveal { opacity: 1 !important; transform: none !important; }
   section { padding: 1.25rem 0 !important; break-inside: avoid; }
+  .card, .project-card, .stat-card, .now-card { background: #fff !important; color: #000 !important; box-shadow: none !important; }
 }

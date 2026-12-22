@@ -20,9 +20,9 @@ const SCROLL_ROOM_VH = 0.5  // extra scroll room as fraction of hero height
 
 // 3 butterflies instead of 6 — each animated GIF burns CPU on decode.
 const BUTTERFLIES = [
-  { src: '/sprites/animated_butterfly_48x48.gif',   style: { top: '12%', left: '8%',  animationDelay: '0s',   animationDuration: '14s' } },
-  { src: '/sprites/animated_butterfly_3_48x48.gif', style: { top: '18%', left: '55%', animationDelay: '-8s', animationDuration: '16s' } },
-  { src: '/sprites/animated_butterfly_5_48x48.gif', style: { top: '34%', left: '78%', animationDelay: '-4s', animationDuration: '20s' } },
+  { src: '/sprites/animated_butterfly_48x48.gif',   style: { top: '12%', left: '44%', animationDelay: '0s',   animationDuration: '14s' } },
+  { src: '/sprites/animated_butterfly_3_48x48.gif', style: { top: '18%', left: '62%', animationDelay: '-8s', animationDuration: '16s' } },
+  { src: '/sprites/animated_butterfly_5_48x48.gif', style: { top: '34%', left: '80%', animationDelay: '-4s', animationDuration: '20s' } },
 ]
 
 function randVariant(idx) {
@@ -108,9 +108,26 @@ export default function Hero() {
     const hasFinePointer = window.matchMedia('(pointer: fine)').matches
 
     let heroH = hero.offsetHeight
+    let isStickyHero = window.innerWidth > 768 && getComputedStyle(hero).position === 'sticky'
     let visible = true
     let raf = 0
     let pending = false
+
+    function resetNonSticky() {
+      if (heroInnerRef.current) {
+        heroInnerRef.current.style.opacity = ''
+        heroInnerRef.current.style.transform = ''
+      }
+      if (sliderRef.current) {
+        sliderRef.current.style.opacity = ''
+        sliderRef.current.style.pointerEvents = ''
+        sliderRef.current.style.visibility = ''
+      }
+      if (horizonRef.current) {
+        horizonRef.current.style.opacity = ''
+        horizonRef.current.style.transform = ''
+      }
+    }
 
     function paint() {
       pending = false
@@ -119,7 +136,13 @@ export default function Hero() {
 
       const sY = scrollYRef.current
       const { x, y } = mouseOffRef.current
-      const scrollRoom = heroH * SCROLL_ROOM_VH
+
+      if (!isStickyHero) {
+        resetNonSticky()
+        return
+      }
+
+      const scrollRoom = Math.max(1, heroH * SCROLL_ROOM_VH)
       const prog = Math.min(1, Math.max(0, sY / scrollRoom))
 
       const stack = skyStackRef.current
@@ -168,7 +191,11 @@ export default function Hero() {
       schedule()
     }
     const onLeave = () => { mouseOffRef.current = { x: 0, y: 0 }; schedule() }
-    const onResize = () => { heroH = hero.offsetHeight; schedule() }
+    const onResize = () => {
+      heroH = hero.offsetHeight
+      isStickyHero = window.innerWidth > 768 && getComputedStyle(hero).position === 'sticky'
+      schedule()
+    }
     const onVisibility = () => { if (!document.hidden) schedule() }
 
     const heroObs = new IntersectionObserver(([entry]) => {

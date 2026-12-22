@@ -1,124 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { useModalA11y } from '../hooks/useModalA11y'
+import { useTheme } from '../theme/ThemeContext'
+import { SKINS } from '../theme/registry'
 import { playClick, playGameOver, startAmbient, stopAmbient } from '../utils/sound'
-import { getUnlockedPalettes } from '../utils/coins'
-import { PALETTE_COLORS_LIGHT, PALETTE_COLORS_DARK } from '../utils/paletteColors'
 import { storageSet } from '../utils/storage'
-
-const FREE_PALETTES   = ['hacker', 'arcade', 'cartridge', 'cyberpunk', 'moody', 'ocean', 'seafoam']
-const LOCKED_PALETTES = ['synthwave', 'aurora', 'ember', 'neon', 'teal']
-const ALL_PALETTES    = [...FREE_PALETTES, ...LOCKED_PALETTES]
-
-function PalettePicker({ dark, palette, setPalette }) {
-  const [unlocked, setUnlocked] = useState(getUnlockedPalettes)
-  const [open, setOpen] = useState(false)
-  const wrapRef = useRef(null)
-  const menuRef = useRef(null)
-  const triggerRef = useRef(null)
-
-  useEffect(() => {
-    const refresh = () => setUnlocked(getUnlockedPalettes())
-    window.addEventListener('palette-unlocked', refresh)
-    return () => window.removeEventListener('palette-unlocked', refresh)
-  }, [])
-
-  useEffect(() => {
-    if (!open) return
-    const items = () =>
-      Array.from(menuRef.current?.querySelectorAll('[role="menuitemradio"]:not([disabled])') || [])
-
-    // Focus the currently checked swatch (or first enabled swatch) on open
-    const enabled = items()
-    const current = enabled.find(b => b.getAttribute('aria-checked') === 'true') || enabled[0]
-    current?.focus({ preventScroll: true })
-
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        e.stopPropagation()
-        e.stopImmediatePropagation()
-        setOpen(false)
-        triggerRef.current?.focus({ preventScroll: true })
-        return
-      }
-      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
-      const list = items()
-      if (!list.length) return
-      e.preventDefault()
-      const curIdx = list.indexOf(document.activeElement)
-      let nextIdx = 0
-      if (e.key === 'Home') nextIdx = 0
-      else if (e.key === 'End') nextIdx = list.length - 1
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = curIdx >= 0 ? (curIdx + 1) % list.length : 0
-      else nextIdx = curIdx >= 0 ? (curIdx - 1 + list.length) % list.length : list.length - 1
-      list[nextIdx]?.focus()
-    }
-    const onClickOut = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false) }
-    window.addEventListener('keydown', onKey, true)
-    document.addEventListener('mousedown', onClickOut)
-    return () => {
-      window.removeEventListener('keydown', onKey, true)
-      document.removeEventListener('mousedown', onClickOut)
-    }
-  }, [open])
-
-  const swatchMap = dark ? PALETTE_COLORS_DARK : PALETTE_COLORS_LIGHT
-
-  return (
-    <div ref={wrapRef} style={{ position: 'relative' }}>
-      <button
-        ref={triggerRef}
-        type="button"
-        className="w98-ctrl"
-        title="Change palette"
-        aria-label="Choose color palette"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        onClick={() => { playClick(); setOpen(o => !o) }}
-        style={{ fontSize: '0.72rem', padding: '0 4px', width: '24px', height: '20px' }}
-      >🎨</button>
-      {open && (
-        <div
-          ref={menuRef}
-          role="menu"
-          aria-label="Color palettes"
-          style={{
-            position: 'absolute', top: '100%', right: 0, zIndex: 200,
-            background: 'var(--bg)', border: '2px solid var(--border)',
-            boxShadow: '2px 2px 0 var(--shadow)', padding: '6px',
-            display: 'flex', flexWrap: 'wrap', gap: '4px', width: '132px',
-          }}
-        >
-          {ALL_PALETTES.map(id => {
-            const isLocked = LOCKED_PALETTES.includes(id) && !unlocked.includes(id)
-            const [c1, c2] = swatchMap[id] || ['#888', '#aaa']
-            return (
-              <button
-                key={id}
-                type="button"
-                role="menuitemradio"
-                title={isLocked ? `${id} — 🔒 50★` : id}
-                aria-label={isLocked ? `${id} palette locked, 50 coins in shop` : `Select ${id} palette`}
-                aria-checked={palette === id}
-                disabled={isLocked}
-                onClick={() => { if (!isLocked) { setPalette(id); playClick(); setOpen(false) } }}
-                style={{
-                  width: 22, height: 22,
-                  border: palette === id ? '2px solid var(--ink)' : '1px solid var(--border)',
-                  background: `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`,
-                  cursor: isLocked ? 'not-allowed' : 'pointer',
-                  opacity: isLocked ? 0.4 : 1,
-                  padding: 0,
-                }}
-              />
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
-}
 
 const NAV_IDS    = ['now', 'resume', 'stats', 'projects', 'research', 'skills', 'contact']
 const NAV_LABELS = ['NOW', 'RESUME', 'STATS', 'PROJECTS', 'RESEARCH', 'SKILLS', 'CONTACT']
@@ -151,7 +37,7 @@ function W98Dialog({ onClose }) {
           </div>
         </div>
         <div className="w98-dialog-footer">
-          <button type="button" className="w98-btn-ok" onClick={onClose}>OK</button>
+          <button type="button" className="w98-btn-ok" data-modal-initial onClick={onClose}>OK</button>
         </div>
       </div>
     </div>
@@ -183,9 +69,10 @@ function HelpDialog({ onClose }) {
             <p>↑↑↓↓←→←→BA — Secret rainbow mode (+50 coins)</p>
             <p>ESC — Close dialogs, terminal &amp; games</p>
             <p>&nbsp;</p>
-            <p><strong>FEATURES</strong></p>
+            <p><strong>CUSTOMIZATION &amp; FEATURES</strong></p>
+            <p>🎨 — Open Display Properties (skins, accents, skies, FX)</p>
+            <p>&gt;_ TERM — Try: theme, palette, sky, crt, clean, matrix</p>
             <p>◈ GAMES — Mini-games, Leaderboard &amp; Shop (bottom-right)</p>
-            <p>&gt;_ TERM — Interactive terminal (bottom-left)</p>
             <p>_ — Collapse or restore menu bar</p>
             <p>&nbsp;</p>
             <p><strong>CONTACT</strong></p>
@@ -193,7 +80,7 @@ function HelpDialog({ onClose }) {
           </div>
         </div>
         <div className="w98-dialog-footer">
-          <button type="button" className="w98-btn-ok" onClick={onClose}>OK</button>
+          <button type="button" className="w98-btn-ok" data-modal-initial onClick={onClose}>OK</button>
         </div>
       </div>
     </div>
@@ -236,28 +123,32 @@ function useClock() {
   return time
 }
 
-export default function Nav({ dark, toggleDark, palette, setPalette }) {
+export default function Nav({ onOpenDisplay, musicOn: musicProp, onToggleMusic }) {
+  const { resolved, cleanMode, toggleMode, setCleanMode } = useTheme()
   const [menuOpen, setMenuOpen]     = useState(false)
   const [minimized, setMinimized]   = useState(false)
   const [showClose, setShowClose]   = useState(false)
   const [showHelp, setShowHelp]     = useState(false)
+  const [localMusic, setLocalMusic] = useState(false)
   const active = useActiveSection(NAV_IDS)
   const time = useClock()
 
-  // Start paused on mount — Web Audio requires an explicit user gesture
-  const [musicOn, setMusicOn] = useState(false)
+  const musicOn = typeof musicProp === 'boolean' ? musicProp : localMusic
+  const dark = resolved.isDark
+  const skinSpec = SKINS[resolved.activeSkinId] ?? SKINS.classic
 
   useEffect(() => {
+    if (typeof musicProp === 'boolean') return undefined
     const onVisibility = () => {
       if (document.hidden) stopAmbient()
-      else if (musicOn) startAmbient()
+      else if (localMusic) startAmbient()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
       stopAmbient()
     }
-  }, [musicOn])
+  }, [localMusic, musicProp])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -268,8 +159,12 @@ export default function Nav({ dark, toggleDark, palette, setPalette }) {
 
   const handleMusic = () => {
     playClick()
-    const next = !musicOn
-    setMusicOn(next)
+    if (onToggleMusic) {
+      onToggleMusic()
+      return
+    }
+    const next = !localMusic
+    setLocalMusic(next)
     if (next) startAmbient()
     else stopAmbient()
     storageSet('ambient-music', next ? 'on' : 'off')
@@ -279,12 +174,27 @@ export default function Nav({ dark, toggleDark, palette, setPalette }) {
     playClick()
     setMinimized(m => !m)
   }
+
   const handleTheme = () => {
     playClick()
-    toggleDark()
+    if (resolved.isSingleModeSkin) {
+      onOpenDisplay?.('skin')
+      return
+    }
+    toggleMode()
   }
+
+  const handleDisplay = () => {
+    playClick()
+    onOpenDisplay?.('skin')
+  }
+
   const handleHelp  = () => { playClick(); setShowHelp(true) }
   const handleClose = () => { playGameOver(); setShowClose(true) }
+
+  const modeTitle = resolved.isSingleModeSkin
+    ? `Mode fixed by ${skinSpec.label} — open Display Properties`
+    : (dark ? 'Switch to Light Mode' : 'Switch to Dark Mode')
 
   return (
     <>
@@ -327,9 +237,9 @@ export default function Nav({ dark, toggleDark, palette, setPalette }) {
               type="button"
               className="w98-ctrl w98-theme-ctrl"
               onClick={handleTheme}
-              title={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={dark}
+              title={modeTitle}
+              aria-label={modeTitle}
+              aria-pressed={resolved.isSingleModeSkin ? undefined : dark}
             >
               {dark ? '☀' : '🌙'}
             </button>
@@ -380,7 +290,25 @@ export default function Nav({ dark, toggleDark, palette, setPalette }) {
             </div>
 
             <div className="w98-menubar-right">
-              <PalettePicker dark={dark} palette={palette} setPalette={setPalette} />
+              {cleanMode && (
+                <button
+                  type="button"
+                  className="w98-clean-exit"
+                  onClick={() => { playClick(); setCleanMode(false) }}
+                >
+                  EXIT CLEAN
+                </button>
+              )}
+              <button
+                type="button"
+                className="w98-ctrl"
+                title="Display Properties (skins, accents, skies & FX)"
+                aria-label="Open Display Properties"
+                onClick={handleDisplay}
+                style={{ fontSize: '0.72rem', padding: '0 4px', width: '24px', height: '20px' }}
+              >
+                🎨
+              </button>
               <div className="avail-badge">
                 <span className="avail-dot" aria-hidden="true" />
                 <span className="avail-label">OPEN TO WORK</span>

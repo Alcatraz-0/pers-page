@@ -36,15 +36,7 @@ const Leaderboard = lazy(() => import('./components/Leaderboard'))
 const CoinShop    = lazy(() => import('./components/CoinShop'))
 
 export default function App() {
-  const {
-    persisted,
-    resolved,
-    cleanMode,
-    transitioning,
-    toggleMode,
-    setMode,
-    setPalette,
-  } = useTheme()
+  const { cleanMode, transitioning } = useTheme()
 
   const [booted, setBooted]       = useState(() => sessionGet('booted') === 'true')
   const [termOpen, setTermOpen]   = useState(false)
@@ -66,10 +58,6 @@ export default function App() {
     sessionSet('booted', 'true')
     setBooted(true)
   }, [])
-
-  const handleSkyThemeChange = useCallback((nextDark, persist = true) => {
-    setMode(nextDark ? 'dark' : 'light', { persist })
-  }, [setMode])
 
   useEffect(() => {
     if (storageGet('first-visit-gift')) return
@@ -143,19 +131,10 @@ export default function App() {
       <Cursor />
       <ScrollWalker />
 
-      <Nav
-        dark={resolved.isDark}
-        toggleDark={toggleMode}
-        palette={resolved.effectivePalette}
-        setPalette={setPalette}
-      />
+      <Nav onOpenDisplay={() => {}} />
 
       <main id="main-content">
-        <Hero
-          dark={resolved.isDark}
-          hasSavedTheme={!persisted.skyAuto}
-          onSkyThemeChange={handleSkyThemeChange}
-        />
+        <Hero />
         <div className="post-hero-content">
           <hr className="divider" />
           <Now />

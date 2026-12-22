@@ -31,36 +31,56 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
 
-    <!-- Structured Data -->
+    <!-- Structured Data (@graph: Person, WebSite, ScholarlyArticle, SoftwareSourceCode) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Anand Meena",
-        "url": "https://anandmeena.dev/",
-        "image": "https://anandmeena.dev/og-image.png",
-        "jobTitle": "Software Engineer",
-        "description": "Software Engineer specializing in machine learning systems, cloud infrastructure, and distributed computing. MS in Computer Science from University of Illinois Chicago (GPA 4.0 / 4.0).",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "San Francisco",
-          "addressRegion": "CA",
-          "addressCountry": "US"
-        },
-        "alumniOf": [
+        "@graph": [
           {
-            "@type": "CollegeOrUniversity",
-            "name": "University of Illinois Chicago"
+            "@type": "Person",
+            "@id": "https://anandmeena.dev/#person",
+            "name": "Anand Meena",
+            "url": "https://anandmeena.dev/",
+            "image": "https://anandmeena.dev/og-image.png",
+            "jobTitle": "Software Engineer",
+            "description": "Software Engineer specializing in machine learning systems, cloud infrastructure, and distributed computing. MS in Computer Science from University of Illinois Chicago (GPA 4.0 / 4.0).",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "San Francisco",
+              "addressRegion": "CA",
+              "addressCountry": "US"
+            },
+            "alumniOf": [
+              { "@type": "CollegeOrUniversity", "name": "University of Illinois Chicago" },
+              { "@type": "CollegeOrUniversity", "name": "Netaji Subhas University of Technology" }
+            ],
+            "sameAs": [
+              "https://github.com/Alcatraz-0",
+              "https://www.linkedin.com/in/anandm01/",
+              "https://scholar.google.com/citations?view_op=list_works&hl=en&user=gfqyyngAAAAJ"
+            ]
           },
           {
-            "@type": "CollegeOrUniversity",
-            "name": "Netaji Subhas University of Technology"
+            "@type": "WebSite",
+            "@id": "https://anandmeena.dev/#website",
+            "url": "https://anandmeena.dev/",
+            "name": "Anand Meena — Software Engineer Portfolio",
+            "author": { "@id": "https://anandmeena.dev/#person" }
+          },
+          {
+            "@type": "ScholarlyArticle",
+            "headline": "Cross-Language Question Answering System Using Hugging Face Transformers",
+            "author": { "@id": "https://anandmeena.dev/#person" },
+            "isPartOf": { "@type": "PublicationIssue", "name": "Springer CCIS 2234 — ICICBDA 2024 Proceedings" },
+            "url": "https://link.springer.com/chapter/10.1007/978-3-031-74682-6_21"
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Multi-Modal RAG for SEC 10-K Financial Document Analysis",
+            "author": { "@id": "https://anandmeena.dev/#person" },
+            "programmingLanguage": "Python",
+            "codeRepository": "https://github.com/Alcatraz-0/Multi-Modal-RAG-for-SEC-10-K-Financial-Document-Analysis"
           }
-        ],
-        "sameAs": [
-          "https://github.com/Alcatraz-0",
-          "https://www.linkedin.com/in/anandm01/",
-          "https://scholar.google.com/citations?view_op=list_works&hl=en&user=gfqyyngAAAAJ"
         ]
       }
     </script>

@@ -12,6 +12,10 @@ const modalStack = []
 let scrollLockCount = 0
 let savedBodyOverflow = ''
 
+export function hasOpenModal() {
+  return modalStack.length > 0
+}
+
 function isFocusableVisible(node) {
   if (!node || !node.isConnected) return false
   const style = window.getComputedStyle(node)

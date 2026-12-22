@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { PROJECTS, PROJECT_FILTERS } from '../data/index'
+import { ROLE_LENSES, sortProjectsForRole, isProjectHighlighted } from '../data/roles'
 import { playClick } from '../utils/sound'
 
-function FlipCard({ p }) {
+function FlipCard({ p, highlighted }) {
   const [flipped, setFlipped] = useState(false)
   const toggleFlip = () => {
     setFlipped(f => !f)
@@ -11,10 +12,13 @@ function FlipCard({ p }) {
   }
 
   return (
-    <article className={`flip-card${flipped ? ' flipped' : ''}`}>
+    <article className={`flip-card${flipped ? ' flipped' : ''}${highlighted ? ' role-match' : ''}`}>
       <div className="flip-card-inner">
         <div className="flip-card-front card project-card" aria-hidden={flipped}>
-          <span className="project-file">FILE_{p.id}</span>
+          <div className="project-top-row">
+            <span className="project-file">FILE_{p.id}</span>
+            {highlighted && <span className="role-match-pill">★ ROLE MATCH</span>}
+          </div>
           <h3 className="project-name">{p.name}</h3>
           <span className="project-badge">{p.badge}</span>
           <p className="project-desc">{p.desc}</p>
@@ -94,16 +98,39 @@ function FlipCard({ p }) {
   )
 }
 
-export default function Projects() {
+export default function Projects({ roleId = 'all', lens, onSelectRole }) {
   const [ref, visible] = useScrollReveal()
   const [filter, setFilter] = useState('all')
 
-  const filtered = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter)
+  const baseList = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter)
+  const filtered = sortProjectsForRole(baseList, roleId)
 
   return (
     <section id="projects" ref={ref} className={`section-reveal${visible ? ' visible' : ''}`}>
       <p className="section-label">// LOAD PROJECTS</p>
       <h2 className="section-title">PROJECTS</h2>
+
+      {onSelectRole && (
+        <div className="role-lens-bar" role="group" aria-label="Recruiter role focus lens">
+          <span className="role-lens-label">ROLE LENS:</span>
+          <div className="role-lens-pills">
+            {ROLE_LENSES.map(r => (
+              <button
+                key={r.id}
+                type="button"
+                className={`role-lens-btn${roleId === r.id ? ' active' : ''}`}
+                aria-pressed={roleId === r.id}
+                onClick={() => { onSelectRole(r.id); playClick() }}
+              >
+                {r.shortLabel}
+              </button>
+            ))}
+          </div>
+          {roleId !== 'all' && lens?.tagline && (
+            <p className="role-lens-note">{lens.tagline}</p>
+          )}
+        </div>
+      )}
 
       <div className="filter-btns" role="group" aria-label="Filter projects by category">
         {PROJECT_FILTERS.map(f => (
@@ -120,7 +147,9 @@ export default function Projects() {
       </div>
 
       <div className="projects-grid">
-        {filtered.map(p => <FlipCard key={p.id} p={p} />)}
+        {filtered.map(p => (
+          <FlipCard key={p.id} p={p} highlighted={isProjectHighlighted(p.id, roleId)} />
+        ))}
       </div>
     </section>
   )

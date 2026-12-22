@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { SKILL_GROUPS } from '../data/index'
+import { isSkillGroupHighlighted } from '../data/roles'
 import { playClick } from '../utils/sound'
 import GitHubHeatmap from './GitHubHeatmap'
 
@@ -40,7 +41,7 @@ function SkillTreeNode({ name, pct, animate }) {
   )
 }
 
-export default function Skills() {
+export default function Skills({ roleId = 'all' }) {
   const [ref, visible] = useScrollReveal(0.01)
   const [animate, setAnimate] = useState(false)
   const [view, setView] = useState('bars') // 'bars' | 'tree'
@@ -84,27 +85,39 @@ export default function Skills() {
 
       {view === 'bars' ? (
         <div className="skills-grid">
-          {SKILL_GROUPS.map(group => (
-            <div key={group.label}>
-              <h3 className="skills-group-title">{group.label}</h3>
-              {group.items.map(s => (
-                <SkillBar key={s.name} name={s.name} pct={s.pct} animate={animate} />
-              ))}
-            </div>
-          ))}
+          {SKILL_GROUPS.map(group => {
+            const hi = isSkillGroupHighlighted(group.label, roleId)
+            return (
+              <div key={group.label} className={hi ? 'skill-group-highlight' : ''}>
+                <h3 className="skills-group-title">
+                  {group.label}
+                  {hi && <span className="role-match-pill">★ FOCUS</span>}
+                </h3>
+                {group.items.map(s => (
+                  <SkillBar key={s.name} name={s.name} pct={s.pct} animate={animate} />
+                ))}
+              </div>
+            )
+          })}
         </div>
       ) : (
         <div className="skt-grid">
-          {SKILL_GROUPS.map(group => (
-            <div key={group.label} className="skt-group">
-              <h3 className="skills-group-title">{group.label}</h3>
-              <div className="skt-nodes">
-                {group.items.map(s => (
-                  <SkillTreeNode key={s.name} name={s.name} pct={s.pct} animate={animate} />
-                ))}
+          {SKILL_GROUPS.map(group => {
+            const hi = isSkillGroupHighlighted(group.label, roleId)
+            return (
+              <div key={group.label} className={`skt-group${hi ? ' skill-group-highlight' : ''}`}>
+                <h3 className="skills-group-title">
+                  {group.label}
+                  {hi && <span className="role-match-pill">★ FOCUS</span>}
+                </h3>
+                <div className="skt-nodes">
+                  {group.items.map(s => (
+                    <SkillTreeNode key={s.name} name={s.name} pct={s.pct} animate={animate} />
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 

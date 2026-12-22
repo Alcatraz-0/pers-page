@@ -3396,6 +3396,66 @@ html[data-mode="clean"] .fx-crt-overlay {
 .dp-footer { justify-content: space-between; padding: 0.65rem 0.85rem 0.85rem; }
 .dp-btn-reset { padding: 6px 12px; }
 
+/* ── View Transitions API (graceful progressive enhancement) ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Keyboard Shortcuts Overlay ── */
+.shortcut-dialog { width: min(490px, 94vw); max-width: min(490px, 94vw); }
+.shortcut-body { flex-direction: column; align-items: stretch; gap: 0.7rem; padding: 0.9rem; }
+.shortcut-intro { font-family: var(--body); font-size: 0.85rem; color: var(--dialog-muted); margin: 0; }
+.shortcut-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.shortcut-row {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--card-bg); border: 1px solid var(--border);
+}
+.shortcut-kbd {
+  font-family: var(--pixel); font-size: 0.69rem;
+  padding: 3px 7px; min-width: 78px; text-align: center;
+  background: var(--ctrl-bg); color: var(--ctrl-ink);
+  border: 1px solid var(--border-strong); flex-shrink: 0;
+}
+.shortcut-desc { font-family: var(--body); font-size: 0.84rem; color: var(--ink); }
+.shortcut-quick-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 0.25rem; }
+
+/* ── Recruiter Role Lens Bar & Highlighting ── */
+.role-lens-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem; padding: 0.6rem 0.85rem;
+  background: var(--card-bg); border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.role-lens-label { font-family: var(--pixel); font-size: 0.69rem; color: var(--c2); letter-spacing: 0.06em; }
+.role-lens-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.role-lens-btn {
+  font-family: var(--pixel); font-size: 0.69rem;
+  padding: 5px 10px; background: var(--surface-sunken); color: var(--ink);
+  border: 1px solid var(--border-strong); cursor: pointer;
+}
+.role-lens-btn.active { background: var(--c1); color: var(--on-c1); border-color: var(--c1); }
+.role-lens-note {
+  width: 100%; margin: 0.15rem 0 0;
+  font-family: var(--body); font-size: 0.84rem; color: var(--muted);
+}
+.project-top-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+}
+.role-match-pill {
+  font-family: var(--pixel); font-size: 0.69rem;
+  padding: 2px 6px; margin-left: 0.45rem;
+  background: var(--c1); color: var(--on-c1);
+  vertical-align: middle;
+}
+.flip-card.role-match .flip-card-front.card { border-color: var(--c1); }
+.skill-group-highlight {
+  border-left: 3px solid var(--c1);
+  padding-left: 0.75rem;
+}
+
 /* ── Floating 10s Skin Preview Bar ── */
 .skin-preview-bar {
   position: fixed;
@@ -3650,7 +3710,8 @@ html[data-mode="clean"] .fx-crt-overlay {
   .w98-dialog-backdrop,
   .fx-crt-overlay,
   .skin-preview-bar,
-  .theme-flash { display: none !important; }
+  .theme-flash,
+  .role-lens-bar { display: none !important; }
   :root,
   html[data-theme="dark"],
   html[data-skin] {

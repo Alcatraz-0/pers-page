@@ -21,6 +21,8 @@ import ErrorBoundary from './components/ErrorBoundary'
 import SkinPreviewBar from './components/SkinPreviewBar'
 import { useTheme } from './theme/ThemeContext'
 import { useKonami } from './hooks/useKonami'
+import { useRoleLens } from './hooks/useRoleLens'
+import { hasOpenModal } from './hooks/useModalA11y'
 import { addCoins } from './utils/coins'
 import { startAmbient, stopAmbient } from './utils/sound'
 import { storageGet, storageSet, sessionGet, sessionSet } from './utils/storage'
@@ -37,9 +39,11 @@ const CodeTyper = lazy(() => import('./components/CodeTyper'))
 const Leaderboard = lazy(() => import('./components/Leaderboard'))
 const CoinShop    = lazy(() => import('./components/CoinShop'))
 const DisplayProperties = lazy(() => import('./components/DisplayProperties'))
+const ShortcutOverlay   = lazy(() => import('./components/ShortcutOverlay'))
 
 export default function App() {
   const { cleanMode, transitioning } = useTheme()
+  const { roleId, lens, setRoleId } = useRoleLens()
 
   const [booted, setBooted]       = useState(() => sessionGet('booted') === 'true')
   const [termOpen, setTermOpen]   = useState(false)
@@ -55,6 +59,7 @@ export default function App() {
   const [scoresOpen, setScoresOpen] = useState(false)
   const [shopOpen, setShopOpen]       = useState(false)
   const [displayTab, setDisplayTab]   = useState(null) // null | 'skin' | 'accent' | 'fx'
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [musicOn, setMusicOn]         = useState(false)
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [konamiOn, setKonamiOn]   = useState(false)
@@ -136,10 +141,34 @@ export default function App() {
       setScoresOpen(false)
       setShopOpen(false)
       setDisplayTab(null)
+      setShortcutsOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // Global keyboard shortcuts (?, T / `, D) — disabled while typing or when any modal is open
+  useEffect(() => {
+    const onShortcut = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const tag = e.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return
+      if (hasOpenModal()) return
+
+      if (e.key === '?') {
+        e.preventDefault()
+        setShortcutsOpen(o => !o)
+      } else if ((e.key === 't' || e.key === 'T' || e.key === '`') && !cleanMode) {
+        e.preventDefault()
+        setTermOpen(o => !o)
+      } else if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault()
+        setDisplayTab(tab => (tab ? null : 'skin'))
+      }
+    }
+    window.addEventListener('keydown', onShortcut)
+    return () => window.removeEventListener('keydown', onShortcut)
+  }, [cleanMode])
 
   const closeAllModals = useCallback(() => {
     setSnakeOpen(false)
@@ -153,6 +182,7 @@ export default function App() {
     setScoresOpen(false)
     setShopOpen(false)
     setDisplayTab(null)
+    setShortcutsOpen(false)
     setWabActive(false)
   }, [])
 
@@ -184,11 +214,11 @@ export default function App() {
           <hr className="divider" />
           <PlayerStats />
           <hr className="divider" />
-          <Projects />
+          <Projects roleId={roleId} lens={lens} onSelectRole={setRoleId} />
           <hr className="divider" />
           <Research />
           <hr className="divider" />
-          <Skills />
+          <Skills roleId={roleId} />
           <hr className="divider" />
           <Contact />
         </div>
@@ -234,6 +264,13 @@ export default function App() {
               musicOn={musicOn}
               onToggleMusic={handleToggleMusic}
               onClose={() => setDisplayTab(null)}
+            />
+          )}
+          {shortcutsOpen && (
+            <ShortcutOverlay
+              onClose={() => setShortcutsOpen(false)}
+              onOpenTerminal={() => !cleanMode && setTermOpen(true)}
+              onOpenDisplay={() => setDisplayTab('skin')}
             />
           )}
         </Suspense>

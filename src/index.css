@@ -2812,6 +2812,15 @@ html.konami #skills .heatmap-wrap { animation: rainbow-hue 1.5s linear infinite 
   flex-direction: column;
   gap: 0.35rem;
 }
+.rpg-shop-cta {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 0.65rem 0 0.25rem;
+  margin-top: 0.35rem;
+  text-align: center;
+}
 .rpg-shop-item {
   display: flex;
   align-items: center;
@@ -3238,8 +3247,9 @@ html[data-mode="clean"] .fx-crt-overlay {
 }
 
 /* ── Win98 Display Properties Studio ── */
-.dp-dialog { width: min(560px, 95vw); max-width: min(560px, 95vw); }
-.dp-body { flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 0.85rem; }
+.w98-dialog-backdrop:has(.dp-dialog) { padding-bottom: 64px; }
+.dp-dialog { width: min(560px, 95vw); max-width: min(560px, 95vw); max-height: calc(100dvh - 82px); }
+.dp-body { flex: 1; min-height: 0; overflow-y: auto; flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 0.85rem; }
 .dp-crt-wrap { display: flex; flex-direction: column; align-items: center; }
 .dp-crt-bezel {
   width: min(290px, 100%);
@@ -3368,7 +3378,7 @@ html[data-mode="clean"] .fx-crt-overlay {
 /* ── Floating 10s Skin Preview Bar ── */
 .skin-preview-bar {
   position: fixed;
-  left: 50%; bottom: 42px;
+  left: 50%; bottom: 10px;
   transform: translateX(-50%);
   z-index: 10050;
   display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; justify-content: center;
@@ -3428,7 +3438,9 @@ html[data-mode="clean"] .fx-crt-overlay {
   .dp-sky-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dp-skin-card { flex-wrap: wrap; }
   .dp-skin-actions { flex-direction: row; width: 100%; justify-content: flex-end; }
-  .skin-preview-bar { bottom: 68px; }
+  .w98-dialog-backdrop:has(.dp-dialog) { padding-bottom: 92px; }
+  .dp-dialog { max-height: calc(100dvh - 110px); }
+  .skin-preview-bar { bottom: 10px; }
 
   /* Section content — single-column grids */
   .projects-grid { grid-template-columns: 1fr; }
@@ -3524,8 +3536,9 @@ html[data-mode="clean"] .fx-crt-overlay {
   .coin-display { top: 4.35rem; right: 8px; font-size: 0.69rem; padding: 3px 6px; }
 
   /* Achievement toasts — anchor near top below coins and cap at 2 visible so GAMES/EXP never collide */
-  .achievement-stack { top: 6.5rem; bottom: auto; right: 8px; max-width: min(290px, calc(100vw - 16px)); }
-  .achievement-toast { min-width: 220px; font-size: 0.69rem; padding: 7px 10px; }
+  .achievement-stack { top: 6.5rem; bottom: auto; right: 8px; left: auto; width: min(290px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
+  .achievement-toast { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 0.69rem; padding: 7px 10px; }
+  .toast-header { letter-spacing: 0.02em; line-height: 1.4; }
   .achievement-toast:nth-child(n+3) { display: none; }
 
   /* Game launcher stack — sits cleanly above full-width XP bar */

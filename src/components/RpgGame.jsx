@@ -383,7 +383,7 @@ export default function RpgGame({ onClose }) {
                 })}
               </div>
 
-              <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+              <div className="rpg-shop-cta">
                 <button type="button" className="btn btn-primary" data-modal-initial onClick={startBattle}>FIGHT →</button>
               </div>
             </div>

@@ -106,10 +106,17 @@ export function ThemeProvider({ children }) {
     const id = setInterval(() => {
       if (!persistedRef.current.skyAuto) return
       const nextSky = skyIdFromTime()
-      const nextMode = SKY_MAP[nextSky].dark ? 'dark' : 'light'
+      const nextDark = SKY_MAP[nextSky].dark
+      const nextMode = nextDark ? 'dark' : 'light'
       setPersisted(prev => {
         if (!prev.skyAuto || (prev.skyId === nextSky && prev.mode === nextMode)) return prev
-        return { ...prev, skyId: nextSky, mode: nextMode }
+        return {
+          ...prev,
+          skyId: nextSky,
+          mode: nextMode,
+          lastDarkSky: nextDark ? nextSky : prev.lastDarkSky,
+          lastLightSky: !nextDark ? nextSky : prev.lastLightSky,
+        }
       })
     }, 60_000)
     return () => clearInterval(id)
@@ -174,6 +181,12 @@ export function ThemeProvider({ children }) {
     }, PREVIEW_DURATION_SEC * 1000)
   }, [clearPreviewTimers])
 
+  const cancelFlash = useCallback(() => {
+    clearTimeout(flashTimerRef.current)
+    flashTimerRef.current = null
+    setTransitioning(false)
+  }, [])
+
   const runFlash = useCallback((apply) => {
     clearTimeout(flashTimerRef.current)
     if (reducedRef.current || cleanRef.current) {
@@ -183,6 +196,7 @@ export function ThemeProvider({ children }) {
     }
     setTransitioning(true)
     flashTimerRef.current = setTimeout(() => {
+      flashTimerRef.current = null
       apply()
       setTransitioning(false)
     }, 180)
@@ -192,6 +206,7 @@ export function ThemeProvider({ children }) {
     if (!Object.hasOwn(SKINS, skinId)) return false
     const owned = FREE_SKIN_IDS.includes(skinId) || getUnlockedSkins().includes(skinId)
     if (!owned) return false
+    cancelFlash()
     clearPreviewTimers()
     setPreviewState(prev => transitionPreview(prev, { type: 'unlock', skin: skinId }))
     setPreviewSec(0)
@@ -201,13 +216,12 @@ export function ThemeProvider({ children }) {
       mode: SKINS[skinId].modes.includes(prev.mode) ? prev.mode : SKINS[skinId].modes[0],
     }))
     return true
-  }, [clearPreviewTimers])
+  }, [cancelFlash, clearPreviewTimers])
 
   const setMode = useCallback((nextMode, opts = {}) => {
     if (nextMode !== 'light' && nextMode !== 'dark') return
     const persistSky = opts.persist !== false
-    clearTimeout(flashTimerRef.current)
-    setTransitioning(false)
+    cancelFlash()
     setPersisted(prev => {
       const nextSky = nextMode === 'dark' ? prev.lastDarkSky : prev.lastLightSky
       return {
@@ -217,7 +231,7 @@ export function ThemeProvider({ children }) {
         skyId: persistSky ? nextSky : prev.skyId,
       }
     })
-  }, [])
+  }, [cancelFlash])
 
   const toggleMode = useCallback(() => {
     if (resolved.isSingleModeSkin) return
@@ -236,7 +250,7 @@ export function ThemeProvider({ children }) {
 
   const setPalette = useCallback((id) => {
     if (!Object.hasOwn(PALETTES, id)) return false
-    const curSkin = previewState?.skin ?? persistedRef.current.skin
+    const curSkin = resolved.activeSkinId
     const skinSpec = SKINS[curSkin] ?? SKINS.classic
     if (skinSpec.palettePolicy === 'locked') return false
 
@@ -259,10 +273,11 @@ export function ThemeProvider({ children }) {
     const isDark = resolved.effectiveMode === 'dark'
     setPersisted(prev => isDark ? { ...prev, paletteDark: id } : { ...prev, paletteLight: id })
     return true
-  }, [previewState, resolved.effectiveMode])
+  }, [resolved.activeSkinId, resolved.effectiveMode])
 
   const setSky = useCallback((skyId) => {
     if (!Object.hasOwn(SKY_MAP, skyId)) return
+    cancelFlash()
     const isSkyDark = SKY_MAP[skyId].dark
     setPersisted(prev => ({
       ...prev,
@@ -272,9 +287,10 @@ export function ThemeProvider({ children }) {
       lastDarkSky: isSkyDark ? skyId : prev.lastDarkSky,
       lastLightSky: !isSkyDark ? skyId : prev.lastLightSky,
     }))
-  }, [])
+  }, [cancelFlash])
 
   const setSkyAuto = useCallback((enabled) => {
+    cancelFlash()
     const next = Boolean(enabled)
     setPersisted(prev => {
       if (!next) return { ...prev, skyAuto: false }
@@ -285,9 +301,11 @@ export function ThemeProvider({ children }) {
         skyAuto: true,
         skyId: timed,
         mode: timedDark ? 'dark' : 'light',
+        lastDarkSky: timedDark ? timed : prev.lastDarkSky,
+        lastLightSky: !timedDark ? timed : prev.lastLightSky,
       }
     })
-  }, [])
+  }, [cancelFlash])
 
   const setScanlines = useCallback((pref) => {
     if (!['auto', 'off', 'subtle', 'retro'].includes(pref)) return
@@ -303,6 +321,7 @@ export function ThemeProvider({ children }) {
   }, [])
 
   const setCleanMode = useCallback((on) => {
+    cancelFlash()
     const next = Boolean(on)
     if (next) {
       clearPreviewTimers()
@@ -321,9 +340,10 @@ export function ThemeProvider({ children }) {
         // Ignore History API errors
       }
     }
-  }, [cleanFromUrl, clearPreviewTimers])
+  }, [cancelFlash, cleanFromUrl, clearPreviewTimers])
 
   const resetClassic = useCallback(() => {
+    cancelFlash()
     cancelPreview()
     setPersisted(prev => ({
       ...prev,
@@ -332,13 +352,14 @@ export function ThemeProvider({ children }) {
       paletteDark: 'ocean',
       fx: { ...prev.fx, scanlines: 'auto', texture: true },
     }))
-  }, [cancelPreview])
+  }, [cancelFlash, cancelPreview])
 
   const purchaseSkin = useCallback((skinId) => {
     const spec = SKINS[skinId]
     if (!spec) return { ok: false }
     const res = unlockSkin(skinId, spec.cost)
     if (res.ok) {
+      cancelFlash()
       setUnlockedSkins(res.unlocked)
       clearPreviewTimers()
       setPreviewState(prev => transitionPreview(prev, { type: 'unlock', skin: skinId }))
@@ -350,7 +371,7 @@ export function ThemeProvider({ children }) {
       }))
     }
     return res
-  }, [clearPreviewTimers])
+  }, [cancelFlash, clearPreviewTimers])
 
   const purchasePalette = useCallback((palId) => {
     const spec = PALETTES[palId]
@@ -416,9 +437,13 @@ export function useTheme() {
 
 export function useCanvasTheme() {
   const { canvasColors, canvasColorsRef, resolved, reducedMotion, cleanMode } = useTheme()
+  const canvasThemeKey = resolved.activeSkinId === 'crt' && resolved.effectivePalette === 'phosphor-amber'
+    ? 'crt-amber'
+    : resolved.activeSkinId
   return {
     colors: canvasColors,
     colorsRef: canvasColorsRef,
+    canvasThemeKey,
     skyId: resolved.skyId,
     skyWeather: canvasColors.skyWeather,
     skinId: resolved.activeSkinId,

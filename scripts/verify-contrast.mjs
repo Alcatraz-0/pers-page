@@ -230,6 +230,18 @@ export function verifyAllStates() {
     }
   }
 
+  // Also verify crt-amber game ramps & bricks
+  if (TILE_2048_RAMPS['crt-amber']) {
+    for (const [val, { bg, fg }] of Object.entries(TILE_2048_RAMPS['crt-amber'])) {
+      assertRatio('crt-amber/2048', `tile-${val}`, fg, bg, 4.5)
+    }
+  }
+  if (BREAKOUT_BRICKS['crt-amber']) {
+    for (const b of BREAKOUT_BRICKS['crt-amber']) {
+      assertRatio('crt-amber/breakout', `brick-${b.label}`, b.fg, b.bg, 4.5)
+    }
+  }
+
   return { statesChecked, checksRun, failures }
 }
 

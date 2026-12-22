@@ -245,6 +245,11 @@ function buildTokensCss() {
         lines.push(
           `html[data-skin="${skinId}"][data-sky="${skyId}"] {`,
           ...heroVars(h),
+          ...(h.horizon ? [
+            `  --hero-horizon-0: ${h.horizon[0]};`,
+            `  --hero-horizon-1: ${h.horizon[1]};`,
+            `  --hero-horizon-2: ${h.horizon[2]};`,
+          ] : []),
           ...(h.sceneFilter ? [`  --scene-filter: ${h.sceneFilter};`] : []),
           ...(f ? [
             `  --footer-sky-gradient: ${f.footerSky};`,
@@ -296,6 +301,14 @@ function buildTokensCss() {
           `  --footer-bg-tree-filter: ${o.footerBgTreeFilter};`,
           `  --footer-shrine-filter: ${o.footerShrineFilter};`,
           `  --scene-filter: ${o.sceneFilterDefault};`,
+          ...(o.textureImage ? [`  --texture-image: ${o.textureImage};`] : []),
+          ...(o.cardShadowHover ? [`  --card-shadow-hover: ${o.cardShadowHover};`] : []),
+          ...(o.statusOkOnChrome ? [`  --status-ok-on-chrome: ${o.statusOkOnChrome};`] : []),
+          ...(o.hero.horizon ? [
+            `  --hero-horizon-0: ${o.hero.horizon[0]};`,
+            `  --hero-horizon-1: ${o.hero.horizon[1]};`,
+            `  --hero-horizon-2: ${o.hero.horizon[2]};`,
+          ] : []),
           ...heroVars(o.hero),
           '}',
           `html[data-skin="${skinId}"][data-palette="${palId}"][data-sky="day"],`,
@@ -396,8 +409,15 @@ function buildThemeInitJs() {
     if (typeof cfg.paletteDark === 'string' && MIX_PALS.indexOf(cfg.paletteDark) !== -1) palDark = cfg.paletteDark;
     if (cfg.crtPhosphor === 'phosphor-green' || cfg.crtPhosphor === 'phosphor-amber') crtPhosphor = cfg.crtPhosphor;
     if (typeof cfg.synthPalette === 'string' && SKINS.synthwave.a.indexOf(cfg.synthPalette) !== -1) synthPal = cfg.synthPalette;
-    if (!cfg.skyAuto && typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) skyId = cfg.skyId;
-    else mode = SKY_DARK[skyId] ? 'dark' : 'light';
+    if (cfg.skyAuto === false) {
+      if (typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) skyId = cfg.skyId;
+    } else if (typeof cfg.skyAuto === 'boolean' && cfg.skyAuto) {
+      mode = SKY_DARK[skyId] ? 'dark' : 'light';
+    } else if (typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) {
+      skyId = cfg.skyId;
+    } else {
+      mode = SKY_DARK[skyId] ? 'dark' : 'light';
+    }
     if (cfg.fx && typeof cfg.fx === 'object') {
       if (['auto', 'off', 'subtle', 'retro'].indexOf(cfg.fx.scanlines) !== -1) scanPref = cfg.fx.scanlines;
       if (typeof cfg.fx.texture === 'boolean') texture = cfg.fx.texture;

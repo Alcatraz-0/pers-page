@@ -495,6 +495,9 @@ html[data-skin="crt"][data-sky="night"] {
   --hero-scrim: rgba(4, 12, 6, 0.72);
   --hero-outline-bg: rgba(6, 16, 9, 0.88);
   --hero-outline-ink: #d9ffe6;
+  --hero-horizon-0: rgba(6,13,8,0.16);
+  --hero-horizon-1: rgba(6,13,8,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.92) sepia(0.85) hue-rotate(78deg) brightness(0.42) contrast(1.15) saturate(1.7);
   --footer-sky-gradient: linear-gradient(to bottom, #030805 0%, #07140c 55%, #0d2415 100%);
   --footer-tree-filter: grayscale(1) sepia(1) hue-rotate(78deg) brightness(0.42) saturate(2.0);
@@ -508,6 +511,9 @@ html[data-skin="crt"][data-sky="dawn"] {
   --hero-scrim: rgba(4, 12, 6, 0.72);
   --hero-outline-bg: rgba(6, 16, 9, 0.88);
   --hero-outline-ink: #d9ffe6;
+  --hero-horizon-0: rgba(6,13,8,0.16);
+  --hero-horizon-1: rgba(6,13,8,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.92) sepia(0.85) hue-rotate(78deg) brightness(0.42) contrast(1.15) saturate(1.7);
   --footer-sky-gradient: linear-gradient(to bottom, #050d07 0%, #0b1c11 55%, #163220 100%);
   --footer-tree-filter: grayscale(1) sepia(1) hue-rotate(78deg) brightness(0.42) saturate(2.0);
@@ -521,6 +527,9 @@ html[data-skin="crt"][data-sky="day"] {
   --hero-scrim: rgba(4, 12, 6, 0.72);
   --hero-outline-bg: rgba(6, 16, 9, 0.88);
   --hero-outline-ink: #d9ffe6;
+  --hero-horizon-0: rgba(6,13,8,0.16);
+  --hero-horizon-1: rgba(6,13,8,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.94) sepia(0.85) hue-rotate(78deg) brightness(0.26) contrast(1.22) saturate(1.8);
   --footer-sky-gradient: linear-gradient(to bottom, #030805 0%, #07140c 55%, #0d2415 100%);
   --footer-tree-filter: grayscale(1) sepia(1) hue-rotate(78deg) brightness(0.42) saturate(2.0);
@@ -534,6 +543,9 @@ html[data-skin="crt"][data-sky="afternoon"] {
   --hero-scrim: rgba(4, 12, 6, 0.72);
   --hero-outline-bg: rgba(6, 16, 9, 0.88);
   --hero-outline-ink: #d9ffe6;
+  --hero-horizon-0: rgba(6,13,8,0.16);
+  --hero-horizon-1: rgba(6,13,8,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.94) sepia(0.85) hue-rotate(78deg) brightness(0.28) contrast(1.20) saturate(1.8);
   --footer-sky-gradient: linear-gradient(to bottom, #030805 0%, #07140c 55%, #0d2415 100%);
   --footer-tree-filter: grayscale(1) sepia(1) hue-rotate(78deg) brightness(0.42) saturate(2.0);
@@ -547,6 +559,9 @@ html[data-skin="crt"][data-sky="sunset"] {
   --hero-scrim: rgba(4, 12, 6, 0.72);
   --hero-outline-bg: rgba(6, 16, 9, 0.88);
   --hero-outline-ink: #d9ffe6;
+  --hero-horizon-0: rgba(6,13,8,0.16);
+  --hero-horizon-1: rgba(6,13,8,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.92) sepia(0.85) hue-rotate(78deg) brightness(0.42) contrast(1.15) saturate(1.7);
   --footer-sky-gradient: linear-gradient(to bottom, #050d08 0%, #0d2013 55%, #183622 100%);
   --footer-tree-filter: grayscale(1) sepia(1) hue-rotate(78deg) brightness(0.42) saturate(2.0);
@@ -560,6 +575,9 @@ html[data-skin="crt"][data-sky="evening"] {
   --hero-scrim: rgba(4, 12, 6, 0.72);
   --hero-outline-bg: rgba(6, 16, 9, 0.88);
   --hero-outline-ink: #d9ffe6;
+  --hero-horizon-0: rgba(6,13,8,0.16);
+  --hero-horizon-1: rgba(6,13,8,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.92) sepia(0.85) hue-rotate(78deg) brightness(0.42) contrast(1.15) saturate(1.7);
   --footer-sky-gradient: linear-gradient(to bottom, #030805 0%, #07140c 55%, #0d2415 100%);
   --footer-tree-filter: grayscale(1) sepia(1) hue-rotate(78deg) brightness(0.42) saturate(2.0);
@@ -573,6 +591,9 @@ html[data-skin="crt"][data-sky="storm"] {
   --hero-scrim: rgba(4, 12, 6, 0.72);
   --hero-outline-bg: rgba(6, 16, 9, 0.88);
   --hero-outline-ink: #d9ffe6;
+  --hero-horizon-0: rgba(6,13,8,0.16);
+  --hero-horizon-1: rgba(6,13,8,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.92) sepia(0.85) hue-rotate(78deg) brightness(0.42) contrast(1.15) saturate(1.7);
   --footer-sky-gradient: linear-gradient(to bottom, #020604 0%, #050e08 55%, #0a1b10 100%);
   --footer-tree-filter: grayscale(1) sepia(1) hue-rotate(78deg) brightness(0.42) saturate(2.0);
@@ -614,6 +635,12 @@ html[data-skin="crt"][data-palette="phosphor-amber"] {
   --footer-bg-tree-filter: grayscale(1) sepia(1) hue-rotate(-5deg) brightness(0.30) saturate(1.8);
   --footer-shrine-filter: grayscale(1) sepia(1) hue-rotate(-5deg) brightness(0.68) saturate(1.9);
   --scene-filter: grayscale(0.9) sepia(1) hue-rotate(-8deg) brightness(0.46) contrast(1.12) saturate(1.8);
+  --texture-image: repeating-linear-gradient(0deg, rgba(251,191,36,0.06) 0px, rgba(251,191,36,0.06) 1px, transparent 1px, transparent 3px);
+  --card-shadow-hover: 0 0 12px rgba(251,191,36,0.22);
+  --status-ok-on-chrome: #fbbf24;
+  --hero-horizon-0: rgba(15,10,4,0.18);
+  --hero-horizon-1: rgba(15,10,4,0.72);
+  --hero-horizon-2: var(--bg);
   --hero-ink: #ffedd5;
   --hero-eyebrow: #fbbf24;
   --hero-halo: 0 0 4px rgba(0,0,0,0.92), 0 0 12px rgba(0,0,0,0.8);
@@ -694,6 +721,9 @@ html[data-skin="dmg"][data-sky="night"] {
   --hero-scrim: rgba(200, 214, 160, 0.68);
   --hero-outline-bg: rgba(216, 230, 180, 0.92);
   --hero-outline-ink: #11220c;
+  --hero-horizon-0: rgba(200,214,160,0.18);
+  --hero-horizon-1: rgba(200,214,160,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.78) sepia(0.90) hue-rotate(48deg) saturate(1.10) brightness(1.55) contrast(0.78);
   --footer-sky-gradient: linear-gradient(to bottom, #9ab072 0%, #b0c285 52%, #c4d29b 100%);
   --footer-tree-filter: grayscale(0.85) sepia(0.90) hue-rotate(48deg) saturate(1.2) brightness(0.78);
@@ -707,6 +737,9 @@ html[data-skin="dmg"][data-sky="dawn"] {
   --hero-scrim: rgba(200, 214, 160, 0.68);
   --hero-outline-bg: rgba(216, 230, 180, 0.92);
   --hero-outline-ink: #11220c;
+  --hero-horizon-0: rgba(200,214,160,0.18);
+  --hero-horizon-1: rgba(200,214,160,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.70) sepia(0.90) hue-rotate(48deg) saturate(1.10) brightness(1.08) contrast(0.96);
   --footer-sky-gradient: linear-gradient(to bottom, #b8c990 0%, #c8d6a0 52%, #d4e1ae 100%);
   --footer-tree-filter: grayscale(0.85) sepia(0.90) hue-rotate(48deg) saturate(1.2) brightness(0.78);
@@ -720,6 +753,9 @@ html[data-skin="dmg"][data-sky="day"] {
   --hero-scrim: rgba(200, 214, 160, 0.68);
   --hero-outline-bg: rgba(216, 230, 180, 0.92);
   --hero-outline-ink: #11220c;
+  --hero-horizon-0: rgba(200,214,160,0.18);
+  --hero-horizon-1: rgba(200,214,160,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.70) sepia(0.90) hue-rotate(48deg) saturate(1.10) brightness(1.08) contrast(0.96);
   --footer-sky-gradient: linear-gradient(to bottom, #b8c990 0%, #c8d6a0 52%, #d4e1ae 100%);
   --footer-tree-filter: grayscale(0.85) sepia(0.90) hue-rotate(48deg) saturate(1.2) brightness(0.78);
@@ -733,6 +769,9 @@ html[data-skin="dmg"][data-sky="afternoon"] {
   --hero-scrim: rgba(200, 214, 160, 0.68);
   --hero-outline-bg: rgba(216, 230, 180, 0.92);
   --hero-outline-ink: #11220c;
+  --hero-horizon-0: rgba(200,214,160,0.18);
+  --hero-horizon-1: rgba(200,214,160,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.70) sepia(0.90) hue-rotate(48deg) saturate(1.10) brightness(1.08) contrast(0.96);
   --footer-sky-gradient: linear-gradient(to bottom, #b8c990 0%, #c8d6a0 52%, #d4e1ae 100%);
   --footer-tree-filter: grayscale(0.85) sepia(0.90) hue-rotate(48deg) saturate(1.2) brightness(0.78);
@@ -746,6 +785,9 @@ html[data-skin="dmg"][data-sky="sunset"] {
   --hero-scrim: rgba(200, 214, 160, 0.68);
   --hero-outline-bg: rgba(216, 230, 180, 0.92);
   --hero-outline-ink: #11220c;
+  --hero-horizon-0: rgba(200,214,160,0.18);
+  --hero-horizon-1: rgba(200,214,160,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.70) sepia(0.90) hue-rotate(48deg) saturate(1.10) brightness(1.08) contrast(0.96);
   --footer-sky-gradient: linear-gradient(to bottom, #a4b878 0%, #b9ca8e 52%, #ccd9a4 100%);
   --footer-tree-filter: grayscale(0.85) sepia(0.90) hue-rotate(48deg) saturate(1.2) brightness(0.78);
@@ -759,6 +801,9 @@ html[data-skin="dmg"][data-sky="evening"] {
   --hero-scrim: rgba(200, 214, 160, 0.68);
   --hero-outline-bg: rgba(216, 230, 180, 0.92);
   --hero-outline-ink: #11220c;
+  --hero-horizon-0: rgba(200,214,160,0.18);
+  --hero-horizon-1: rgba(200,214,160,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.74) sepia(0.90) hue-rotate(48deg) saturate(1.10) brightness(1.38) contrast(0.84);
   --footer-sky-gradient: linear-gradient(to bottom, #b8c990 0%, #c8d6a0 52%, #d4e1ae 100%);
   --footer-tree-filter: grayscale(0.85) sepia(0.90) hue-rotate(48deg) saturate(1.2) brightness(0.78);
@@ -772,6 +817,9 @@ html[data-skin="dmg"][data-sky="storm"] {
   --hero-scrim: rgba(200, 214, 160, 0.68);
   --hero-outline-bg: rgba(216, 230, 180, 0.92);
   --hero-outline-ink: #11220c;
+  --hero-horizon-0: rgba(200,214,160,0.18);
+  --hero-horizon-1: rgba(200,214,160,0.68);
+  --hero-horizon-2: var(--bg);
   --scene-filter: grayscale(0.78) sepia(0.90) hue-rotate(48deg) saturate(1.05) brightness(1.42) contrast(0.82);
   --footer-sky-gradient: linear-gradient(to bottom, #92a66c 0%, #a8bc7f 52%, #bdcd94 100%);
   --footer-tree-filter: grayscale(0.85) sepia(0.90) hue-rotate(48deg) saturate(1.2) brightness(0.78);
@@ -847,6 +895,9 @@ html[data-skin="synthwave"][data-sky="night"] {
   --hero-scrim: rgba(19, 13, 36, 0.66);
   --hero-outline-bg: rgba(28, 20, 51, 0.88);
   --hero-outline-ink: #f5efff;
+  --hero-horizon-0: rgba(19,13,36,0.18);
+  --hero-horizon-1: rgba(19,13,36,0.72);
+  --hero-horizon-2: var(--bg);
   --scene-filter: hue-rotate(308deg) saturate(1.22) brightness(0.68);
   --footer-sky-gradient: linear-gradient(to bottom, #0d0624 0%, #2b114d 48%, #702060 84%, #b34078 100%);
   --footer-tree-filter: brightness(0.48) saturate(1.35) hue-rotate(285deg);
@@ -860,6 +911,9 @@ html[data-skin="synthwave"][data-sky="dawn"] {
   --hero-scrim: rgba(19, 13, 36, 0.66);
   --hero-outline-bg: rgba(28, 20, 51, 0.88);
   --hero-outline-ink: #f5efff;
+  --hero-horizon-0: rgba(19,13,36,0.18);
+  --hero-horizon-1: rgba(19,13,36,0.72);
+  --hero-horizon-2: var(--bg);
   --scene-filter: hue-rotate(308deg) saturate(1.22) brightness(0.68);
   --footer-sky-gradient: linear-gradient(to bottom, #14082b 0%, #44165c 48%, #9b2c6d 84%, #d66885 100%);
   --footer-tree-filter: brightness(0.48) saturate(1.35) hue-rotate(285deg);
@@ -873,6 +927,9 @@ html[data-skin="synthwave"][data-sky="day"] {
   --hero-scrim: rgba(19, 13, 36, 0.66);
   --hero-outline-bg: rgba(28, 20, 51, 0.88);
   --hero-outline-ink: #f5efff;
+  --hero-horizon-0: rgba(19,13,36,0.18);
+  --hero-horizon-1: rgba(19,13,36,0.72);
+  --hero-horizon-2: var(--bg);
   --scene-filter: hue-rotate(300deg) saturate(1.18) brightness(0.38) contrast(1.12);
   --footer-sky-gradient: linear-gradient(to bottom, #0d0624 0%, #2b114d 48%, #702060 84%, #b34078 100%);
   --footer-tree-filter: brightness(0.48) saturate(1.35) hue-rotate(285deg);
@@ -886,6 +943,9 @@ html[data-skin="synthwave"][data-sky="afternoon"] {
   --hero-scrim: rgba(19, 13, 36, 0.66);
   --hero-outline-bg: rgba(28, 20, 51, 0.88);
   --hero-outline-ink: #f5efff;
+  --hero-horizon-0: rgba(19,13,36,0.18);
+  --hero-horizon-1: rgba(19,13,36,0.72);
+  --hero-horizon-2: var(--bg);
   --scene-filter: hue-rotate(304deg) saturate(1.22) brightness(0.42) contrast(1.12);
   --footer-sky-gradient: linear-gradient(to bottom, #0d0624 0%, #2b114d 48%, #702060 84%, #b34078 100%);
   --footer-tree-filter: brightness(0.48) saturate(1.35) hue-rotate(285deg);
@@ -899,6 +959,9 @@ html[data-skin="synthwave"][data-sky="sunset"] {
   --hero-scrim: rgba(19, 13, 36, 0.66);
   --hero-outline-bg: rgba(28, 20, 51, 0.88);
   --hero-outline-ink: #f5efff;
+  --hero-horizon-0: rgba(19,13,36,0.18);
+  --hero-horizon-1: rgba(19,13,36,0.72);
+  --hero-horizon-2: var(--bg);
   --scene-filter: hue-rotate(308deg) saturate(1.22) brightness(0.68);
   --footer-sky-gradient: linear-gradient(to bottom, #0d0624 0%, #2b114d 48%, #702060 84%, #b34078 100%);
   --footer-tree-filter: brightness(0.48) saturate(1.35) hue-rotate(285deg);
@@ -912,6 +975,9 @@ html[data-skin="synthwave"][data-sky="evening"] {
   --hero-scrim: rgba(19, 13, 36, 0.66);
   --hero-outline-bg: rgba(28, 20, 51, 0.88);
   --hero-outline-ink: #f5efff;
+  --hero-horizon-0: rgba(19,13,36,0.18);
+  --hero-horizon-1: rgba(19,13,36,0.72);
+  --hero-horizon-2: var(--bg);
   --scene-filter: hue-rotate(308deg) saturate(1.22) brightness(0.68);
   --footer-sky-gradient: linear-gradient(to bottom, #0d0624 0%, #2b114d 48%, #702060 84%, #b34078 100%);
   --footer-tree-filter: brightness(0.48) saturate(1.35) hue-rotate(285deg);
@@ -925,6 +991,9 @@ html[data-skin="synthwave"][data-sky="storm"] {
   --hero-scrim: rgba(19, 13, 36, 0.66);
   --hero-outline-bg: rgba(28, 20, 51, 0.88);
   --hero-outline-ink: #f5efff;
+  --hero-horizon-0: rgba(19,13,36,0.18);
+  --hero-horizon-1: rgba(19,13,36,0.72);
+  --hero-horizon-2: var(--bg);
   --scene-filter: hue-rotate(308deg) saturate(1.22) brightness(0.68);
   --footer-sky-gradient: linear-gradient(to bottom, #09051a 0%, #1d0e3b 52%, #3a1a5e 100%);
   --footer-tree-filter: brightness(0.48) saturate(1.35) hue-rotate(285deg);

@@ -256,6 +256,7 @@ const CRT_HERO_BASE = {
   scrim: 'rgba(4, 12, 6, 0.72)',
   outlineBg: 'rgba(6, 16, 9, 0.88)',
   outlineInk: '#d9ffe6',
+  horizon: ['rgba(6,13,8,0.16)', 'rgba(6,13,8,0.68)', 'var(--bg)'],
 }
 
 const CRT_AMBER_HERO_BASE = {
@@ -265,6 +266,7 @@ const CRT_AMBER_HERO_BASE = {
   scrim: 'rgba(14, 9, 3, 0.74)',
   outlineBg: 'rgba(20, 13, 5, 0.90)',
   outlineInk: '#ffedd5',
+  horizon: ['rgba(15,10,4,0.18)', 'rgba(15,10,4,0.72)', 'var(--bg)'],
 }
 
 const DMG_HERO_BASE = {
@@ -274,6 +276,7 @@ const DMG_HERO_BASE = {
   scrim: 'rgba(200, 214, 160, 0.68)',
   outlineBg: 'rgba(216, 230, 180, 0.92)',
   outlineInk: '#11220c',
+  horizon: ['rgba(200,214,160,0.18)', 'rgba(200,214,160,0.68)', 'var(--bg)'],
 }
 
 const SYNTH_HERO_BASE = {
@@ -283,6 +286,7 @@ const SYNTH_HERO_BASE = {
   scrim: 'rgba(19, 13, 36, 0.66)',
   outlineBg: 'rgba(28, 20, 51, 0.88)',
   outlineInk: '#f5efff',
+  horizon: ['rgba(19,13,36,0.18)', 'rgba(19,13,36,0.72)', 'var(--bg)'],
 }
 
 export const SKINS = {
@@ -437,6 +441,9 @@ export const SKINS = {
         footerShrineFilter: 'grayscale(1) sepia(1) hue-rotate(-5deg) brightness(0.68) saturate(1.9)',
         sceneFilterDefault: 'grayscale(0.9) sepia(1) hue-rotate(-8deg) brightness(0.46) contrast(1.12) saturate(1.8)',
         sceneFilterDay: 'grayscale(0.92) sepia(1) hue-rotate(-8deg) brightness(0.28) contrast(1.18) saturate(1.9)',
+        textureImage: 'repeating-linear-gradient(0deg, rgba(251,191,36,0.06) 0px, rgba(251,191,36,0.06) 1px, transparent 1px, transparent 3px)',
+        cardShadowHover: '0 0 12px rgba(251,191,36,0.22)',
+        statusOkOnChrome: '#fbbf24',
       },
     },
     chrome: {
@@ -727,6 +734,20 @@ export const TILE_2048_RAMPS = {
     1024: { bg: '#fde047', fg: '#141004' },
     2048: { bg: '#d9ffe6', fg: '#041208' },
   },
+  'crt-amber': {
+    0:    { bg: '#211608', fg: '#d6b482' },
+    2:    { bg: '#30200b', fg: '#ffedd5' },
+    4:    { bg: '#422c0e', fg: '#ffedd5' },
+    8:    { bg: '#573912', fg: '#fff7ed' },
+    16:   { bg: '#713f12', fg: '#fffbeb' },
+    32:   { bg: '#92400e', fg: '#ffffff' },
+    64:   { bg: '#b45309', fg: '#ffffff' },
+    128:  { bg: '#f59e0b', fg: '#170f03' },
+    256:  { bg: '#fbbf24', fg: '#170f03' },
+    512:  { bg: '#fcd34d', fg: '#170f03' },
+    1024: { bg: '#fde68a', fg: '#170f03' },
+    2048: { bg: '#ffedd5', fg: '#170f03' },
+  },
   dmg: {
     0:    { bg: '#b6c78c', fg: '#11220c' },
     2:    { bg: '#d4e1ae', fg: '#11220c' },
@@ -778,6 +799,16 @@ export const BREAKOUT_BRICKS = {
     { label: 'goto',  bg: '#86efac', fg: '#051a0c' },
     { label: 'magic', bg: '#bbf7d0', fg: '#051a0c' },
     { label: 'hack',  bg: '#fde047', fg: '#141004' },
+  ],
+  'crt-amber': [
+    { label: 'var',   bg: '#713f12', fg: '#fef3c7' },
+    { label: 'TODO',  bg: '#92400e', fg: '#fef3c7' },
+    { label: 'any',   bg: '#b45309', fg: '#ffffff' },
+    { label: 'log()', bg: '#d97706', fg: '#140c02' },
+    { label: '!imp',  bg: '#f59e0b', fg: '#140c02' },
+    { label: 'goto',  bg: '#fbbf24', fg: '#140c02' },
+    { label: 'magic', bg: '#fcd34d', fg: '#140c02' },
+    { label: 'hack',  bg: '#fde68a', fg: '#140c02' },
   ],
   dmg: [
     { label: 'var',   bg: '#11220c', fg: '#e4efc4' },

@@ -59,8 +59,15 @@
     if (typeof cfg.paletteDark === 'string' && MIX_PALS.indexOf(cfg.paletteDark) !== -1) palDark = cfg.paletteDark;
     if (cfg.crtPhosphor === 'phosphor-green' || cfg.crtPhosphor === 'phosphor-amber') crtPhosphor = cfg.crtPhosphor;
     if (typeof cfg.synthPalette === 'string' && SKINS.synthwave.a.indexOf(cfg.synthPalette) !== -1) synthPal = cfg.synthPalette;
-    if (!cfg.skyAuto && typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) skyId = cfg.skyId;
-    else mode = SKY_DARK[skyId] ? 'dark' : 'light';
+    if (cfg.skyAuto === false) {
+      if (typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) skyId = cfg.skyId;
+    } else if (typeof cfg.skyAuto === 'boolean' && cfg.skyAuto) {
+      mode = SKY_DARK[skyId] ? 'dark' : 'light';
+    } else if (typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) {
+      skyId = cfg.skyId;
+    } else {
+      mode = SKY_DARK[skyId] ? 'dark' : 'light';
+    }
     if (cfg.fx && typeof cfg.fx === 'object') {
       if (['auto', 'off', 'subtle', 'retro'].indexOf(cfg.fx.scanlines) !== -1) scanPref = cfg.fx.scanlines;
       if (typeof cfg.fx.texture === 'boolean') texture = cfg.fx.texture;

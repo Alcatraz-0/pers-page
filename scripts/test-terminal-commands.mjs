@@ -90,4 +90,15 @@ for (const bad of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnPro
   assert.equal(rDmg[0].cls, 'err')
 }
 
+// 8. resume & theme/palette list aliases
+{
+  const { themeApi, envApi } = makeEnv()
+  const rRes = executeTerminalCommand('resume', themeApi, envApi)
+  assert.ok(rRes.some(l => l.text.includes('/resume.pdf')), 'resume should output PDF path')
+  const rThemeList = executeTerminalCommand('theme list', themeApi, envApi)
+  assert.ok(rThemeList[0].text.includes('WORLD SKINS'), 'theme list should list skins')
+  const rPalList = executeTerminalCommand('palette list', themeApi, envApi)
+  assert.ok(rPalList[0].text.includes('PALETTES'), 'palette list should list palettes')
+}
+
 console.log('test-terminal-commands: ALL PASS')

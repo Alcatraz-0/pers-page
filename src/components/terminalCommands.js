@@ -1,5 +1,6 @@
 // Pure interactive terminal command dispatcher (safe Object.hasOwn lookup, zero DOM globals)
-import { PROJECTS, RESEARCH, SKILL_GROUPS, CONTACT_ITEMS } from '../data/index.js'
+import { PROJECTS, RESEARCH, SKILL_GROUPS, CONTACT_ITEMS, EXPERIENCE } from '../data/index.js'
+import { ACHIEVEMENT_CATALOG } from '../utils/achievements.js'
 import {
   SKINS, SKIN_IDS, FREE_SKIN_IDS, LOCKED_SKIN_IDS,
   PALETTES, MIXABLE_PALETTE_IDS, FREE_PALETTE_IDS, LOCKED_PALETTE_IDS,
@@ -15,20 +16,6 @@ const TIPS = [
   'Scroll to 100% XP in the bottom bar to see the HIRE ME prompt.',
   'Press ESC to close any game or dialog.',
   "Try 'help' to see all commands.",
-]
-
-const ACHIEVEMENTS = [
-  { id: 'projects',        label: 'CODE ARCHAEOLOGIST — Unearthed 8 projects' },
-  { id: 'skills',          label: 'SKILL TREE MAXED — Full stack detected' },
-  { id: 'research',        label: 'SCHOLAR DETECTED — Research papers found' },
-  { id: 'resume',          label: 'LORE UNLOCKED — Full timeline explored' },
-  { id: 'contact',         label: 'FINAL BOSS REACHED — You made it to the end!' },
-  { id: 'penny-collector', label: 'PENNY COLLECTOR — 25 coins earned' },
-  { id: 'coin-hoarder',    label: 'COIN HOARDER — 100 coins stashed' },
-  { id: 'coin-king',       label: "COIN KING — 300 coins — you're filthy rich" },
-  { id: 'snake-charmer',   label: 'SNAKE CHARMER — Score > 5 in Snake' },
-  { id: 'grid-master',     label: 'GRID MASTER — Reached the 2048 tile!' },
-  { id: 'bug-slayer',      label: 'BUG SLAYER — 10 bugs squashed total!' },
 ]
 
 function skillBar(pct) {
@@ -48,6 +35,7 @@ const COMMANDS = {
   help: () => [
     { text: 'AVAILABLE COMMANDS:', cls: 'c2' },
     { text: '  about        who is Anand?' },
+    { text: '  resume       experience timeline & PDF link' },
     { text: '  skills       tech stack breakdown' },
     { text: '  projects     what has been built' },
     { text: '  research     published & ongoing work' },
@@ -71,6 +59,11 @@ const COMMANDS = {
     { text: 'Software Engineer · MS CS @ UIC (GPA 4.0 / 4.0)' },
     { text: 'Ex-Founding SWE @ Oplexa · Ex-SAMPL Lab' },
     { text: 'San Francisco, CA · Cloud · ML · Distributed Systems' },
+  ],
+  resume: () => [
+    { text: 'RESUME / EXPERIENCE:', cls: 'c2' },
+    ...EXPERIENCE.map(e => ({ text: `  [${e.date}]  ${e.role} @ ${e.org}`, cls: e.current ? 'ok' : '' })),
+    { text: '  PDF: /resume.pdf (or click ↓ RESUME in top bar)', cls: 'muted' },
   ],
   skills: () => {
     const top = SKILL_GROUPS.flatMap(g => g.items)
@@ -142,7 +135,7 @@ const COMMANDS = {
   },
   theme: (args, themeApi) => {
     const target = args[0]
-    if (!target) {
+    if (!target || target === 'list') {
       return [
         { text: `WORLD SKINS (active: ${themeApi.resolved.activeSkinId}):`, cls: 'c2' },
         ...SKIN_IDS.map(id => {
@@ -174,7 +167,7 @@ const COMMANDS = {
     const skinId = themeApi.resolved.activeSkinId
     const skin = SKINS[skinId]
     const target = args[0]
-    if (!target) {
+    if (!target || target === 'list') {
       const list = skin.palettePolicy === 'mixable'
         ? MIXABLE_PALETTE_IDS
         : (skin.palettePolicy === 'curated' ? skin.allowedPalettes : [skin.defaultPalette])
@@ -260,7 +253,7 @@ const COMMANDS = {
     }
     if (target === 'on') {
       themeApi.setCleanMode(true)
-      return [{ text: 'Recruiter Clean Mode enabled.', cls: 'ok' }]
+      return [{ text: 'Recruiter Clean Mode enabled. Click EXIT CLEAN in the top bar to restore.', cls: 'ok' }]
     }
     if (target === 'off') {
       themeApi.setCleanMode(false)
@@ -318,7 +311,7 @@ const COMMANDS = {
     const seen = new Set(envApi.getSeenAchievements())
     return [
       { text: 'ACHIEVEMENTS', cls: 'c2' },
-      ...ACHIEVEMENTS.map(({ id, label }) => {
+      ...ACHIEVEMENT_CATALOG.map(({ id, label }) => {
         const unlocked = seen.has(id)
         return { text: `  [${unlocked ? '✓' : '✗'}] ${label}`, cls: unlocked ? 'ok' : 'muted' }
       }),

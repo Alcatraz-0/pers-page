@@ -61,10 +61,6 @@
     if (typeof cfg.synthPalette === 'string' && SKINS.synthwave.a.indexOf(cfg.synthPalette) !== -1) synthPal = cfg.synthPalette;
     if (cfg.skyAuto === false) {
       if (typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) skyId = cfg.skyId;
-    } else if (typeof cfg.skyAuto === 'boolean' && cfg.skyAuto) {
-      mode = SKY_DARK[skyId] ? 'dark' : 'light';
-    } else if (typeof cfg.skyId === 'string' && SKY_IDS.indexOf(cfg.skyId) !== -1) {
-      skyId = cfg.skyId;
     } else {
       mode = SKY_DARK[skyId] ? 'dark' : 'light';
     }

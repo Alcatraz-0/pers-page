@@ -3,6 +3,7 @@ import { useCanvasTheme } from '../theme/ThemeContext'
 import { CONTACT_ITEMS } from '../data/index'
 import PixelSprite from './PixelSprite'
 import { addCoins } from '../utils/coins'
+import { storageGetNumber, storageSet } from '../utils/storage'
 import { playSuccess } from '../utils/sound'
 import { createRainDrops, drawRainDrops } from '../utils/canvasRain'
 
@@ -203,16 +204,25 @@ function ContactIsland() {
 export default function FooterLandscape() {
   const { colorsRef, skyId, skyWeather, reducedMotion } = useCanvasTheme()
   const weatherRef = useFooterWeatherCanvas(skyWeather, colorsRef, reducedMotion)
-  const [catBubble, setCatBubble] = useState(false)
+  const [catBubble, setCatBubble] = useState('')
   const catTimerRef = useRef(null)
 
   useEffect(() => () => clearTimeout(catTimerRef.current), [])
 
   const handleCatClick = () => {
     if (catBubble) return
-    playSuccess(); addCoins(5); setCatBubble(true)
+    const dayKey = `cat-pets-${new Date().toISOString().slice(0, 10)}`
+    const count = storageGetNumber(dayKey, 0, { min: 0 })
+    playSuccess()
+    if (count < 3) {
+      addCoins(5)
+      storageSet(dayKey, count + 1)
+      setCatBubble('MEOW! +5 🪙')
+    } else {
+      setCatBubble('PURR... ♥')
+    }
     clearTimeout(catTimerRef.current)
-    catTimerRef.current = setTimeout(() => setCatBubble(false), 1800)
+    catTimerRef.current = setTimeout(() => setCatBubble(''), 1800)
   }
 
   const handleCatKeyDown = (e) => {
@@ -285,7 +295,7 @@ export default function FooterLandscape() {
           onKeyDown={handleCatKeyDown}
         >
           <img src={`${S}animated_cat_48x48.gif`} alt="" className="fl-sprite fl-cat" />
-          {catBubble && <span className="cat-bubble">MEOW! +5 🪙</span>}
+          {catBubble && <span className="cat-bubble">{catBubble}</span>}
         </div>
         <img src={`${S}animated_frog_3_idle_48x48.gif`} alt="" className="fl-sprite fl-frog fl-frog-md" />
         <img src={`${S}animated_frog_4_idle_48x48.gif`} alt="" className="fl-sprite fl-frog fl-frog-sm" />

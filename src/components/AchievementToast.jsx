@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { storageGetJSON, storageSetJSON } from '../utils/storage'
-
-const ACHIEVEMENTS = [
-  { sectionId: 'projects',  title: 'CODE ARCHAEOLOGIST', desc: 'Unearthed 8 projects' },
-  { sectionId: 'skills',    title: 'SKILL TREE MAXED',   desc: 'Full stack detected' },
-  { sectionId: 'research',  title: 'SCHOLAR DETECTED',   desc: 'Research papers found' },
-  { sectionId: 'resume',    title: 'LORE UNLOCKED',      desc: 'Full timeline explored' },
-  { sectionId: 'contact',   title: 'FINAL BOSS REACHED', desc: 'You made it to the end!' },
-]
+import { SECTION_ACHIEVEMENTS } from '../utils/achievements'
 
 export default function AchievementToast() {
   const [toasts, setToasts] = useState([])
@@ -20,7 +13,7 @@ export default function AchievementToast() {
   }, [])
 
   useEffect(() => {
-    const observers = ACHIEVEMENTS.map(ach => {
+    const observers = SECTION_ACHIEVEMENTS.map(ach => {
       const el = document.getElementById(ach.sectionId)
       if (!el) return null
       const obs = new IntersectionObserver(

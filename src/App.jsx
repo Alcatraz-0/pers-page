@@ -101,6 +101,7 @@ export default function App() {
   const handleSkyThemeChange = useCallback((nextDark, persist = true) => {
     clearTimeout(darkTimerRef.current)
     setTransitioning(false)
+    darkRef.current = nextDark
     setDark(nextDark)
     if (persist) {
       setHasSavedTheme(true)

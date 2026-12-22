@@ -263,7 +263,16 @@ export default function App() {
 
       <CoinDisplay />
 
-      {termOpen && <Terminal onClose={() => setTermOpen(false)} />}
+      {termOpen && (
+        <Terminal
+          onClose={() => setTermOpen(false)}
+          onLaunchApp={(app) => {
+            if (app === 'os' && !cleanMode) { setTermOpen(false); setOsOpen(true) }
+            else if (app === 'amp' && !cleanMode) setAmpOpen(o => !o)
+            else if (app === 'shelf') setShelfOpen(true)
+          }}
+        />
+      )}
       <button
         type="button"
         className="terminal-toggle"

@@ -3191,6 +3191,14 @@ html.konami #skills .heatmap-wrap { animation: rainbow-hue 1.5s linear infinite 
 .ctyper-input { font-family: 'Courier New', ui-monospace, monospace; font-size: 16px; background: var(--card-bg); color: var(--ink); border: 1px solid var(--c1); padding: 0.5rem; resize: none; width: 100%; box-sizing: border-box; }
 .ctyper-result { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; font-family: var(--pixel); font-size: 0.72rem; color: var(--c1); }
 
+/* ── Optional CRT / Synthwave Phosphor Bloom FX ── */
+html[data-fx-bloom="on"] .section-title,
+html[data-fx-bloom="on"] .hero-name,
+html[data-fx-bloom="on"] .project-file,
+html[data-fx-bloom="on"] .stat-num {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--c1) 55%, transparent);
+}
+
 /* ── Global CRT Scanlines Overlay (outside html/body filter scope so position:fixed never breaks) ── */
 .fx-crt-overlay {
   position: fixed;

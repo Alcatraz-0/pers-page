@@ -44,7 +44,10 @@ const COMMANDS = {
     { text: '  theme [id]   list/switch OS world skins (or reset)' },
     { text: '  palette [id] list/switch accent palettes' },
     { text: '  sky [id]     set sky (night..storm | auto)' },
+    { text: '  weather [m]  override world weather (snow|aurora|petals|auto)' },
     { text: '  crt [mode]   scanlines (auto | off | subtle | retro | on)' },
+    { text: '  os / amp     launch Win98 OS Desktop or AnandAmp player' },
+    { text: '  shelf        open Cartridge Shelf & Save Code dialog' },
     { text: '  clean [m]    recruiter clean mode (on | off)' },
     { text: '  ls [-a] [p]  list virtual filesystem (try ls -a)' },
     { text: '  cd / cat     browse files (cd projects, cat about.txt)' },
@@ -232,6 +235,26 @@ const COMMANDS = {
     themeApi.setSky(target)
     return [{ text: `Sky set to ${target.toUpperCase()}.`, cls: 'ok' }]
   },
+  weather: (args, themeApi) => {
+    const valid = ['auto', 'snow', 'aurora', 'petals', 'fireflies', 'storm-rain', 'clear']
+    const target = args[0]
+    if (!target) {
+      return [
+        { text: `WEATHER FX: ${themeApi.weatherOverride || 'auto'}`, cls: 'c2' },
+        { text: `  Options: ${valid.join(' | ')}`, cls: 'muted' },
+      ]
+    }
+    const mapped = target === 'rain' ? 'storm-rain' : target
+    if (!valid.includes(mapped)) {
+      return [{ text: `Unknown weather: ${target}. Options: ${valid.join(', ')}`, cls: 'err' }]
+    }
+    themeApi.setWeatherOverride?.(mapped)
+    return [{ text: `World weather set to ${mapped.toUpperCase()}.`, cls: 'ok' }]
+  },
+  os: () => '__LAUNCH__:os',
+  desktop: () => '__LAUNCH__:os',
+  amp: () => '__LAUNCH__:amp',
+  shelf: () => '__LAUNCH__:shelf',
   crt: (args, themeApi) => {
     const target = args[0]
     if (!target) {

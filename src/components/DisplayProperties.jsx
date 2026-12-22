@@ -91,6 +91,8 @@ export default function DisplayProperties({
     clearCustomAccent,
     weatherOverride,
     setWeatherOverride,
+    bloomFx,
+    setBloomFx,
     getShareUrl,
   } = useTheme()
 
@@ -500,6 +502,21 @@ export default function DisplayProperties({
                   onClick={() => setSfx(persisted.fx.sfx === false)}
                 >
                   {persisted.fx.sfx !== false ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div className="dp-fx-row">
+                <div>
+                  <div className="dp-fx-title">PHOSPHOR BLOOM</div>
+                  <div className="dp-fx-desc">Subtle retro CRT/synth accent glow (disabled under reduced motion).</div>
+                </div>
+                <button
+                  type="button"
+                  className={`dp-btn${bloomFx ? ' dp-btn-on' : ''}`}
+                  aria-pressed={bloomFx}
+                  onClick={() => { playClick(); setBloomFx(v => !v) }}
+                >
+                  {bloomFx ? 'ON' : 'OFF'}
                 </button>
               </div>
 

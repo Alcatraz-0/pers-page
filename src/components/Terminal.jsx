@@ -6,7 +6,7 @@ import { storageGet, storageGetJSON } from '../utils/storage'
 import { executeTerminalCommand, TERMINAL_COMMAND_NAMES } from './terminalCommands'
 import { VFS_HOME, completePath, formatPromptPath } from '../os/vfs'
 
-export default function Terminal({ onClose }) {
+export default function Terminal({ onClose, onLaunchApp }) {
   const modalRef = useRef(null)
   useModalA11y(modalRef, onClose, { lockScroll: false })
   const themeApi = useTheme()
@@ -44,6 +44,12 @@ export default function Terminal({ onClose }) {
     })
     if (result === '__EXIT__') { onClose(); return }
     if (result === '__CLEAR__') { setLines([]); return }
+    if (typeof result === 'string' && result.startsWith('__LAUNCH__:')) {
+      const app = result.slice('__LAUNCH__:'.length)
+      onLaunchApp?.(app)
+      setLines(l => [...l, echo, { text: `Launched ${app.toUpperCase()}.`, cls: 'ok' }])
+      return
+    }
     if (typeof result === 'string' && result.startsWith('__OPEN__:')) {
       const href = result.slice('__OPEN__:'.length)
       if (href.startsWith('#')) {

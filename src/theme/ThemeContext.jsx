@@ -48,6 +48,7 @@ export function ThemeProvider({ children }) {
   const [transitioning, setTransitioning] = useState(false)
   const [customAccent, setCustomAccentState] = useState(null) // { c1, c2 } | null
   const [weatherOverride, setWeatherOverride] = useState('auto') // 'auto' | 'snow' | 'aurora' | 'petals' | 'fireflies' | 'storm-rain' | 'clear'
+  const [bloomFx, setBloomFx] = useState(false)
 
   const previewTokenRef = useRef(0)
   const previewTimeoutRef = useRef(null)
@@ -153,6 +154,7 @@ export function ThemeProvider({ children }) {
     el.setAttribute('data-sky', resolved.skyId)
     el.setAttribute('data-fx-scanlines', resolved.effectiveScanlines)
     el.setAttribute('data-fx-texture', resolved.effectiveTexture ? 'on' : 'off')
+    el.setAttribute('data-fx-bloom', bloomFx && !reducedMotion && !cleanMode ? 'on' : 'off')
     el.setAttribute('data-mode', cleanMode ? 'clean' : 'normal')
     const customVars = ['--c1', '--c2', '--on-c1', '--on-c2', '--titlebar-start', '--titlebar-end', '--on-titlebar']
     if (customAccent && resolved.canMixPalettes && !cleanMode) {
@@ -169,7 +171,7 @@ export function ThemeProvider({ children }) {
       customVars.forEach(v => el.style.removeProperty(v))
     }
     canvasColorsRef.current = canvasColors
-  }, [resolved, cleanMode, canvasColors, customAccent])
+  }, [resolved, cleanMode, canvasColors, customAccent, bloomFx, reducedMotion])
 
   // Sync procedural Web Audio profile without ever autoplaying ambient music
   useEffect(() => {
@@ -385,6 +387,7 @@ export function ThemeProvider({ children }) {
     cancelPreview()
     setCustomAccentState(null)
     setWeatherOverride('auto')
+    setBloomFx(false)
     setPersisted(prev => ({
       ...prev,
       skin: 'classic',
@@ -488,6 +491,8 @@ export function ThemeProvider({ children }) {
     clearCustomAccent,
     weatherOverride,
     setWeatherOverride,
+    bloomFx,
+    setBloomFx,
     getShareUrl,
     setSkin,
     setMode,
@@ -509,7 +514,7 @@ export function ThemeProvider({ children }) {
   }), [
     persisted, resolved, preview, unlockedSkins, unlockedPalettes, reducedMotion,
     cleanMode, cleanFromUrl, transitioning, customAccent, setCustomAccent,
-    clearCustomAccent, weatherOverride, setWeatherOverride, getShareUrl, setSkin, setMode, toggleMode, setPalette,
+    clearCustomAccent, weatherOverride, setWeatherOverride, bloomFx, setBloomFx, getShareUrl, setSkin, setMode, toggleMode, setPalette,
     setSky, setSkyAuto, setScanlines, setTexture, setSfx, setCleanMode, startPreview,
     cancelPreview, resetClassic, purchaseSkin, purchasePalette, canvasColors,
   ])

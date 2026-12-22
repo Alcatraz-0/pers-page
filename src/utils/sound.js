@@ -1,13 +1,21 @@
 // Web Audio sound utilities — zero assets required, skin- & sky-paired procedural synthesis.
 // Pure ESM import of AUDIO_PROFILES/SKY_MAP so Node tests can verify profiles without AudioContext.
 import { AUDIO_PROFILES, SKY_MAP } from '../theme/registry.js'
+import { SOUND_TRACKS, SOUND_TRACK_MAP } from './soundTracks.js'
+
+export { SOUND_TRACKS }
 
 const BRIGHT_SKIES = new Set(['day', 'afternoon', 'dawn'])
 
 let actx = null
 let masterFilter = null
+let masterGainNode = null
+let analyserNode = null
+let freqBuf = null
 let pulse25Wave = null
 let profile = { skin: 'classic', skyId: 'night', sfxEnabled: true }
+let activeTrackId = 'auto'
+let volumeScale = 0.75 // 0..1 mapped to safe ceiling <= 0.05
 
 function getCtx() {
   if (typeof window === 'undefined') return null
@@ -18,7 +26,15 @@ function getCtx() {
     masterFilter = actx.createBiquadFilter()
     masterFilter.type = 'lowpass'
     masterFilter.frequency.value = AUDIO_PROFILES[profile.skin]?.filterHz ?? 1800
-    masterFilter.connect(actx.destination)
+    masterGainNode = actx.createGain()
+    masterGainNode.gain.value = 1
+    analyserNode = actx.createAnalyser()
+    analyserNode.fftSize = 64
+    analyserNode.smoothingTimeConstant = 0.78
+    freqBuf = new Uint8Array(analyserNode.frequencyBinCount)
+    masterFilter.connect(masterGainNode)
+    masterGainNode.connect(analyserNode)
+    analyserNode.connect(actx.destination)
   }
   if (actx.state === 'suspended') actx.resume().catch(() => {})
   return actx
@@ -132,19 +148,57 @@ export function isAmbientPlaying() {
   return ambientActive
 }
 
-function playAmbientNote(freq, dur, when, p) {
+export function getAmbientTrack() {
+  return SOUND_TRACK_MAP[activeTrackId] || SOUND_TRACKS[0]
+}
+
+export function setAmbientTrack(trackId) {
+  if (!Object.hasOwn(SOUND_TRACK_MAP, trackId)) return false
+  activeTrackId = trackId
+  if (ambientActive) {
+    stopAmbient()
+    startAmbient()
+  }
+  return true
+}
+
+export function getAmbientVolume() {
+  return volumeScale
+}
+
+export function setAmbientVolume(v) {
+  const n = Number(v)
+  if (!Number.isFinite(n)) return volumeScale
+  volumeScale = Math.max(0, Math.min(1, n))
+  return volumeScale
+}
+
+export function getFrequencyBins(count = 16) {
+  const out = new Array(count).fill(0)
+  if (!analyserNode || !freqBuf || !ambientActive) return out
+  try {
+    analyserNode.getByteFrequencyData(freqBuf)
+    const step = Math.max(1, Math.floor(freqBuf.length / count))
+    for (let i = 0; i < count; i++) {
+      out[i] = (freqBuf[Math.min(freqBuf.length - 1, i * step)] || 0) / 255
+    }
+  } catch {}
+  return out
+}
+
+function playAmbientNote(freq, dur, when, wave, baseGain) {
   try {
     const ac = getCtx()
     if (!ac) return
     const t = ac.currentTime + when
     const gain = ac.createGain()
     gain.connect(masterFilter || ac.destination)
-    const vol = Math.min(0.04, p.ambientGain)
+    const vol = Math.max(0.001, Math.min(0.05, baseGain * volumeScale))
     gain.gain.setValueAtTime(vol, t)
     gain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.92)
 
     const oscA = ac.createOscillator()
-    applyWave(oscA, ac, p.wave)
+    applyWave(oscA, ac, wave)
     oscA.frequency.value = freq
     oscA.connect(gain)
     oscA.onended = () => { ambientNodes = ambientNodes.filter(n => n !== oscA) }
@@ -152,7 +206,7 @@ function playAmbientNote(freq, dur, when, p) {
     oscA.stop(t + dur + 0.02)
     ambientNodes.push(oscA)
 
-    if (p.wave === 'sawpair') {
+    if (wave === 'sawpair') {
       const oscB = ac.createOscillator()
       oscB.type = 'sawtooth'
       oscB.frequency.value = freq * 1.005
@@ -168,10 +222,18 @@ function playAmbientNote(freq, dur, when, p) {
 function scheduleLoop() {
   if (!ambientActive) return
   const p = resolveProfileState(profile)
-  const beat = 60 / p.bpm
+  const track = getAmbientTrack()
+  const bpm = track.bpm || p.bpm
+  const wave = track.wave || p.wave
+  const melody = track.melody || p.melody
+  const bass = track.bass || null
+  const beat = 60 / bpm
   const dur = beat * 0.8
-  p.melody.forEach((freq, i) => playAmbientNote(freq, dur, i * beat, p))
-  ambientTimer = setTimeout(scheduleLoop, p.melody.length * beat * 1000)
+  melody.forEach((freq, i) => playAmbientNote(freq, dur, i * beat, wave, Math.min(0.04, p.ambientGain)))
+  if (bass) {
+    bass.forEach((freq, i) => playAmbientNote(freq, dur * 0.95, i * beat, 'triangle', 0.024))
+  }
+  ambientTimer = setTimeout(scheduleLoop, melody.length * beat * 1000)
 }
 
 export function startAmbient() {
